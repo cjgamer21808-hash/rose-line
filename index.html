@@ -18,6 +18,16 @@
   #best{font-size:14px;opacity:.9;font-weight:700;margin-top:2px}
   #speed{position:absolute;top:16px;right:20px;text-align:right;font-weight:900;font-size:30px}
   #speed small{font-size:14px;opacity:.85}
+  /* speedometer on the right side */
+  #gauge{position:absolute;right:calc(18px + env(safe-area-inset-right));top:15%;height:44%;width:64px;display:flex;flex-direction:column;align-items:center}
+  #gauge .gNum{font-weight:900;font-size:30px;line-height:1;text-align:center}
+  #gauge .gNum small{display:block;font-size:12px;opacity:.85;letter-spacing:1px}
+  #gauge .gBar{position:relative;flex:1;width:16px;margin:8px 0 6px;border-radius:10px;background:rgba(20,30,60,.4);border:2px solid rgba(255,255,255,.55);overflow:visible}
+  #gFill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:8px;background:linear-gradient(to top,#3ddc84 0%,#ffd36b 55%,#ff5d5d 100%);background-size:100% var(--full,100%);background-position:bottom}
+  #gTop{position:absolute;left:-6px;right:-6px;height:3px;bottom:0;background:#fff;border-radius:2px;opacity:.9}
+  .gTick{position:absolute;right:22px;font-size:11px;font-weight:800;opacity:.75;transform:translateY(50%)}
+  #gauge .gBest{font-size:11px;font-weight:800;opacity:.9;white-space:nowrap}
+  body.touch #gauge{top:12%;height:34%}
   #timer{font-size:14px;opacity:.9;font-weight:700}
   #trick{position:absolute;top:24%;left:0;right:0;text-align:center;font-weight:900;font-size:36px;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;padding:0 20px}
   #trick.show{opacity:1;transform:translateY(0)}
@@ -92,7 +102,13 @@
 <body>
 <div id="hud">
   <div id="score"><span id="scoreVal">0</span><span id="mult"></span><div id="best">BEST 0</div></div>
-  <div id="speed"><span id="speedVal">0</span> <small>MPH</small><div id="timer">0:00.0</div></div>
+  <div id="speed"><div id="timer">0:00.0</div></div>
+  <div id="gauge">
+    <div class="gNum"><span id="speedVal">0</span><small>MPH</small></div>
+    <div class="gBar"><div id="gFill"></div><div id="gTop"></div>
+      <span class="gTick" style="bottom:25%">20</span><span class="gTick" style="bottom:50%">40</span><span class="gTick" style="bottom:75%">60</span></div>
+    <div class="gBest">TOP <span id="gTopVal">0</span></div>
+  </div>
   <div id="trick"></div>
   <div id="live"></div>
   <div id="toast"></div>
@@ -187,7 +203,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // ======================= CONFIG =======================
-const L = 1800;              // length of the run
+const L = 3600;              // length of the run
 const SLOPE = 0.28;          // steepness
 const FLAT_START = L - 110;  // where the run flattens into the base area
 const FINISH_S = L - 70;     // finish line
@@ -218,7 +234,7 @@ function bumps(x, s){
                + 0.3 * Math.sin(x * 0.23 - s * 0.11));
 }
 function bank(x){
-  const a = Math.abs(x) - 24;
+  const a = Math.abs(x) - 38;   // the groomed run is about 76 m wide before the valley walls rise
   return a > 0 ? 22 * (1 - Math.exp(-a / 18)) + 70 * (1 - Math.exp(-a / 80)) : 0;   // valley walls that level off into the distance
 }
 function base(x, s){ return slopeH(s) + bumps(x, s) + bank(x) + (kickers.length ? digAt(x, s) : 0); }
@@ -340,11 +356,13 @@ function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
 
 // ======================= THE PARK LAYOUT =======================
 // Conner: this is where the course lives. Add, move, or resize anything here.
-// Jump sizes: S ≈ 2.2, M ≈ 3.4, L ≈ 4.8, XL ≈ 7.5 (lip height). Side jib lines run at x = -15 and x = +15.
+// Jump sizes: S ≈ 2.2, M ≈ 3.4, L ≈ 4.8, XL ≈ 7.5, XXL = 10 (lip height).
+// Five lines: center jumps at x = 0, jib lines at x = ±15, and outer lines at x = ±30.
 const S = (x, s) => addKicker(x, s, 2.2, 0, 3.5);
 const M = (x, s) => addKicker(x, s, 3.4, 0, 4.5);
 const Lg = (x, s) => addKicker(x, s, 4.8, 0, 5);
 const XL = (x, s) => addKicker(x, s, 7.5, 0, 6.5);
+const XXL = (x, s) => addKicker(x, s, 10, 0, 8);   // big air: the biggest jumps on the mountain
 
 // center line: jumps
 addRoller(0, 70, 1.6, 14, 7);
@@ -399,6 +417,65 @@ addJib('pipe', 15, 1380, 1420);
 addJib('barrels', 15, 1500, 1520);
 addBucket(15, 1560);
 addJib('box', 15, 1600, 1630);
+
+// ---------- the lower mountain: the Big Air zone ----------
+addRoller(0, 1760, 2.4, 18, 8);
+Lg(0, 1830);
+addJib('rainbow', 0, 1950, 1985);
+XL(0, 2060);
+XXL(0, 2240);                    // first XXL
+addJib('pipe', 0, 2410, 2450);
+Lg(0, 2520);
+XL(0, 2660);
+addRoller(0, 2832, 2.6, 20, 9); addRoller(0, 2864, 2.6, 20, 9);
+XXL(0, 2955);                    // second XXL
+addJib('barrels', 0, 3130, 3155);
+addBucket(-3, 3186); addBucket(3, 3190);
+Lg(0, 3260);
+M(0, 3400);
+
+// ---------- fill the side lines (lower mountain) and the outer lines (whole mountain) ----------
+// placed automatically, skipping anything that would land on a big jump's landing or another feature
+{
+  const r3 = mulberry32(3600);
+  const busy = (x, a, b) => {
+    for (const k of kickers){
+      if (k.feeder) continue;
+      const reach = k.lw + 0.4 + k.h * 1.15 + 3;
+      if (Math.abs(x - k.cx) < reach + 4 && b > k.s0 - 12 && a < k.sZ + 8) return true;
+    }
+    for (const r of rails) if (Math.abs(x - r.cx) < 5 && b > r.s0 - 22 && a < r.s1 + 15) return true;
+    for (const o of rollers) if (Math.abs(x - o.cx) < o.w + 5 && b > o.s0 - 10 && a < o.s1 + 10) return true;
+    for (const bk of buckets) if (Math.abs(x - bk.x) < 5 && b > bk.s - 15 && a < bk.s + 15) return true;
+    return false;
+  };
+  const plan = {   // how much room each feature needs (from where it starts)
+    rail: 40, box: 28, rainbow: 32, pipe: 40, barrels: 22, kinked: 46, bucket: 4, roller: 16,
+    S: 80, M: 100,
+  };
+  const place = (type, x, s0) => {
+    const len = plan[type];
+    if (type === 'S'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 10, 2.2, 0, 3.5); return true; }
+    if (type === 'M'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 15, 3.4, 0, 4.5); return true; }
+    if (busy(x, s0, s0 + len)) return false;
+    if (type === 'bucket') addBucket(x, s0);
+    else if (type === 'roller') addRoller(x, s0 + 8, 1.9, 15, 6);
+    else addJib(type, x, s0, s0 + len);
+    return true;
+  };
+  const fill = (x, from, to, menu) => {
+    let s = from, i = Math.floor(r3() * menu.length);
+    while (s < to){
+      const type = menu[i++ % menu.length];
+      if (s + plan[type] < to && place(type, x, s)) s += plan[type] + 22 + r3() * 26;
+      else s += 12;
+    }
+  };
+  const sideMenu = ['rail', 'S', 'box', 'bucket', 'rainbow', 'pipe', 'S', 'barrels', 'kinked'];
+  const outerMenu = ['box', 'M', 'rail', 'roller', 'pipe', 'S', 'rainbow', 'bucket', 'kinked', 'M', 'barrels'];
+  for (const x of [-15, 15]) fill(x, 1700, FLAT_START - 90, sideMenu);
+  for (const x of [-30, 30]) fill(x, 90, FLAT_START - 110, outerMenu);
+}
 
 // ======================= RENDERER / SCENE =======================
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -466,7 +543,7 @@ const postMat = lam(0x44495a);
 // ======================= TERRAIN MESH =======================
 {
   const W = 420, LEN = L + 300;
-  const geo = new THREE.PlaneGeometry(W, LEN, 200, Math.round(LEN / 2));
+  const geo = new THREE.PlaneGeometry(W, LEN, IS_TOUCH ? 170 : 220, Math.round(LEN / (IS_TOUCH ? 3.2 : 2.4)));   // a lighter mesh on phones
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0, -LEN / 2 + 150);
   const pos = geo.attributes.position;
@@ -671,7 +748,7 @@ for (const b of buckets){
   const n = Math.floor((FLAT_START - 40) / 25) * 2, d = new THREE.Object3D();
   const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6), coneMat, n);
   let i = 0;
-  for (let s = 40; s < FLAT_START && i < n; s += 25) for (const x of [-23.5, 23.5]){
+  for (let s = 40; s < FLAT_START && i < n; s += 25) for (const x of [-38, 38]){
     if (i >= n) break;
     d.position.set(x, base(x, s) + 0.75, -s); d.updateMatrix(); im.setMatrixAt(i++, d.matrix);
   }
@@ -697,17 +774,17 @@ function addTree(x, s, sc){
     treeBuckets.get(b).push(t);
   }
 }
-for (let i = 0; i < 1500; i++){
+for (let i = 0; i < 2800; i++){
   const s = -80 + rand() * (L + 220);
   const side = rand() < 0.5 ? -1 : 1;
-  const x = side * (23 + Math.pow(rand(), 0.8) * 60);
-  if (x < -30 && x > -38) continue; // keep the chairlift corridor open
+  const x = side * (37 + Math.pow(rand(), 0.8) * 60);
+  if (x < -46 && x > -58) continue; // keep the chairlift corridor open
   addTree(x, s, 0.8 + rand() * 0.9);
 }
 // tree islands inside the run
-for (let i = 0; i < 160; i++){
+for (let i = 0; i < 520; i++){
   const s = 60 + rand() * (FLAT_START - 120);
-  const x = (rand() < 0.5 ? -1 : 1) * (20.5 + rand() * 2.5);
+  const x = (rand() < 0.5 ? -1 : 1) * (rand() < 0.55 ? 21 + rand() * 2.5 : 35.5 + rand() * 2);   // tree islands between the lines
   if (nearFeature(x, s)) continue;
   addTree(x, s, 0.7 + rand() * 0.6);
 }
@@ -768,7 +845,7 @@ banner(-2, 20, 'ROSE LINE · DROP IN', '#ff5d88', '#ffffff');
 banner(FINISH_S, 26, 'FINISH', '#1f2a44', '#ffd36b');
 
 // ======================= CHAIRLIFT =======================
-const LIFT_X = -34, LIFT_TOP_S = -40, LIFT_BOT_S = L - 20;
+const LIFT_X = -52, LIFT_TOP_S = -40, LIFT_BOT_S = L - 20;
 const liftTop = new THREE.Vector3(LIFT_X, base(LIFT_X, LIFT_TOP_S) + 11, -LIFT_TOP_S);
 const liftBot = new THREE.Vector3(LIFT_X, base(LIFT_X, LIFT_BOT_S) + 11, -LIFT_BOT_S);
 const cableY = s => liftBot.y + (liftTop.y - liftBot.y) * ((LIFT_BOT_S - s) / (LIFT_BOT_S - LIFT_TOP_S));
@@ -791,7 +868,7 @@ const cableY = s => liftBot.y + (liftTop.y - liftBot.y) * ((LIFT_BOT_S - s) / (L
     roof.position.set(LIFT_X - 6, base(LIFT_X - 6, sStation) + 4.3, -sStation); scene.add(roof);
   }
 }
-const CHAIRS = 36;
+const CHAIRS = 70;
 const seatIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, 0.15, 0.7), lam(0xff5d88), CHAIRS * 2);
 const hangIM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 2.2, 0.08), postMat, CHAIRS * 2);
 scene.add(seatIM, hangIM);
@@ -1075,6 +1152,7 @@ function resetRun(){
     press: null, pressT: 0, bspin: 0, grabSeq: [], railOut: null, fromButter: null, kick: null, bonks: 0, hopFrom: null});
   score = 0; mult = 1; tricksLanded = 0; runTime = 0; lastTrickT = 0; finishTimer = 0; crashCooldown = 0;
   runTricks.clear(); newChallenges.length = 0;
+  if (window.__hudReady){ topMph = 0; gTopEl.style.bottom = '0%'; gTopVal.textContent = 0; }
   visYaw = 0; visFlip = 0;
   updateHUD(true);
 }
@@ -1750,8 +1828,8 @@ function step(dt){
   }
 
   // stay in bounds
-  if (Math.abs(p.x) > 29){
-    p.x = 29 * Math.sign(p.x);
+  if (Math.abs(p.x) > 44){
+    p.x = 44 * Math.sign(p.x);
     if (Math.sign(p.heading) === Math.sign(p.x)) p.heading *= 0.5;
     if (Math.sign(p.travel) === Math.sign(p.x)) p.travel *= 0.5;
   }
@@ -1931,6 +2009,8 @@ function updateCamera(dt){
 
 // ======================= HUD =======================
 const $ = id => document.getElementById(id);
+const gFill = $('gFill'), gTopEl = $('gTop'), gTopVal = $('gTopVal');
+let topMph = 0; window.__hudReady = true;
 const chargeEl = $('charge'), chargeFill = $('chargeFill'), chargeSpin = $('chargeSpin'), liveEl = $('live');
 let liveText = '';
 let lastHud = '';
@@ -1942,11 +2022,16 @@ function updateHUD(force){
   $('scoreVal').textContent = score.toLocaleString();
   $('mult').textContent = mult > 1 ? `x${mult}` : '';
   $('best').textContent = `BEST ${best.toLocaleString()}`;
-  $('speedVal').textContent = Math.round((p.speed || 0) * 1.5);
+  const mph = Math.round((p.speed || 0) * 1.5);
+  $('speedVal').textContent = mph;
+  // fill the gauge (0–80 mph) and mark the top speed this run
+  const pct = Math.min(100, mph / 80 * 100);
+  gFill.style.height = pct + '%'; gFill.style.setProperty('--full', (pct > 0 ? 10000 / pct : 100) + '%');
+  if (mph > topMph){ topMph = mph; gTopEl.style.bottom = Math.min(100, topMph / 80 * 100) + '%'; gTopVal.textContent = topMph; }
   $('timer').textContent = fmtTime(runTime);
 }
 function showFinish(){
-  $('stats').innerHTML = `Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b>`;
+  $('stats').innerHTML = `Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b><br>Top speed <b>${topMph} mph</b>`;
   if (newChallenges.length) $('stats').innerHTML += `<div class="newch">New challenges: ${newChallenges.map(t => '✓ ' + t).join('<br>')}</div>`;
   $('finish').classList.remove('hidden');
   document.body.classList.remove('playing');
