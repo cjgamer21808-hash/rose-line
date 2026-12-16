@@ -123,16 +123,16 @@ const kickers = [];
 const rails = [];
 // A real jump: takeoff ramp → lip → flat deck (the "table") → knuckle → steep landing dug into the hill → runout.
 // Land on the steep part and it's smooth. Come up short on the deck or overshoot into the bottom and it hurts.
-const LIP_ANGLE = 0.36;   // how much steeper than the slope the lip kicks you up
+const lipAngle = h => 0.30 + h * 0.03;   // how much steeper than the slope the lip kicks you up: bigger jumps kick steeper
 const sstep = t => t * t * (3 - 2 * t);
 function addKicker(cx, sLip, h, len, w, feeder=false){
-  if (!feeder) len = Math.max(len, h * Math.PI / (2 * LIP_ANGLE));
+  if (!feeder) len = Math.max(len, h * Math.PI / (2 * lipAngle(h)));
   const k = {cx, s0:sLip-len, s1:sLip, len, w, h, feeder};
   if (!feeder){
     k.hd = h * 0.8;                    // deck sits just below the lip
-    k.sD = sLip + 8 + h * 3;           // knuckle (end of the deck)
-    k.sL = k.sD + 22 + h * 4;           // bottom of the steep landing
-    k.hb = 0.5 + h * 0.3;                    // how deep the landing is dug below the slope
+    k.sD = sLip + 8 + h * 2.5;         // knuckle (end of the deck)
+    k.sL = k.sD + 28 + h * 5.5;           // bottom of the steep landing
+    k.hb = 0.5 + h * 0.45;                    // how deep the landing is dug below the slope
     k.sE = k.sL + 22;                  // end of the runout
     k.lw = w + 1.5;                    // landings are wider than takeoffs
     let lo = 0, hi = 1;                // where the landing crosses the original slope
@@ -141,7 +141,7 @@ function addKicker(cx, sLip, h, len, w, feeder=false){
   }
   kickers.push(k);
 }
-function addRail(cx, s0, s1){ rails.push({cx, s0, s1}); addKicker(cx, s0 - 0.6, 1.45, 5, 1.2, true); }
+function addRail(cx, s0, s1){ addJib('rail', cx, s0, s1); }
 function jumpProfile(k, s){   // the whole jump shape after the lip, relative to the original slope
   if (s <= k.s1 || s >= k.sE) return 0;
   if (s <= k.sD) return k.hd;
@@ -161,36 +161,125 @@ function digAt(x, s){         // the dug-out part of every landing, blended smoo
 }
 function rampProfile(k, s){ const t = (s - k.s0) / k.len; if (t < 0 || t > 1) return 0; return k.h * (1 - Math.cos(t * Math.PI / 2)); }
 function landProfile(k, s){ return (k.feeder || s >= k.sZ) ? 0 : Math.max(0, jumpProfile(k, s)); }
+
+// ---------- jibs: rails, boxes, pipes, barrels ----------
+// each jib has a height above the snow that can change along its length (rainbows arc, kinks drop)
+const JIB_TYPES = {
+  rail:    {name: 'Rail',         catchW: 1.3, feederW: 1.2},
+  kinked:  {name: 'Kinked Rail',  catchW: 1.3, feederW: 1.2},
+  rainbow: {name: 'Rainbow Rail', catchW: 1.3, feederW: 1.2},
+  box:     {name: 'Box',          catchW: 1.25, feederW: 1.3},
+  pipe:    {name: 'Pipe',         catchW: 1.5, feederW: 1.4},
+  barrels: {name: 'Barrels',      catchW: 1.45, feederW: 1.4},
+};
+function addJib(type, cx, s0, s1){
+  const T = JIB_TYPES[type], Ln = s1 - s0;
+  let off;
+  if (type === 'rail') off = () => 1.1;
+  else if (type === 'box') off = () => 0.75;
+  else if (type === 'pipe') off = () => 1.0;
+  else if (type === 'barrels') off = () => 0.95;
+  else if (type === 'rainbow') off = s => 0.9 + 1.4 * Math.sin(Math.PI * THREE.MathUtils.clamp((s - s0) / Ln, 0, 1));
+  else if (type === 'kinked'){
+    // flat section first (it rises above the falling slope), then a steep down section
+    const a = s0 + Math.min(8, Ln * 0.3), top = 0.95 + SLOPE * 0.6 * (a - s0);
+    off = s => s < a ? 0.95 + SLOPE * 0.6 * (s - s0) : top - (top - 0.8) * Math.min(1, (s - a) / (s1 - a));
+  }
+  rails.push({type, cx, s0, s1, off, name: T.name, catchW: T.catchW});
+  addKicker(cx, s0 - 0.6, off(s0) + 0.35, 5, T.feederW, true);
+}
+function railTop(r, s){ return base(r.cx, s) + r.off(THREE.MathUtils.clamp(s, r.s0, r.s1)); }
+
+// ---------- rollers (whales): rounded snow humps you can pop off ----------
+const rollers = [];
+function addRoller(cx, s, h, len, w){ rollers.push({cx, s0: s - len / 2, s1: s + len / 2, h, len, w}); }
+function rollerAt(x, s){
+  let r = 0;
+  for (const o of rollers){
+    if (s <= o.s0 || s >= o.s1) continue;
+    const ax = Math.abs(x - o.cx);
+    if (ax >= o.w) continue;
+    const side = ax <= o.w - 3 ? 1 : 1 - sstep((ax - (o.w - 3)) / 3);
+    r = Math.max(r, o.h * Math.sin(Math.PI * (s - o.s0) / o.len) ** 2 * side);
+  }
+  return r;
+}
+
+// ---------- bonk buckets: tap them in the air to bounce off; hit them on the snow and you go down ----------
+const buckets = [];
+function addBucket(x, s){ buckets.push({x, s, r: 0.55, h: 1.05, wob: 0}); }
+
 function rampsAt(x, s){
   let r = 0;
   for (const k of kickers){
     if (s >= k.s0 && s <= k.s1 && Math.abs(x - k.cx) <= k.w) r = Math.max(r, rampProfile(k, s));
     else if (!k.feeder && s > k.s1 && s < k.sZ && Math.abs(x - k.cx) <= k.lw) r = Math.max(r, landProfile(k, s));
   }
-  return r;
+  return Math.max(r, rollerAt(x, s));
 }
 function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
-function railTop(r, s){ return base(r.cx, s) + 1.1; }
 
-// The park layout — Conner: add, move, or resize features here!
-addKicker(0,   170, 3.2, 9,  4);
-addKicker(-11, 290, 4.0, 10, 4.5);
-addKicker(11,  300, 2.8, 8,  3.5);
-addRail(0, 400, 440);
-addKicker(0,   530, 5.0, 11, 5);
-addKicker(-12, 650, 3.2, 9,  4);
-addRail(12, 645, 690);
-addKicker(0,   790, 3.6, 9,  4.5);   // jump line
-addKicker(0,   875, 4.4, 10, 4.5);
-addKicker(0,   965, 5.2, 11, 5);
-addRail(-10, 1070, 1120);
-addRail(10, 1080, 1115);
-addKicker(0,  1200, 5.8, 12, 5.5);   // the big one
-addKicker(-14,1320, 3.6, 9,  4);
-addKicker(14, 1330, 3.6, 9,  4);
-addRail(0, 1430, 1480);
-addKicker(0,  1550, 4.6, 10, 5);
-addKicker(0,  1630, 5.4, 11, 5);
+// ======================= THE PARK LAYOUT =======================
+// Conner: this is where the course lives. Add, move, or resize anything here.
+// Jump sizes: S ≈ 2.2, M ≈ 3.4, L ≈ 4.8, XL ≈ 7.5 (lip height). Side jib lines run at x = -15 and x = +15.
+const S = (x, s) => addKicker(x, s, 2.2, 0, 3.5);
+const M = (x, s) => addKicker(x, s, 3.4, 0, 4.5);
+const Lg = (x, s) => addKicker(x, s, 4.8, 0, 5);
+const XL = (x, s) => addKicker(x, s, 7.5, 0, 6.5);
+
+// center line: jumps
+addRoller(0, 70, 1.6, 14, 7);
+S(0, 140);
+M(0, 240);
+Lg(0, 350);
+addJib('rainbow', 0, 460, 490);
+addRoller(0, 530, 2.2, 18, 8);
+addRoller(0, 562, 2.2, 18, 8);
+S(0, 620);                       // jump line: small → medium → large
+M(0, 705);
+Lg(0, 800);
+addJib('pipe', 0, 900, 940);
+XL(0, 1030);                     // the big one
+addJib('kinked', 0, 1160, 1210);
+addJib('barrels', 0, 1240, 1262);
+addBucket(-3, 1292); addBucket(3, 1296);
+Lg(0, 1360);
+M(0, 1480);
+addJib('box', 0, 1580, 1610);
+S(0, 1650);
+
+// left jib line
+addJib('box', -15, 120, 150);
+addJib('rail', -15, 200, 240);
+addBucket(-15, 272);
+addJib('barrels', -15, 330, 352);
+addJib('kinked', -15, 420, 465);
+addRoller(-15, 560, 1.8, 14, 6);
+S(-15, 760);
+addJib('rainbow', -15, 880, 910);
+addJib('pipe', -15, 1080, 1120);
+addBucket(-15, 1180); addBucket(-15, 1200);
+addJib('rail', -15, 1300, 1340);
+addJib('box', -15, 1420, 1450);
+S(-15, 1530);
+
+// right jib line
+addJib('rainbow', 15, 110, 140);
+addBucket(15, 190);
+addJib('pipe', 15, 250, 290);
+addJib('box', 15, 320, 345);
+addJib('barrels', 15, 400, 420);
+S(15, 520);
+addJib('kinked', 15, 640, 690);
+addJib('rail', 15, 760, 800);
+addBucket(15, 850); addBucket(15, 870);
+S(15, 960);
+addJib('rail', 15, 1110, 1150);
+addJib('rainbow', 15, 1250, 1285);
+addJib('pipe', 15, 1380, 1420);
+addJib('barrels', 15, 1500, 1520);
+addBucket(15, 1560);
+addJib('box', 15, 1600, 1630);
 
 // ======================= RENDERER / SCENE =======================
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -232,6 +321,28 @@ scene.add(sun, sun.target);
 
 const lam = (color, extra={}) => new THREE.MeshLambertMaterial({color, ...extra});
 
+// ======================= GROOMED SNOW TEXTURE =======================
+// corduroy: the fine lines a snowcat leaves, running down the fall line
+function corduroyTexture(strength){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
+  for (let x = 0; x < 128; x += 8){
+    g.fillStyle = `rgba(150,170,205,${0.18 * strength})`; g.fillRect(x, 0, 3, 128);
+    g.fillStyle = `rgba(255,255,255,${0.6 * strength})`; g.fillRect(x + 4, 0, 2, 128);
+  }
+  const r2 = mulberry32(99);
+  for (let i = 0; i < 900; i++){ g.fillStyle = `rgba(140,160,200,${0.08 * strength * r2()})`; g.fillRect(r2() * 128, r2() * 128, 1.5, 1.5); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const corduroy = corduroyTexture(1);
+const parkSnow = corduroyTexture(0.7);
+
+const postMat = lam(0x44495a);
+
 // ======================= TERRAIN MESH =======================
 {
   const W = 200, LEN = L + 300;
@@ -251,71 +362,198 @@ const lam = (color, extra={}) => new THREE.MeshLambertMaterial({color, ...extra}
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const terrain = new THREE.Mesh(geo, lam(0xffffff, {vertexColors:true, flatShading:true}));
+  corduroy.repeat.set(W / 1.6, LEN / 1.6);
+  const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true, map: corduroy}));
   terrain.receiveShadow = true;
   scene.add(terrain);
 }
 
-// ======================= KICKERS =======================
-function featureGeometry(cx, w, sA, sB, prof, ns, frontWall){
-  const nx = 4, pos = [];
-  const top = (i, j) => { const x = cx - w + 2 * w * i / nx, s = sA + (sB - sA) * j / ns; return [x, base(x, s) + prof(s) + 0.03, -s]; };
-  const bot = (x, s) => [x, base(x, s) - 0.3, -s];
-  const quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ns; j++) quad(top(i, j), top(i, j + 1), top(i + 1, j + 1), top(i + 1, j));
-  if (frontWall) for (let i = 0; i < nx; i++){ const a = top(i, ns), b = top(i + 1, ns); quad(a, bot(a[0], sB), bot(b[0], sB), b); }
-  for (const side of [0, nx]) for (let j = 0; j < ns; j++){
-    const a = top(side, j), b = top(side, j + 1), sa = sA + (sB - sA) * j / ns, sb = sA + (sB - sA) * (j + 1) / ns;
-    quad(a, b, bot(a[0], sb), bot(a[0], sa));
+// ======================= JUMPS =======================
+// smooth groomed top surface (indexed so it shades smoothly) + crisp side walls
+function featureMesh(cx, w, sA, sB, prof, ns, frontWall, topMat, wallMat){
+  const nx = 8, g = new THREE.Group();
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++){
+    const x = cx - w + 2 * w * i / nx, s = sA + (sB - sA) * j / ns;
+    pos.push(x, base(x, s) + prof(s) + 0.03, -s);
+    uv.push((x - cx) / 1.6, s / 1.6);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.computeVertexNormals();
+  for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++){
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  tg.setIndex(idx); tg.computeVertexNormals();
+  const top = new THREE.Mesh(tg, topMat); top.receiveShadow = true; top.castShadow = true; g.add(top);
+  // walls
+  const wp = [];
+  const P = (x, s) => [x, base(x, s) + prof(s) + 0.03, -s], B = (x, s) => [x, base(x, s) - 0.3, -s];
+  const quad = (a, b, c, d) => wp.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (const x of [cx - w, cx + w]) for (let j = 0; j < ns; j++){
+    const sa = sA + (sB - sA) * j / ns, sb = sA + (sB - sA) * (j + 1) / ns;
+    quad(P(x, sa), P(x, sb), B(x, sb), B(x, sa));
+  }
+  if (frontWall) for (let i = 0; i < nx; i++){
+    const xa = cx - w + 2 * w * i / nx, xb = cx - w + 2 * w * (i + 1) / nx;
+    quad(P(xa, sB), B(xa, sB), B(xb, sB), P(xb, sB));
+  }
+  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.computeVertexNormals();
+  const walls = new THREE.Mesh(wg, wallMat); walls.receiveShadow = true; g.add(walls);
   return g;
 }
-const rampMat = lam(0xc9dcf5, {flatShading:true, side:THREE.DoubleSide});
-const landMat = lam(0xdbe7f7, {flatShading:true, side:THREE.DoubleSide});
-const lipMat = lam(0x3b7ddd);
-const coneMat = lam(0xff8a2a);
-for (const k of kickers){
-  const m = new THREE.Mesh(featureGeometry(k.cx, k.w, k.s0, k.s1, s => rampProfile(k, s), 14, true), rampMat);
-  m.castShadow = true; m.receiveShadow = true;
-  scene.add(m);
-  if (!k.feeder){
-    const ld = new THREE.Mesh(featureGeometry(k.cx, k.lw, k.s1 + 0.01, k.sZ, s => landProfile(k, s), 24, false), landMat);
-    ld.castShadow = true; ld.receiveShadow = true;
-    scene.add(ld);
-    // blue line marks the knuckle, so you can see where the sweet spot starts
-    const kn = new THREE.Mesh(new THREE.BoxGeometry(k.lw * 2, 0.04, 0.25), lipMat);
-    kn.position.set(k.cx, base(k.cx, k.sD) + k.hd + 0.06, -k.sD);
-    scene.add(kn);
+const rampMat = new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow});
+const landMat = new THREE.MeshLambertMaterial({color: 0xeef3fc, map: parkSnow});
+const wallMat = lam(0xc7d6ee, {side: THREE.DoubleSide});
+const lipMat = lam(0x2f6fe0), lipEdgeMat = lam(0xffffff), coneMat = lam(0xff8a2a), poleBlack = lam(0x1f2230);
+function sizeOf(h){ return h < 2.8 ? 'S' : h < 4 ? 'M' : h < 6 ? 'L' : 'XL'; }
+// real terrain park signs: green circle, blue square, black diamond, double black
+function signTexture(size){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f8f3e6'; g.fillRect(0, 0, 256, 160);
+  g.strokeStyle = '#ff8a2a'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 150);
+  const sym = (x, y) => {
+    if (size === 'S'){ g.fillStyle = '#1f9a4a'; g.beginPath(); g.arc(x, y, 30, 0, 6.3); g.fill(); }
+    else if (size === 'M'){ g.fillStyle = '#1f5fd0'; g.fillRect(x - 27, y - 27, 54, 54); }
+    else { g.fillStyle = '#111'; g.beginPath(); g.moveTo(x, y - 34); g.lineTo(x + 26, y); g.lineTo(x, y + 34); g.lineTo(x - 26, y); g.fill(); }
+  };
+  if (size === 'XL'){ sym(52, 70); sym(108, 70); } else sym(70, 70);
+  g.fillStyle = '#111'; g.font = '900 72px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(size, size === 'XL' ? 190 : 175, 74);
+  g.font = '700 20px system-ui, sans-serif'; g.fillText(size === 'XL' ? 'EXPERTS ONLY' : 'TERRAIN PARK', 128, 135);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const signTex = {S: signTexture('S'), M: signTexture('M'), L: signTexture('L'), XL: signTexture('XL')};
+function bambooPole(x, s, h){
+  const y0 = base(x, s) + rampsAt(x, s);
+  for (let i = 0; i < 4; i++){
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, h / 4, 6), i % 2 ? poleBlack : coneMat);
+    seg.position.set(x, y0 + h / 8 + i * h / 4, -s); scene.add(seg);
   }
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(k.w * 2, 0.08, 0.3), k.feeder ? lam(0xff5d88) : lipMat);
-  lip.position.set(k.cx, base(k.cx, k.s1) + k.h + 0.05, -k.s1 + 0.15);
-  lip.scale.y = 2.5;
-  scene.add(lip);
-  if (!k.feeder) for (const sx of [-1, 1]){
-    const c = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.0, 8), coneMat);
-    c.position.set(k.cx + sx * (k.w + 0.8), base(k.cx + sx * (k.w + 0.8), k.s0) + 0.5, -k.s0);
-    c.castShadow = true; scene.add(c);
+}
+for (const k of kickers){
+  scene.add(featureMesh(k.cx, k.w, k.s0, k.s1, s => rampProfile(k, s), k.feeder ? 8 : 26, true, rampMat, wallMat));
+  // the lip: a crisp rounded edge, plus a painted dye line just below it so you can see it coming
+  const lipY = base(k.cx, k.s1) + k.h + 0.03;
+  const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, k.w * 2, 10), lipEdgeMat);
+  edge.rotation.z = Math.PI / 2; edge.position.set(k.cx, lipY - 0.02, -k.s1 + 0.04); scene.add(edge);
+  const ds = Math.min(0.7, k.len * 0.08), sd = k.s1 - ds;
+  const slope = ((base(k.cx, sd + 0.1) + rampProfile(k, sd + 0.1)) - (base(k.cx, sd - 0.1) + rampProfile(k, sd - 0.1))) / 0.2;
+  const dye = new THREE.Mesh(new THREE.BoxGeometry(k.w * 2, 0.02, 0.22), k.feeder ? lam(0xff5d88) : lipMat);
+  dye.rotation.x = Math.atan(slope); dye.position.set(k.cx, base(k.cx, sd) + rampProfile(k, sd) + 0.045, -sd); scene.add(dye);
+  if (k.feeder) continue;
+  scene.add(featureMesh(k.cx, k.lw, k.s1 + 0.01, k.sZ, s => landProfile(k, s), 30, false, landMat, wallMat));
+  // knuckle line and bamboo marker poles
+  const kn = new THREE.Mesh(new THREE.BoxGeometry(k.lw * 2, 0.03, 0.3), lipMat);
+  kn.position.set(k.cx, base(k.cx, k.sD) + k.hd + 0.05, -k.sD); scene.add(kn);
+  for (const sx of [-1, 1]){
+    bambooPole(k.cx + sx * (k.lw - 0.2), k.sD, 1.6);
+    bambooPole(k.cx + sx * (k.w + 0.6), k.s0, 1.2);
+  }
+  // size sign at the drop-in
+  const size = sizeOf(k.h), sx = k.cx >= 0 ? -1 : 1, signX = k.cx + sx * (k.w + 2.2), signS = k.s0 - 5;
+  const gy = base(signX, signS);
+  for (const px of [-0.7, 0.7]){
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6), postMat);
+    post.position.set(signX + px, gy + 1.1, -signS); scene.add(post);
+  }
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({map: signTex[size], toneMapped: false, side: THREE.DoubleSide}));
+  sign.position.set(signX, gy + 1.9, -signS); scene.add(sign);
+}
+
+// ======================= ROLLERS =======================
+for (const o of rollers){
+  const nx = 18, ns = 24, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++){
+    const x = o.cx - o.w + 2 * o.w * i / nx, s = o.s0 + o.len * j / ns;
+    pos.push(x, base(x, s) + rollerAt(x, s) + 0.04, -s); uv.push(x / 1.6, s / 1.6);
+  }
+  for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++){
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, rampMat); m.receiveShadow = true; m.castShadow = true; scene.add(m);
+}
+
+// ======================= JIBS =======================
+const jibColors = {rail: 0xe8466f, kinked: 0xffc23d, rainbow: 0x9b5cff};
+function jibCurve(r, step){
+  const pts = [];
+  for (let s = r.s0; s <= r.s1 + 0.001; s += step) pts.push(new THREE.Vector3(r.cx, railTop(r, s), -s));
+  return pts;
+}
+function addPost(x, s, yTop, rad){
+  const y0 = base(x, s) - 0.3;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, yTop - y0, 6), postMat);
+  post.position.set(x, (y0 + yTop) / 2, -s); post.castShadow = true; scene.add(post);
+}
+for (const r of rails){
+  if (r.type === 'rail' || r.type === 'kinked' || r.type === 'rainbow'){
+    const pts = jibCurve(r, 0.5);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.1, 10, false), lam(jibColors[r.type]));
+    tube.castShadow = true; scene.add(tube);
+    for (let s = r.s0 + 0.8; s <= r.s1; s += (r.type === 'rainbow' ? 3 : 4.5)) addPost(r.cx, s, railTop(r, s) - 0.08, 0.06);
+    addPost(r.cx, r.s1 - 0.3, railTop(r, r.s1 - 0.3) - 0.08, 0.06);
+  } else if (r.type === 'pipe'){
+    const pts = jibCurve(r, 1).map(v => v.setY(v.y - 0.38));
+    const pipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.38, 18, false), lam(0x3a8f7a));
+    pipe.castShadow = true; scene.add(pipe);
+    for (const end of [r.s0, r.s1]){
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(0.38, 18), lam(0x2a6a5a, {side: THREE.DoubleSide}));
+      cap.position.set(r.cx, railTop(r, end) - 0.38, -end); scene.add(cap);
+    }
+    for (let s = r.s0 + 1.5; s <= r.s1; s += 5){
+      const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.9, railTop(r, s) - 0.6 - base(r.cx, s) + 0.3, 0.3), postMat);
+      saddle.position.set(r.cx, (railTop(r, s) - 0.6 + base(r.cx, s) - 0.3) / 2, -s); scene.add(saddle);
+    }
+  } else if (r.type === 'box'){
+    // wide box: steel top plate over colored side panels, built in short segments that follow the slope
+    const plate = lam(0xdfe6f2), side = lam(0x1fa3c9);
+    for (let s = r.s0; s < r.s1 - 0.01; s += 1){
+      const s2 = Math.min(r.s1, s + 1), sm = (s + s2) / 2, y1 = railTop(r, s), y2 = railTop(r, s2);
+      const ang = Math.atan((y2 - y1) / (s2 - s)), len = Math.hypot(s2 - s, y2 - y1) + 0.02;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, len), plate);
+      top.rotation.x = ang; top.position.set(r.cx, railTop(r, sm) - 0.03, -sm); top.castShadow = true; scene.add(top);
+      const sk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.62, len), side);
+      sk.rotation.x = ang; sk.position.set(r.cx, railTop(r, sm) - 0.37, -sm); sk.castShadow = true; scene.add(sk);
+    }
+  } else if (r.type === 'barrels'){
+    const cols = [0xe8466f, 0x2f6fe0, 0xffc23d];
+    let i = 0;
+    for (let s = r.s0 + 0.5; s <= r.s1; s += 1.02, i++){
+      const ang = Math.atan((railTop(r, s + 0.3) - railTop(r, s - 0.3)) / 0.6);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.98, 16), lam(cols[i % 3]));
+      b.rotation.x = Math.PI / 2 + ang; b.position.set(r.cx, railTop(r, s) - 0.45, -s); b.castShadow = true; scene.add(b);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.03, 6, 18), postMat);
+      ring.rotation.x = ang; ring.position.copy(b.position); scene.add(ring);
+    }
   }
 }
 
-// ======================= RAILS =======================
-const railMat = lam(0xe8466f), postMat = lam(0x44495a);
-for (const r of rails){
-  const pts = [];
-  for (let s = r.s0; s <= r.s1 + 0.01; s += 1) pts.push(new THREE.Vector3(r.cx, railTop(r, s), -s));
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.11, 8, false), railMat);
-  tube.castShadow = true;
-  scene.add(tube);
-  for (let s = r.s0 + 1; s <= r.s1; s += 5){
-    const y0 = base(r.cx, s) - 0.3, y1 = railTop(r, s);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, y1 - y0, 6), postMat);
-    post.position.set(r.cx, (y0 + y1) / 2, -s);
-    post.castShadow = true;
-    scene.add(post);
+// ======================= BONK BUCKETS =======================
+const bucketMeshes = [];
+for (const b of buckets){
+  const g = new THREE.Group(); g.position.set(b.x, base(b.x, b.s), -b.s);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(b.r, b.r * 0.9, b.h, 16), lam(0xff7a2a)); body.position.y = b.h / 2; body.castShadow = true; g.add(body);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(b.r + 0.01, b.r + 0.01, 0.14, 16), lam(0xffffff)); band.position.y = b.h * 0.62; g.add(band);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(b.r + 0.03, b.r + 0.03, 0.05, 16), postMat); lid.position.y = b.h; g.add(lid);
+  scene.add(g); bucketMeshes.push(g);
+}
+
+// ======================= PARK BOUNDARY POLES =======================
+{
+  const n = Math.floor((FLAT_START - 40) / 25) * 2, d = new THREE.Object3D();
+  const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6), coneMat, n);
+  let i = 0;
+  for (let s = 40; s < FLAT_START && i < n; s += 25) for (const x of [-23.5, 23.5]){
+    if (i >= n) break;
+    d.position.set(x, base(x, s) + 0.75, -s); d.updateMatrix(); im.setMatrixAt(i++, d.matrix);
   }
+  im.count = i; scene.add(im);
 }
 
 // ======================= TREES =======================
@@ -324,6 +562,8 @@ const BUCKET = 20, treeBuckets = new Map();
 function nearFeature(x, s){
   for (const k of kickers) if (Math.abs(x - k.cx) < k.w + 4 && s > k.s0 - 15 && s < (k.sE || k.s1) + 25) return true;
   for (const r of rails) if (Math.abs(x - r.cx) < 5 && s > r.s0 - 15 && s < r.s1 + 20) return true;
+  for (const o of rollers) if (Math.abs(x - o.cx) < o.w + 3 && s > o.s0 - 10 && s < o.s1 + 10) return true;
+  for (const b of buckets) if (Math.abs(x - b.x) < 5 && Math.abs(s - b.s) < 15) return true;
   return false;
 }
 function addTree(x, s, sc){
@@ -345,7 +585,7 @@ for (let i = 0; i < 1500; i++){
 // tree islands inside the run
 for (let i = 0; i < 160; i++){
   const s = 60 + rand() * (FLAT_START - 120);
-  const x = (rand() < 0.5 ? -1 : 1) * (15 + rand() * 6);
+  const x = (rand() < 0.5 ? -1 : 1) * (20.5 + rand() * 2.5);
   if (nearFeature(x, s)) continue;
   addTree(x, s, 0.7 + rand() * 0.6);
 }
@@ -592,7 +832,7 @@ function resetRun(){
     travel: 0, steerS: 0, spinV: 0, flipV: 0, omega: 0, absorb: 0, popT: 0, sprayAcc: 0,
     plant: [0, 0], prevSteer: 0, brakeSide: 1, skid: 0,
     loading: false, load: 0, wind: 0, fwind: 0, L: 0, Lf: 0, airL: 0, airLf: 0, I: 1,
-    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false});
+    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0});
   score = 0; mult = 1; tricksLanded = 0; runTime = 0; lastTrickT = 0; finishTimer = 0; crashCooldown = 0;
   visYaw = 0; visFlip = 0;
   updateHUD(true);
@@ -766,7 +1006,8 @@ function land(gh){
   p.spin = 0; p.flip = 0; p.perfectPop = false;
   if (flipErr > 60){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
   if (spinErr > 48){ crash('Caught an edge!'); return; }
-  if (impact > 27){ crash('Flat landing. Ouch!'); return; }
+  const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
+  if (impact > 27 + big){ crash('Flat landing. Ouch!'); return; }
   if (impact > 13) p.speed *= 1 - Math.min(0.3, (impact - 13) * 0.02);
   if ((d / 180) % 2 === 1) p.switch = !p.switch;
   const parts = [];
@@ -776,16 +1017,16 @@ function land(gh){
   if (grab) parts.push((tn ? grab.replace(' Grab', '') : grab) + (grabTime > 0.7 ? ' (tweaked)' : ''));
   let pts = Math.pow(d / 180, 1.3) * 120 + f * 450 + (grab ? 50 + grabTime * 160 : 0) + airTime * 50;
   if (d >= 180 && f >= 1) pts *= 1.3;
-  const stomped = spinErr <= 18 && flipErr <= 22 && impact <= 13.5;
-  const sketchy = spinErr > 30 || flipErr > 40 || impact > 19;
+  const stomped = spinErr <= 18 && flipErr <= 22 && impact <= 12 + big;
+  const sketchy = spinErr > 30 || flipErr > 40 || impact > 17 + big;
   const notes = [];
   if (perfect) notes.push('Perfect pop');
   if (stomped) notes.push('Stomped!');
-  else if (impact > 19) notes.push('Flat landing');
+  else if (impact > 17 + big) notes.push('Flat landing');
   else if (sketchy) notes.push('Sketchy');
   if (!parts.length){
     if (airTime > 1.1){ parts.push('Big Air'); pts = airTime * 70; }
-    else { if (impact > 19){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
+    else { if (impact > 17 + big){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
   }
   if (perfect) pts *= 1.15;
   if (stomped) pts *= 1.25;
@@ -813,8 +1054,9 @@ function tryRail(r){
 }
 function endGrind(popVy){
   const g = p.grind; p.grind = null;
-  const name = (g.entry ? g.entry + ' → ' : '') + (g.board ? 'Boardslide' : '50-50') + ` · ${Math.round(g.dist)}m`;
-  award(name, g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0));
+  const name = (g.entry ? g.entry + ' → ' : '') + (g.board ? 'Boardslide' : '50-50') + ' on the ' + g.rail.name;
+  const bonus = {rail: 1, box: 0.8, pipe: 1.1, barrels: 1.2, kinked: 1.4, rainbow: 1.5}[g.rail.type] || 1;
+  award(name, (g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0)) * bonus, Math.round(g.dist) + 'm');
   takeoff();
   p.railBlocked = g.rail;
   p.vy = popVy; p.y += 0.05;
@@ -834,6 +1076,27 @@ function checkTrees(){
         crashCooldown = 2.2; crash('Tree hug!');
         return;
       }
+    }
+  }
+}
+
+function checkBuckets(){
+  for (let i = 0; i < buckets.length; i++){
+    const b = buckets[i], dx = p.x - b.x, ds = p.s - b.s, rr = b.r + 0.35;
+    if (dx * dx + ds * ds > rr * rr) continue;
+    const top = base(b.x, b.s) + b.h;
+    if (p.air && p.y > top - 0.5){
+      if (p.bonkCool > 0) continue;
+      // bonk! tap the bucket and bounce up off it, keeping your spin
+      p.y = top + 0.05; p.vy = Math.max(0, p.vy) * 0.3 + 6;
+      p.bonkCool = 0.5; b.wob = 1; p.flexV += 1.5;
+      for (let j = 0; j < 14; j++) emitSpray(b.x, top, -b.s, 0, 1.5, 0, 3);
+      award('Bucket Bonk', 180, p.airTime > 0.4 ? 'nice tap' : '');
+    } else if (!p.air && crashCooldown <= 0){
+      crashCooldown = 2.2;
+      p.x = b.x + Math.sign(dx || 1) * (rr + 0.3);
+      b.wob = 1;
+      crash('Hit the bucket!');
     }
   }
 }
@@ -864,9 +1127,11 @@ function step(dt){
 
   if (p.grind){
     const r = p.grind.rail;
-    p.speed += (G * SLOPE * 0.85 - 0.4 - 0.004 * p.speed * p.speed) * dt;
+    // the rail's own slope speeds you up or slows you down (rainbows climb, kinks drop)
+    const rg = -(railTop(r, p.s + 0.4) - railTop(r, p.s)) / 0.4;
+    p.speed = Math.max(3, p.speed + (G * rg * 0.85 - 0.4 - 0.004 * p.speed * p.speed) * dt);
     p.s += p.speed * dt; p.grind.dist += p.speed * dt;
-    p.x = r.cx; p.y = railTop(r, p.s); p.vy = -SLOPE * p.speed;
+    p.x = r.cx; p.y = railTop(r, p.s); p.vy = -rg * p.speed;
     if (p.s >= r.s1) endGrind(2.5);
   } else if (p.air){
     p.x += Math.sin(p.travel) * p.speed * dt;
@@ -899,7 +1164,7 @@ function step(dt){
     if (gk && p.airTime > 0.08){ if (!p.grabName) p.grabName = gk; p.grabTime += dt; }
     // rails
     for (const r of rails){
-      if (r === p.railBlocked || p.s < r.s0 - 0.3 || p.s > r.s1 || Math.abs(p.x - r.cx) > 1.3) continue;
+      if (r === p.railBlocked || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW) continue;
       const top = railTop(r, p.s);
       if (p.y <= top + 0.5 && p.y >= top - 0.9 && p.vy <= 3){ tryRail(r); break; }
     }
@@ -961,6 +1226,8 @@ function step(dt){
   }
   if (p.s > L + 100){ p.s = L + 100; p.speed = 0; }
   if (!p.grind) checkTrees();
+  if (p.bonkCool > 0) p.bonkCool -= dt;
+  if (!p.grind && p.crash <= 0) checkBuckets();
 
   // crossing the finish line
   if (state === 'play' && p.s >= FINISH_S){
@@ -1126,6 +1393,10 @@ function frame(now){
     updateChairs(clockT);
     updateSnow(dt, clockT);
     updateSpray(dt);
+    for (let i = 0; i < buckets.length; i++){
+      const b = buckets[i];
+      if (b.wob > 0){ b.wob = Math.max(0, b.wob - dt * 1.5); bucketMeshes[i].rotation.z = Math.sin(clockT * 30) * 0.12 * b.wob; }
+    }
     for (const f of flames) f.scale.y = 1 + Math.sin(clockT * 13 + f.position.y) * 0.15;
     if (fireLight) fireLight.intensity = 55 + Math.sin(clockT * 17) * 10;
     if (popT > 0){ popT -= dt; if (popT <= 0) trickEl.classList.remove('show'); }
@@ -1145,7 +1416,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {p, rails, kickers, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {p, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
