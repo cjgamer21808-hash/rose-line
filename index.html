@@ -45,6 +45,21 @@
   #book p, #book li{font-size:15px;line-height:1.55;margin:3px 0} #book b{color:#ffd36b}
   #book ul{list-style:none;padding:0;margin:0} #book li.done{color:#7dff9a}
   #bookClose{position:sticky;top:0;float:right;background:#ff5d88;color:#fff;border:none;border-radius:999px;font-weight:900;padding:10px 20px;font-size:16px;cursor:pointer}
+  #locker{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:rgba(12,16,38,.9);color:#fff;z-index:30;display:none;overflow:auto;padding:16px 18px 30px;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}
+  #locker.show{display:block}
+  #locker .lockHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:rgba(12,16,38,.96);padding:6px 0;z-index:2}
+  #locker h2{margin:0;font-size:26px} #locker h3{margin:14px 0 6px;font-size:14px;color:#ffd36b;letter-spacing:.5px}
+  #lockerClose{background:#3ddc84;color:#0c1026;border:none;border-radius:999px;font-weight:900;padding:9px 18px;font-size:15px;cursor:pointer}
+  .swatches{display:flex;flex-wrap:wrap;gap:7px}
+  .sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 3px #ffd36b}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pre{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:12px;color:#fff;padding:8px 10px;text-align:left;cursor:pointer;font-size:14px}
+  .pre.on{border-color:#ffd36b;background:rgba(255,211,107,.18)} .pre.locked{opacity:.5;cursor:default}
+  .pre .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:3px;border:1px solid rgba(255,255,255,.5)}
+  .pre b{display:block;margin-top:3px} .pre small{display:block;font-size:11px;opacity:.85}
+  #printText{width:100%;box-sizing:border-box;font-size:18px;font-weight:900;padding:9px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;text-transform:uppercase}
+  #locker .note{font-size:13px;opacity:.8;margin-top:16px}
   .ridePick{margin-top:16px;display:flex;gap:10px;justify-content:center}
   .rideBtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:9px 16px;font-weight:900;font-size:15px;cursor:pointer}
   .rideBtn.on{background:#ffd36b;color:#1f2a44;border-color:#ffd36b}
@@ -136,6 +151,10 @@
   <div class="smallBtn" id="restartBtn">↺</div>
   <div class="smallBtn" id="bookTouchBtn" style="left:50%;margin-left:62px">?</div>
 </div>
+<div id="locker">
+  <div class="lockHead"><h2>Locker</h2><button id="lockerClose">DONE ✓</button></div>
+  <div id="lockerBody"></div>
+</div>
 <div id="book">
   <button id="bookClose">CLOSE ✕</button>
   <div class="cols">
@@ -189,6 +208,7 @@
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <button class="linkBtn" id="lockerBtn">👕 LOCKER: CHANGE YOUR LOOK</button>
   <button class="linkBtn" id="bookBtn">TRICK BOOK · <span id="menuCh">challenges</span></button>
 </div>
 
@@ -967,10 +987,12 @@ function skiGraphic(a, b, accent){
   });
 }
 const skiTex = [skiGraphic('#ff2d8a', '#ff9a2a', '#ffe14d'), skiGraphic('#18c7c0', '#7a3cff', '#ffe14d')];
+const skiTexClones = [[], []];
 const skiSideMat = lam(0x15171f), skiBaseMat = lam(0xf4f4f4);
 // one segment of a ski, showing its slice [v0, v1] of the top-sheet graphic
 function skiPiece(len, tex, v0, v1){
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(1, v1 - v0); t.offset.set(0, 1 - v1);
+  skiTexClones[tex === skiTex[0] ? 0 : 1].push(t);
   const top = new THREE.MeshLambertMaterial({map: t});
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, len), [skiSideMat, skiSideMat, top, skiBaseMat, skiSideMat, skiSideMat]);
   m.castShadow = true; return m;
@@ -2039,6 +2061,174 @@ function showFinish(){
 
 // ======================= LOOP =======================
 renderBook();
+// ======================= LOCKER: customize your rider =======================
+// Every colored part of the rider shares one material per part, so the locker can recolor it live.
+const SKIN_DEFAULT = {preset: 'roseline', hoodie: '#7a3cff', print: 'ROSE LINE', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b',
+  lens: '#ff4fd8', gloves: '#15171f', skin: '#e9bd98', boots: '#f0f0f0', skis: 'bolt', bar: '#15171f'};
+const PRESETS = [
+  {id: 'roseline', name: 'Rose Line', hoodie: '#7a3cff', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b', lens: '#ff4fd8', gloves: '#15171f', boots: '#f0f0f0', skis: 'bolt', bar: '#15171f'},
+  {id: 'shredder', name: 'Shredder', hoodie: '#1b1d24', printColor: '#b6ff3b', pants: '#3a3f4a', beanie: '#b6ff3b', lens: '#ffb020', gloves: '#b6ff3b', boots: '#1b1d24', skis: 'stripes', bar: '#b6ff3b'},
+  {id: 'retro', name: 'Retro', hoodie: '#18c7c0', printColor: '#ff2d8a', pants: '#f2e6c9', beanie: '#ff2d8a', lens: '#4fd2ff', gloves: '#ff2d8a', boots: '#ffffff', skis: 'galaxy', bar: '#ff2d8a'},
+  {id: 'arctic', name: 'Arctic', hoodie: '#f3f6fb', printColor: '#2f6fe0', pants: '#9fb5d6', beanie: '#2f6fe0', lens: '#7ad7ff', gloves: '#2f6fe0', boots: '#ffffff', skis: 'ice', bar: '#c3cad6'},
+  {id: 'fire', name: 'Fire', hoodie: '#e8353f', printColor: '#ffd36b', pants: '#2b2d35', beanie: '#ff8a2a', lens: '#ffd36b', gloves: '#2b2d35', boots: '#2b2d35', skis: 'flames', bar: '#e8353f'},
+  {id: 'camo', name: 'Backcountry', hoodie: '#5b6b3a', printColor: '#f2e6c9', pants: '#8a7a52', beanie: '#ff6a2b', lens: '#ffb020', gloves: '#3a2f22', boots: '#6b4a33', skis: 'camo', bar: '#5b6b3a'},
+  {id: 'gold', name: 'Gold Rush', hoodie: '#15171f', printColor: '#ffcf3a', pants: '#15171f', beanie: '#ffcf3a', lens: '#ffcf3a', gloves: '#ffcf3a', boots: '#15171f', skis: 'gold', bar: '#ffcf3a', unlock: 10},
+  {id: 'legend', name: 'Legend', hoodie: '#ffffff', printColor: '#e8353f', pants: '#ffffff', beanie: '#e8353f', lens: '#ff4fd8', gloves: '#ffffff', boots: '#e8353f', skis: 'legend', bar: '#ffffff', unlock: 20},
+];
+const SWATCH = {
+  hoodie: ['#7a3cff', '#1b1d24', '#e8353f', '#ff8a2a', '#ffd36b', '#3ddc84', '#18c7c0', '#2f6fe0', '#ff2d8a', '#f3f6fb', '#5b6b3a', '#8a5a3b'],
+  pants:  ['#d2bd8f', '#3a3f4a', '#1b1d24', '#9fb5d6', '#f2e6c9', '#8a7a52', '#5b6b3a', '#7a3cff', '#e8353f', '#ffffff'],
+  beanie: ['#ff6a2b', '#ffd36b', '#b6ff3b', '#ff2d8a', '#2f6fe0', '#1b1d24', '#ffffff', '#e8353f', '#18c7c0', '#7a3cff'],
+  lens:   ['#ff4fd8', '#ffb020', '#4fd2ff', '#7ad7ff', '#3ddc84', '#e8353f', '#ffcf3a', '#1b1d24'],
+  gloves: ['#15171f', '#ffffff', '#ff2d8a', '#b6ff3b', '#2f6fe0', '#ffcf3a', '#e8353f', '#3a2f22'],
+  boots:  ['#f0f0f0', '#1b1d24', '#e8353f', '#2f6fe0', '#ffcf3a', '#6b4a33'],
+  skin:   ['#f6d7bf', '#e9bd98', '#c99067', '#a06a43', '#6e4529', '#4a2e1c'],
+  printColor: ['#ffe14d', '#ffffff', '#1b1d24', '#ff2d8a', '#b6ff3b', '#4fd2ff', '#e8353f', '#ffcf3a'],
+  bar:    ['#15171f', '#e8353f', '#ffffff', '#ffcf3a', '#b6ff3b', '#2f6fe0', '#ff2d8a', '#c3cad6'],
+};
+const SKI_DESIGNS = [
+  {id: 'bolt', name: 'Bolt'}, {id: 'flames', name: 'Flames'}, {id: 'stripes', name: 'Stripes'}, {id: 'galaxy', name: 'Galaxy'},
+  {id: 'camo', name: 'Camo'}, {id: 'ice', name: 'Ice'}, {id: 'gold', name: 'Gold', unlock: 10}, {id: 'legend', name: 'Legend', unlock: 20},
+];
+// draws a ski top sheet; si = 0 left ski, 1 right ski (some designs are a mismatched pair)
+function drawSki(g, w, h, design, si){
+  const grad = (a, b) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(0.5, b); gr.addColorStop(1, a); return gr; };
+  const r = mulberry32(17 + si * 31);
+  const tips = (c1, c2) => { for (const y0 of [0, h - 64]) for (let y = 0; y < 64; y += 16) for (let x = 0; x < w; x += 16){ g.fillStyle = ((x + y) / 16) % 2 === 0 ? c1 : c2; g.fillRect(x, y0 + y, 16, 16); } };
+  if (design === 'bolt'){
+    g.fillStyle = si ? grad('#18c7c0', '#7a3cff') : grad('#ff2d8a', '#ff9a2a'); g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.85)';
+    for (let y = 110; y < 400; y += 34){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - 22); g.lineTo(w, y - 10); g.lineTo(0, y + 12); g.fill(); }
+    g.fillStyle = '#ffe14d'; g.beginPath(); g.moveTo(38, 170); g.lineTo(18, 262); g.lineTo(34, 262); g.lineTo(24, 344); g.lineTo(48, 238); g.lineTo(32, 238); g.lineTo(42, 170); g.fill();
+    tips('#111', '#fff');
+  } else if (design === 'flames'){
+    g.fillStyle = '#15171f'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 2; k++){
+      const y0 = k ? h - 40 : 40, dir = k ? -1 : 1;
+      for (const [col, sc] of [['#e8353f', 1], ['#ff8a2a', 0.75], ['#ffd36b', 0.45]]){
+        g.fillStyle = col; g.beginPath(); g.moveTo(0, y0);
+        for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + dir * (60 + 70 * Math.abs(Math.sin(x * 0.19 + k)) ) * sc);
+        g.lineTo(w, y0); g.fill();
+      }
+    }
+  } else if (design === 'stripes'){
+    g.fillStyle = '#1b1d24'; g.fillRect(0, 0, w, h);
+    g.fillStyle = si ? '#b6ff3b' : '#ff2d8a';
+    for (let y = -64; y < h; y += 46){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 40); g.lineTo(w, y + 58); g.lineTo(0, y + 18); g.fill(); }
+  } else if (design === 'galaxy'){
+    g.fillStyle = grad('#140a33', '#3a1a7a'); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++){ const gr = g.createRadialGradient(r() * w, r() * h, 2, r() * w, r() * h, 70); gr.addColorStop(0, si ? 'rgba(79,210,255,.55)' : 'rgba(255,45,138,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) g.fillRect(r() * w, r() * h, 1.6, 1.6);
+  } else if (design === 'camo'){
+    g.fillStyle = '#5b6b3a'; g.fillRect(0, 0, w, h);
+    for (const c of ['#3f4a27', '#8a7a52', '#2b2f1d']) for (let i = 0; i < 14; i++){ g.fillStyle = c; g.beginPath(); g.ellipse(r() * w, r() * h, 10 + r() * 18, 18 + r() * 30, r() * 3, 0, 7); g.fill(); }
+    g.fillStyle = '#ff6a2b'; g.fillRect(0, 0, w, 20); g.fillRect(0, h - 20, w, 20);
+  } else if (design === 'ice'){
+    g.fillStyle = grad('#e9f5ff', '#7ad7ff'); g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2;
+    for (let i = 0; i < 22; i++){ g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 4; k++){ x += (r() - 0.5) * 40; y += (r() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
+    tips('#2f6fe0', '#ffffff');
+  } else if (design === 'gold'){
+    g.fillStyle = grad('#8a6a10', '#ffcf3a'); g.fillRect(0, 0, w, h);
+    g.fillStyle = '#15171f';
+    for (let y = 70; y < h - 60; y += 48){ g.beginPath(); g.moveTo(w / 2, y - 18); g.lineTo(w / 2 + 14, y); g.lineTo(w / 2, y + 18); g.lineTo(w / 2 - 14, y); g.fill(); }
+    tips('#15171f', '#ffcf3a');
+  } else if (design === 'legend'){
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    const cols = ['#e8353f', '#ff8a2a', '#ffd36b', '#3ddc84', '#2f6fe0', '#7a3cff'];
+    cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * w / 6, 80, w / 6, h - 160); });
+    g.fillStyle = '#15171f'; g.font = '900 30px system-ui'; g.textAlign = 'center';
+    g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.fillText('LEGEND', 0, 10); g.restore();
+    tips('#15171f', '#ffffff');
+  }
+}
+const HEX_PART = {0x7a3cff: 'hoodie', 0x6630e0: 'hoodieTrim', 0x6a32ea: 'hoodieTrim', 0xd2bd8f: 'pants', 0xbfa877: 'pantsTrim',
+  0xff6a2b: 'beanie', 0xff8a4d: 'beanieCuff', 0x15171f: 'gloves', 0xe9bd98: 'skin', 0xf0f0f0: 'boots'};
+const partMats = {};
+rig.traverse(o => {
+  if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
+  const part = HEX_PART[o.material.color.getHex()];
+  if (!part) return;
+  o.material = partMats[part] || (partMats[part] = new THREE.MeshLambertMaterial({color: o.material.color.clone()}));
+});
+torso.material = torso.material.map(m => m === hoodieMat ? partMats.hoodie : m);   // the hoodie's front and sides
+scoot.traverse(o => {
+  if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
+  if (o.material.color.getHex() === 0x15171f) o.material = partMats.bar || (partMats.bar = new THREE.MeshLambertMaterial({color: 0x15171f}));
+});
+let skin = {...SKIN_DEFAULT};
+try { skin = {...SKIN_DEFAULT, ...JSON.parse(localStorage.getItem('roseline_skin') || '{}')}; } catch (e) {}
+function shade(hex, f){ const c = new THREE.Color(hex); c.multiplyScalar(f); c.r = Math.min(1, c.r); c.g = Math.min(1, c.g); c.b = Math.min(1, c.b); return c; }
+function applySkin(){
+  const set = (part, col) => { if (partMats[part]) partMats[part].color.set(col); };
+  set('hoodie', skin.hoodie); set('hoodieTrim', shade(skin.hoodie, 0.82));
+  set('pants', skin.pants); set('pantsTrim', shade(skin.pants, 0.88));
+  set('beanie', skin.beanie); set('beanieCuff', shade(skin.beanie, 1.18));
+  set('gloves', skin.gloves); set('skin', skin.skin); set('boots', skin.boots); set('bar', skin.bar);
+  gLens.material.color.set(skin.lens); gLens.material.emissive.set(shade(skin.lens, 0.35));
+  // hoodie back print with your own text
+  const hp = hoodiePrint.image, g = hp.getContext('2d');
+  g.fillStyle = skin.hoodie; g.fillRect(0, 0, 256, 256);
+  const words = (skin.print || '').toUpperCase().slice(0, 12).trim().split(/\s+/).filter(Boolean);
+  const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : words;
+  g.fillStyle = skin.printColor; g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((ln, i) => {
+    let size = 64; g.font = `900 ${size}px system-ui, sans-serif`;
+    while (g.measureText(ln).width > 220 && size > 20){ size -= 4; g.font = `900 ${size}px system-ui, sans-serif`; }
+    g.fillText(ln, 128, lines.length > 1 ? 92 + i * 66 : 125);
+  });
+  if (lines.length){ g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 200); g.lineTo(216, 200); g.stroke(); }
+  hoodiePrint.needsUpdate = true;
+  // ski top sheets
+  skiTex.forEach((t, si) => {
+    const c = t.image, cg = c.getContext('2d'); cg.clearRect(0, 0, c.width, c.height);
+    drawSki(cg, c.width, c.height, skin.skis, si);
+    t.needsUpdate = true;
+    for (const cl of skiTexClones[si]) cl.needsUpdate = true;
+  });
+  try { localStorage.setItem('roseline_skin', JSON.stringify(skin)); } catch (e) {}
+}
+const isLocked = item => item.unlock && doneChallenges.size < item.unlock;
+let lockerOpen = false;
+function renderLocker(){
+  const sw = (key, label) => `<h3>${label}</h3><div class="swatches">${SWATCH[key].map(c =>
+    `<button class="sw${skin[key] === c ? ' on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}"></button>`).join('')}</div>`;
+  const lockTxt = it => `🔒 ${it.unlock} challenges`;
+  document.getElementById('lockerBody').innerHTML =
+    `<h3>Style presets</h3><div class="presets">${PRESETS.map(pr => `<button class="pre${skin.preset === pr.id ? ' on' : ''}${isLocked(pr) ? ' locked' : ''}" data-pre="${pr.id}">
+      <span class="dot" style="background:${pr.hoodie}"></span><span class="dot" style="background:${pr.pants}"></span><span class="dot" style="background:${pr.beanie}"></span>
+      <b>${pr.name}</b>${isLocked(pr) ? `<small>${lockTxt(pr)}</small>` : ''}</button>`).join('')}</div>` +
+    sw('hoodie', 'Hoodie') +
+    `<h3>Back print</h3><input id="printText" maxlength="12" value="${(skin.print || '').replace(/"/g, '')}" placeholder="Your name">` +
+    sw('printColor', 'Print color') + sw('pants', 'Pants') + sw('beanie', 'Beanie') + sw('lens', 'Goggle lens') +
+    sw('gloves', 'Gloves and gaiter') + sw('boots', 'Boots') + sw('skin', 'Skin tone') +
+    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${isLocked(d) ? ' locked' : ''}" data-ski="${d.id}"><b>${d.name}</b>${isLocked(d) ? `<small>${lockTxt(d)}</small>` : ''}</button>`).join('')}</div>` +
+    sw('bar', 'Scooter bar') +
+    `<p class="note">Locked styles open up as you finish challenges (Trick Book). ${doneChallenges.size}/${CHALLENGES.length} done.</p>`;
+  const body = document.getElementById('lockerBody');
+  body.querySelectorAll('.sw').forEach(b => b.onclick = () => { skin[b.dataset.k] = b.dataset.v; skin.preset = 'custom'; applySkin(); renderLocker(); });
+  body.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => {
+    const pr = PRESETS.find(x => x.id === b.dataset.pre); if (isLocked(pr)) return;
+    const {id, name, unlock, ...cols} = pr; Object.assign(skin, cols, {preset: id}); applySkin(); renderLocker();
+  });
+  body.querySelectorAll('[data-ski]').forEach(b => b.onclick = () => { const d = SKI_DESIGNS.find(x => x.id === b.dataset.ski); if (isLocked(d)) return; skin.skis = d.id; applySkin(); renderLocker(); });
+  const inp = document.getElementById('printText');
+  inp.oninput = () => { skin.print = inp.value; applySkin(); };
+  inp.onkeydown = e => e.stopPropagation();
+}
+function openLocker(){ lockerOpen = true; renderLocker(); document.getElementById('locker').classList.add('show'); document.getElementById('menu').classList.add('hidden'); }
+function closeLocker(){ lockerOpen = false; document.getElementById('locker').classList.remove('show'); if (state === 'menu') document.getElementById('menu').classList.remove('hidden'); }
+document.getElementById('lockerBtn').onclick = openLocker;
+document.getElementById('lockerClose').onclick = closeLocker;
+// while the locker is open, the camera circles your rider so you can see the outfit
+function lockerCamera(t){
+  const a = t * 0.45, r = 3.4;
+  camera.position.set(p.x + Math.sin(a) * r, p.y + 1.5, -p.s + Math.cos(a) * r);
+  camera.lookAt(p.x, p.y + 0.85, -p.s);
+  if (camera.fov !== 50){ camera.fov = 50; camera.updateProjectionMatrix(); }
+}
+applySkin();
+
 setRide(RIDE);
 let clockT = 0, lastT = performance.now();
 resetRun();
@@ -2052,7 +2242,7 @@ function frame(now){
       const n = Math.ceil(dt / 0.01);
       for (let i = 0; i < n; i++) step(dt / n);
     } else step(0.0001);
-    updateCamera(state === 'menu' ? 1 : dt);
+    if (lockerOpen) lockerCamera(clockT); else updateCamera(state === 'menu' ? 1 : dt);
     updateChairs(clockT);
     updateSnow(dt, clockT);
     updateSpray(dt);
