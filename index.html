@@ -140,6 +140,7 @@
       <p>Hold a <b>front grab</b> (Japan, Nose, Mute) to <b>press the nose</b>, a <b>back grab</b> (Tail, Blunt, Indy, Safety) to <b>press the tail</b>. Steer while pressing to <b>butter</b> spin on the snow, and let go when you're straight again. Pop out of a butter to <b>butter into a spin</b>.</p>
       <h3>Rails, boxes, pipes</h3>
       <p>Land on a rail facing forward for a <b>50-50</b>, sideways (spin a 90 onto it) for a <b>Boardslide</b>. <b>Tap left or right</b> mid-rail to <b>switch-up</b>. Hold a grab on a box to <b>press</b> it. Wind up while you're on the rail and pop off to <b>spin out</b> (270 out!).</p>
+      <p><b>Pop mid-rail</b> to hop: land back on the same rail to keep the combo going. Wind up first to <b>spin a 180 or 360 back onto it</b>, or hop over to a different rail for a <b>Transfer</b>.</p>
       <h3>Bonks</h3>
       <p>Pop over an orange bucket and tap it in the air to bounce off it. Your spin keeps going.</p>
       <p style="opacity:.7">🎮 Gamepad: stick steers, A pops, RB Mute · LB Japan · RT Indy · LT Tail · X Safety · B Nose. 📱 Phone: left stick, POP, and grab buttons (press two for a Truckdriver).</p>
@@ -1008,7 +1009,7 @@ function resetRun(){
     plant: [0, 0], prevSteer: 0, brakeSide: 1, skid: 0,
     loading: false, load: 0, wind: 0, fwind: 0, L: 0, Lf: 0, airL: 0, airLf: 0, I: 1,
     crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0, stuck: 0, hiking: false, hikeT: 0,
-    press: null, pressT: 0, bspin: 0, grabSeq: [], railOut: null, fromButter: null, kick: null, bonks: 0});
+    press: null, pressT: 0, bspin: 0, grabSeq: [], railOut: null, fromButter: null, kick: null, bonks: 0, hopFrom: null});
   score = 0; mult = 1; tricksLanded = 0; runTime = 0; lastTrickT = 0; finishTimer = 0; crashCooldown = 0;
   runTricks.clear(); newChallenges.length = 0;
   visYaw = 0; visFlip = 0;
@@ -1162,7 +1163,7 @@ function releasePop(){
   p.loading = false;
   if (state !== 'play' || p.crash > 0) return;
   const power = 2.5 + p.load * 3;             // a tap is a small ollie, a full load is a big pop
-  if (p.grind){ endGrind(power * 0.8); return; }
+  if (p.grind){ endGrind(power); return; }
   if (p.air){
     // a split-second late still counts, like popping right off the lip
     if (p.airTime < 0.12 && p.fromKicker){ p.vy += power * 0.7; p.perfectPop = p.airTime < 0.07; p.popT = 0.16; p.flexV -= 2; }
@@ -1205,7 +1206,7 @@ function crash(msg){
   mult = 1; p.crash = 1.9; p.crashSide = Math.random() < 0.5 ? -1 : 1;
   p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0; p.hiking = false; p.stuck = 0;
   if (!p.air) p.vy = Math.min(p.vy, 0);
-  p.press = null; p.bspin = 0;
+  p.press = null; p.bspin = 0; p.hopFrom = null;
   for (let i = 0; i < 40; i++) emitSpray(p.x, p.y + 0.2, -p.s, 0, 2, 0, 7);
 }
 function flipName(f, dirSign){
@@ -1251,7 +1252,10 @@ const CHALLENGES = [
   ['truck',      'Truckdriver grab',               e => e.type === 'air' && e.grabs.includes('Truckdriver')],
   ['butter',     'Nose butter 360',                e => e.type === 'butter' && e.press === 'Nose' && e.d >= 360],
   ['tailpress',  'Tail press for 2 seconds',       e => e.type === 'butter' && e.press === 'Tail' && e.t >= 2],
-  ['rainbow',    '50-50 the Rainbow Rail',         e => e.type === 'rail' && e.rail === 'rainbow' && e.seq.includes('50-50')],
+  ['rainbow',    '50-50 the Rainbow Rail',         e => e.type === 'rail' && e.rail === 'rainbow' && e.seq.join(' ').includes('50-50')],
+  ['railhop',    'Hop and land back on a rail',    e => e.type === 'rail' && e.hops >= 1],
+  ['hop180',     '180 hop on a rail',              e => e.type === 'rail' && e.seq.some(x => /(Left|Right) (180|360|540)/.test(x) && /Hop/.test(x))],
+  ['transfer',   'Transfer from one rail to another', e => e.type === 'rail' && e.transfer],
   ['switchup',   'Switch-up on a rail',            e => e.type === 'rail' && e.switchUps >= 1],
   ['bonk3',      'Bonk 3 buckets in one run',      e => e.type === 'bonk' && e.count >= 3],
   ['rodeo',      'Land a Rodeo or a Misty',        e => e.type === 'air' && /Rodeo|Misty/.test(e.name)],
@@ -1305,6 +1309,7 @@ function takeoff(){
 }
 
 function land(gh){
+  if (p.hopFrom){ awardGrind(p.hopFrom); p.hopFrom = null; }
   // judge the landing against the real slope you touch down on
   const tx = Math.sin(p.travel), ts = Math.cos(p.travel);
   const grade = -(groundH(p.x + tx * 0.8, p.s + ts * 0.8) - gh) / 0.8;     // + means downhill
@@ -1371,32 +1376,68 @@ function land(gh){
 function tryRail(r){
   const nearSpin = Math.round(p.spin / 90) * 90, spinErr = Math.abs(p.spin - nearSpin);
   const nearFlip = Math.round(p.flip / 360) * 360, flipErr = Math.abs(p.flip - nearFlip);
-  if (spinErr > 35 || flipErr > 55){ p.railBlocked = r; bail('Slipped off the rail!'); return; }
+  if (spinErr > 35 || flipErr > 55){
+    if (p.hopFrom){ awardGrind(p.hopFrom); p.hopFrom = null; }
+    p.railBlocked = r; bail('Slipped off the rail!'); return;
+  }
   const q = ((Math.round(nearSpin / 90) % 4) + 4) % 4;
   const board = q === 1 || q === 3;
   if (q === 2) p.switch = !p.switch;
   const d = Math.abs(nearSpin), f = Math.abs(nearFlip) / 360;
+  const hop = p.hopFrom;
+  if (hop && hop.rail === r){
+    // landed back on the same rail after a hop: the combo keeps going
+    p.hopFrom = null;
+    const turn = nearSpin - hop.yaw, td = Math.abs(turn);
+    const bits = [];
+    if (td >= 90) bits.push((turn > 0 ? 'Left ' : 'Right ') + td);
+    if (f >= 1) bits.push(flipName(f, nearFlip));
+    if (p.grabSeq && p.grabSeq.length) bits.push(p.grabSeq.join(' to '));
+    bits.push('Hop');
+    hop.seq.push('→ ' + bits.join(' ') + ' →', board ? 'Boardslide' : '50-50');
+    hop.hops++; hop.hopPts += 60 + td / 90 * 70 + f * 400 + (p.grabSeq && p.grabSeq.length ? 80 : 0);
+    hop.board = board; hop.yaw = board ? (q === 1 ? 90 : -90) : 0; hop.cool = 0.3;
+    p.grind = hop;
+    p.air = false; p.heading = 0; p.travel = 0; p.spinV = 0; p.flipV = 0; p.L = 0; p.Lf = 0;
+    p.x = r.cx; p.y = railTop(r, p.s); p.vy = 0; p.spin = 0; p.flip = 0; p.railOut = null;
+    return;
+  }
+  let transfer = '';
+  if (hop){ awardGrind(hop); p.hopFrom = null; transfer = 'Transfer'; }   // hopped onto a different rail
   const entry = [];
+  if (transfer) entry.push(transfer);
   if (d > 90) entry.push((nearSpin > 0 ? 'Left ' : 'Right ') + d + ' on');
   if (f >= 1) entry.push(flipName(f, nearFlip));
   if (p.grabName) entry.push(p.grabName);
   p.grind = {rail: r, board, yaw: board ? (q === 1 ? 90 : -90) : 0, dist: 0, seq: [board ? 'Boardslide' : '50-50'], switchUps: 0, cool: 0, pressT: 0, press: null,
+             hops: 0, hopPts: transfer ? 150 : 0,
              entry: entry.join(' '), entryPts: (d > 90 ? d / 90 * 50 : 0) + f * 400 + (p.grabName ? 60 : 0)};
   p.air = false; p.heading = 0; p.travel = 0; p.spinV = 0; p.flipV = 0; p.L = 0; p.Lf = 0;
   p.x = r.cx; p.y = railTop(r, p.s); p.vy = 0; p.spin = 0; p.flip = 0;
 }
-function endGrind(popVy){
-  const g = p.grind; p.grind = null;
-  const moves = g.seq.join(' to ') + (g.pressT > 0.6 ? ' ' + g.press + ' Press' : '');
+function awardGrind(g){
+  const moves = g.seq.join(' ').replace(/(50-50|Boardslide) (?=50-50|Boardslide)/g, '$1 to ') + (g.pressT > 0.6 ? ' ' + g.press + ' Press' : '');
   const name = (g.entry ? g.entry + ' → ' : '') + moves + ' on the ' + g.rail.name;
   const bonus = {rail: 1, box: 0.8, pipe: 1.1, barrels: 1.2, kinked: 1.4, rainbow: 1.5}[g.rail.type] || 1;
-  award(name, (g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0) + g.switchUps * 90 + g.pressT * 50) * bonus, Math.round(g.dist) + 'm');
-  checkChallenges({type: 'rail', rail: g.rail.type, seq: g.seq, switchUps: g.switchUps});
+  award(name, (g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0) + g.switchUps * 90 + g.pressT * 50 + g.hopPts) * bonus, Math.round(g.dist) + 'm' + (g.hops ? ' · ' + g.hops + (g.hops > 1 ? ' hops' : ' hop') : ''));
+  checkChallenges({type: 'rail', rail: g.rail.type, seq: g.seq, switchUps: g.switchUps, hops: g.hops, transfer: /Transfer/.test(g.entry)});
+}
+function endGrind(popVy){
+  const g = p.grind; p.grind = null;
+  const r = g.rail, left = r.s1 - p.s;
+  const vyRail = p.vy;   // you're already moving with the rail; the pop adds to that
   takeoff();
-  // keep facing the way you were on the rail; wind up before popping off to spin out ("270 out")
-  if (Math.abs(p.L) > 150){ p.spin = g.yaw; p.railOut = {yaw0: g.yaw}; } else p.spin = 0;
-  p.railBlocked = g.rail;
-  p.vy = popVy; p.y += 0.05;
+  p.spin = g.yaw;        // keep facing the way you were on the rail
+  if (left > 3 && popVy > 2.6){
+    // a pop mid-rail is a hop: land back on this rail (or another one) to keep the combo going
+    p.hopFrom = g; p.railBlocked = r; p.railOut = {yaw0: g.yaw};
+  } else {
+    awardGrind(g);
+    // off the end: wind up before popping to spin out ("270 out"), otherwise turn the skis back straight
+    if (Math.abs(p.L) > 150) p.railOut = {yaw0: g.yaw}; else p.spin = 0;
+    p.railBlocked = r;
+  }
+  p.vy = vyRail + popVy; p.y += 0.05;
 }
 
 // ======================= PHYSICS =======================
@@ -1530,9 +1571,12 @@ function step(dt){
     }
     // rails
     for (const r of rails){
-      if (r === p.railBlocked || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW) continue;
+      // on a hop you can only catch the rail again once you're coming back down onto it
+      const railVy = (railTop(r, p.s + 0.4) - railTop(r, p.s)) / 0.4 * p.speed;
+      const canRecatch = p.hopFrom && p.hopFrom.rail === r && p.airTime > 0.12 && p.vy - railVy < 0;
+      if ((r === p.railBlocked && !canRecatch) || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW) continue;
       const top = railTop(r, p.s);
-      if (p.y <= top + 0.5 && p.y >= top - 0.9 && p.vy <= 3){ tryRail(r); break; }
+      if (p.y <= top + (canRecatch ? 0.15 : 0.5) && p.y >= top - 0.9 && (canRecatch || p.vy <= 3)){ tryRail(r); break; }
     }
     if (p.air){
       const gh = groundH(p.x, p.s);
@@ -1804,7 +1848,10 @@ function frame(now){
     if (toastT > 0){ toastT -= dt; if (toastT <= 0) document.getElementById('toast').classList.remove('show'); }
     // live trick counter while you're spinning, flipping or buttering
     let live = '';
-    if (state === 'play' && p.air && p.airTime > 0.15){
+    if (state === 'play' && p.air && p.hopFrom){
+      const t = Math.round((p.spin - p.hopFrom.yaw) / 90) * 90;
+      live = 'Hop' + (Math.abs(t) >= 90 ? ' ↻ ' + Math.abs(t) : '') + (p.grabSeq && p.grabSeq.length ? ' · ' + p.grabSeq.join(' → ') : '');
+    } else if (state === 'play' && p.air && p.airTime > 0.15){
       const r = Math.floor(Math.abs(p.spin) / 180) * 180, fl = Math.floor(Math.abs(p.flip) / 360);
       const bits = [];
       if (r) bits.push('↻ ' + r);
