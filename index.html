@@ -66,6 +66,16 @@
   .tile.on{border-color:#ffd36b;box-shadow:0 0 0 2px #ffd36b} .tile.locked{opacity:.45}
   .pre.ski img{display:block;width:100%;height:26px;object-fit:cover;border-radius:6px;margin-bottom:2px}
   #locker .note{font-size:13px;opacity:.8;margin-top:16px}
+  body.jib #help, body:not(.jib) #helpJib{display:none !important}
+  #helpJib{position:absolute;left:20px;bottom:16px;max-width:640px;background:rgba(10,14,34,.55);color:#fff;font-size:13px;line-height:1.55;padding:10px 14px;border-radius:12px;pointer-events:none}
+  #helpJib b{color:#ffd36b}
+  #helpJib.hidden{display:none}
+  body.touch .ctrlPick{display:none}
+  body.touch #helpJib, body:not(.playing) #helpJib{display:none !important}
+  body.jib .clOnly, body:not(.jib) .jbOnly{display:none}
+  .ctrlLbl{align-self:center;font-weight:900;font-size:12px;letter-spacing:1px;opacity:.8}
+  .ctrlBtn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-weight:900;cursor:pointer}
+  .ctrlBtn.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b}
   .ridePick{margin-top:16px;display:flex;gap:10px;justify-content:center}
   .rideBtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:9px 16px;font-weight:900;font-size:15px;cursor:pointer}
   .rideBtn.on{background:#ffd36b;color:#1f2a44;border-color:#ffd36b}
@@ -134,7 +144,16 @@
   <div id="live"></div>
   <div id="toast"></div>
   <div id="charge"><span id="chargeSpin">POP</span><div class="bar"><div id="chargeFill"></div></div></div>
-  <div id="help">
+  <div id="helpJib" class="helpBox">
+    <b>JIBBERS CONTROLS</b> · left side = skis, right side = shoulders<br>
+    🎮 <b>Left stick</b> skis: steer · push up/down to <b>press nose/tail</b> (butter) · up/down at the lip = <b>front/back flip</b> · down + to the side = <b>cork</b><br>
+    🎮 <b>Right stick</b> shoulders: <b>wind up</b> on the snow, the further the faster you spin · in the air, nudge the spin and flip · push up to tuck for speed<br>
+    🎮 <b>Trigger</b>: squeeze to load, <b>let go at the lip to pop</b> (half squeeze = soft pop) · hold it in the air to <b>tuck</b> and spin faster<br>
+    🎮 <b>LB / RB</b> grab with left / right hand, left stick picks the grab · both = Truckdriver · sticks opposite ways = <b>Shifty</b> · <b>B</b> brake<br>
+    ⌨ <b>A D</b> skis · <b>W S</b> nose / tail / flip · <b>← →</b> wind up · <b>↑</b> tuck <b>↓</b> brake · <b>Space</b> or <b>Ctrl</b> pop &amp; tuck · <b>Q E</b> grabs<br>
+    <b>T</b> trick book · <b>R</b> restart · <b>P</b> pause · <b>H</b> hide
+  </div>
+  <div id="help" class="helpBox">
     <b>← →</b> steer · <b>↑</b> tuck · <b>↓</b> brake<br>
     <b>Hold Space</b> to load, <b>release at the lip</b> to pop<br>
     While loading: <b>← →</b> wind up a spin · <b>↑ ↓</b> set a flip<br>
@@ -193,7 +212,7 @@
       <p>On the snow, hold a back button for a <b>Manual</b> (front button for a <b>Nose Manual</b>), and steer to spin it.</p>
       <h3>Bonks</h3>
       <p>Pop over an orange bucket and tap it in the air to bounce off it. Your spin keeps going.</p>
-      <p style="opacity:.7">🎮 Gamepad: stick steers, A pops, RB Mute · LB Japan · RT Indy · LT Tail · X Safety · B Nose. 📱 Phone: left stick, POP, and grab buttons (press two for a Truckdriver).</p>
+      <p style="opacity:.7"><span class="clOnly">🎮 Gamepad: stick steers, A pops, RB Mute · LB Japan · RT Indy · LT Tail · X Safety · B Nose. 📱 Phone: left stick, POP, and grab buttons (press two for a Truckdriver).</span><span class="jbOnly">🎮 Jibbers controls: <b>left stick</b> skis · <b>right stick</b> shoulders · <b>trigger</b> pops · <b>LB / RB</b> grab, left stick picks which. ⌨ A D W S skis · arrows shoulders · Space or Ctrl pop · Q E grabs.</span></p>
     </div>
     <div>
       <h2>Challenges <span id="chCount" style="font-size:18px;opacity:.8"></span></h2>
@@ -208,10 +227,11 @@
   <p>Sierra freestyle. Drop in, hit the park, and send it.</p>
   <div class="keys"><span class="kb">
     Like real skiing, you set your trick <b>before</b> you leave the snow.<br>
-    <b>Hold Space</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>release at the lip</b><br>
+    <span class="clOnly"><b>Hold Space</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>release at the lip</b><br></span><span class="jbOnly"><b>Wind your shoulders</b> to set the spin · <b>lean</b> at the lip for a flip · <b>pop</b> right at the lip<br></span>
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
-    🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab
+    <span class="clOnly">🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab</span><span class="jbOnly">🎮 <b>Left stick</b> skis · <b>right stick</b> winds your shoulders · <b>trigger</b> pops · <b>LB/RB</b> grab</span>
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
+  <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
   <button class="linkBtn" id="lockerBtn">👕 LOCKER: CHANGE YOUR LOOK</button>
@@ -1165,7 +1185,7 @@ function updateSpray(dt){
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
-let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0, scXup = 0, scLift = 0;
+let shiftyVis = 0, visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0, scXup = 0, scLift = 0;
 const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
 
@@ -1191,13 +1211,47 @@ const keys = {};
 const pad = {x: 0, y: 0, grabs: []};
 const touch = {x: 0, y: 0, grabs: []};   // on-screen controls on phones
 const DEAD = 0.25;
+// Control style: 'jibbers' = two halves of a body (left stick skis, right stick shoulders, trigger pops), 'classic' = one stick + buttons
+let CTRL = IS_TOUCH ? 'classic' : (localStorage.getItem('roseline_ctrl') || 'jibbers');
+const JIB = () => CTRL === 'jibbers';
+const pad2 = {ux: 0, uy: 0, trig: 0, lb: false, rb: false, brake: false};
+const dz = v => Math.abs(v) > 0.18 ? (v - Math.sign(v) * 0.18) / 0.82 : 0;   // analog deadzone that keeps small inputs small
+function lowerX(){   // skis: A/D or left stick X
+  let v = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  if (Math.abs(pad.x) > 0.18) v = dz(pad.x);
+  return THREE.MathUtils.clamp(v, -1, 1);
+}
+function lowerY(){   // + = weight forward on the skis (W / left stick up), - = weight back
+  let v = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+  if (Math.abs(pad.y) > 0.18) v = -dz(pad.y);
+  return THREE.MathUtils.clamp(v, -1, 1);
+}
+function upperX(){   // shoulders: ← → or right stick X
+  let v = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  if (Math.abs(pad2.ux) > 0.18) v = dz(pad2.ux);
+  return THREE.MathUtils.clamp(v, -1, 1);
+}
+function upperY(){   // + = lean the upper body forward (↑ / right stick up)
+  let v = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+  if (Math.abs(pad2.uy) > 0.18) v = -dz(pad2.uy);
+  return THREE.MathUtils.clamp(v, -1, 1);
+}
+const popHeld = () => !!(keys.Space || keys.ControlLeft || keys.ControlRight || pad2.trig > 0.15);
+function setCtrl(m){
+  CTRL = IS_TOUCH ? 'classic' : m;
+  try { localStorage.setItem('roseline_ctrl', CTRL); } catch (e) {}
+  document.body.classList.toggle('jib', JIB());
+  for (const b of document.querySelectorAll('.ctrlBtn')) b.classList.toggle('on', b.dataset.ctrl === CTRL);
+}
 function steerIn(){
+  if (JIB()) return lowerX();
   let v = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
   if (Math.abs(pad.x) > DEAD) v = pad.x;
   if (Math.abs(touch.x) > 0.18) v = touch.x;
   return THREE.MathUtils.clamp(v, -1, 1);
 }
 function pitchIn(){   // + = lean forward (Up / stick up), - = lean back
+  if (JIB()) return lowerY();
   let v = ((keys.ArrowUp || keys.KeyW) ? 1 : 0) - ((keys.ArrowDown || keys.KeyS) ? 1 : 0);
   if (Math.abs(pad.y) > DEAD) v = -pad.y;
   if (Math.abs(touch.y) > 0.3) v = -touch.y;
@@ -1217,12 +1271,27 @@ function grabsHeld(){
   if (keys.KeyC) add('Blunt');
   for (const n of touch.grabs) add(n);
   for (const n of pad.grabs) add(n);
+  if (JIB()){
+    const L = keys.KeyQ || pad2.lb, Rh = keys.KeyE || pad2.rb, ly = lowerY(), side = Math.abs(lowerX()) > 0.6;
+    const pick = (left) => side ? 'Safety' : ly > 0.5 ? (left ? 'Japan' : 'Nose') : ly < -0.5 ? (left ? 'Blunt' : 'Tail') : (left ? 'Mute' : 'Indy');
+    const i = g.indexOf('Japan'); if (i >= 0 && keys.KeyQ) g.splice(i, 1);
+    const j = g.indexOf('Indy'); if (j >= 0 && keys.KeyE) g.splice(j, 1);
+    if (L) add(pick(true));
+    if (Rh) add(pick(false));
+  }
   return g;
 }
 // in the air: one button is that grab; two at once is a Truckdriver (a hand on each ski)
 function grabKey(){ const g = grabsHeld(); return g.length ? (g.length >= 2 ? 'Truckdriver' : g[0]) : null; }
 // on the snow and on boxes/rails, the front grabs press the nose and the back grabs press the tail
 function pressIn(){
+  if (JIB()){   // Jibbers: weight on the nose or tail with the left stick (W / S)
+    if (p.loading) return null;
+    const ly = lowerY();
+    if (ly > 0.55) return 'Nose';
+    if (ly < -0.55) return 'Tail';
+    return null;
+  }
   const g = grabsHeld();
   if (g.includes('Japan') || g.includes('Nose') || g.includes('Mute')) return 'Nose';
   if (g.includes('Tail') || g.includes('Blunt') || g.includes('Indy') || g.includes('Safety')) return 'Tail';
@@ -1236,9 +1305,9 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Enter' && state !== 'play') startRun();
   if (state !== 'play') return;
-  if (e.code === 'Space') startLoad();
+  if (e.code === 'Space' || (JIB() && (e.code === 'ControlLeft' || e.code === 'ControlRight'))) startLoad();
   if (e.code === 'KeyR') startRun();
-  if (e.code === 'KeyH') document.getElementById('help').classList.toggle('hidden');
+  if (e.code === 'KeyH'){ document.getElementById('help').classList.toggle('hidden'); document.getElementById('helpJib').classList.toggle('hidden'); }
   if (e.code === 'KeyP') togglePause();
 });
 function openBook(){ renderBook(); document.getElementById('book').classList.add('show'); if (state === 'play' && !paused) togglePause(); }
@@ -1246,8 +1315,10 @@ function closeBook(){ document.getElementById('book').classList.remove('show'); 
 addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat){ const b = document.getElementById('book'); b.classList.contains('show') ? closeBook() : openBook(); } if (e.code === 'Escape') closeBook(); });
 document.getElementById('bookBtn').onclick = openBook;
 for (const b of document.querySelectorAll('.rideBtn')) b.onclick = () => setRide(b.dataset.ride);
+for (const b of document.querySelectorAll('.ctrlBtn')) b.onclick = () => setCtrl(b.dataset.ctrl);
+setCtrl(CTRL);
 document.getElementById('bookClose').onclick = closeBook;
-addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') releasePop(); });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' || ((e.code === 'ControlLeft' || e.code === 'ControlRight') && JIB())) releasePop(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.getElementById('startBtn').onclick = () => startRun();
 document.getElementById('againBtn').onclick = () => startRun();
@@ -1260,10 +1331,25 @@ function pollPad(){
   for (const x of list) if (x){ g = x; break; }
   const b = i => !!(g && g.buttons[i] && g.buttons[i].pressed);
   pad.x = g ? g.axes[0] || 0 : 0; pad.y = g ? g.axes[1] || 0 : 0;
-  pad.grabs = [[5, 'Mute'], [4, 'Japan'], [7, 'Indy'], [6, 'Tail'], [2, 'Safety'], [1, 'Nose']].filter(([i]) => b(i)).map(([, n]) => n);
+  pad2.ux = g ? g.axes[2] || 0 : 0; pad2.uy = g ? g.axes[3] || 0 : 0;
+  const tv = i => g && g.buttons[i] ? (g.buttons[i].value || (g.buttons[i].pressed ? 1 : 0)) : 0;
+  const prevTrig = pad2.trig;
+  if (JIB()){
+    pad.grabs = [];
+    pad2.trig = Math.max(tv(6), tv(7)); pad2.lb = b(4); pad2.rb = b(5); pad2.brake = b(1);
+  } else {
+    pad.grabs = [[5, 'Mute'], [4, 'Japan'], [7, 'Indy'], [6, 'Tail'], [2, 'Safety'], [1, 'Nose']].filter(([i]) => b(i)).map(([, n]) => n);
+    pad2.trig = 0; pad2.lb = pad2.rb = pad2.brake = false;
+  }
   const now = {a: b(0), y: b(3), start: b(9)};
   if (now.a && !padPrev.a){ if (state !== 'play') startRun(); else startLoad(); }
   if (!now.a && padPrev.a) releasePop();
+  // Jibbers: either trigger pops. Squeeze to load, let go to pop. A half squeeze is a soft pop.
+  if (JIB()){
+    if (pad2.trig > 0.15 && prevTrig <= 0.15){ if (state !== 'play') startRun(); else { startLoad(); p.loadCap = 0; } }
+    if (p.loading && pad2.trig > 0.15) p.loadCap = Math.max(p.loadCap || 0, pad2.trig);
+    if (pad2.trig <= 0.1 && prevTrig > 0.1) releasePop();
+  }
   if (state === 'play' && now.start && !padPrev.start) togglePause();
   if (state === 'play' && now.y && !padPrev.y) startRun();
   padPrev = now;
@@ -1326,7 +1412,7 @@ function lipNear(before, after){
 }
 function startLoad(){
   if (state !== 'play' || p.crash > 0) return;
-  p.loading = true; p.load = 0;
+  p.loading = true; p.load = 0; p.loadCap = 1;
 }
 function releasePop(){
   if (!p.loading) return;
@@ -1478,7 +1564,7 @@ function takeoff(){
   p.wind = 0; p.fwind = 0;
   p.spinV = p.L; p.flipV = p.Lf; p.omega = 0;
   p.kick = lipNear(0.6, 1.8); p.fromKicker = !!p.kick;
-  p.grabSeq = []; p.railOut = null; p.fromButter = null;
+  p.grabSeq = []; p.railOut = null; p.fromButter = null; p.shiftyT = 0;
   p.sc = {bar: 0, whip: 0, hold: {}, now: {}};   // scooter tricks this air
   if (p.press){   // popping out of a butter keeps the rotation going: a butter into a spin
     p.fromButter = p.press; p.spin = p.bspin; p.L += -p.steerS * 150;
@@ -1507,6 +1593,8 @@ function land(gh){
   const d = Math.abs(nearSpin), f = Math.abs(nearFlip) / 360;
   const airTime = p.airTime, grab = p.grabName, grabTime = p.grabTime, perfect = p.perfectPop;
   const grabSeq = (p.grabSeq || []).slice(), railOut = p.railOut, fromButter = p.fromButter, kick = p.kick;
+  const shifty = (p.shiftyT || 0) > 0.15 && RIDE !== 'scooter', shiftyT = p.shiftyT || 0; p.shiftyT = 0;
+  if (JIB() && airTime > 0.25 && p.loading){ p.loading = false; p.load = 0; }   // you were holding the trigger to tuck
   p.spin = 0; p.flip = 0; p.perfectPop = false; p.railOut = null; p.fromButter = null;
   const st = RIDE === 'scooter' ? (p.sc || {bar: 0, whip: 0, hold: {}, now: {}}) : null;
   if (st){
@@ -1532,6 +1620,7 @@ function land(gh){
   if (st && tn) tn = tn.replace(/^(Left|Right) /, '');   // scooter riders just say 360, 540…
   if (fromButter && tn) parts.push(st ? (fromButter === 'Tail' ? 'Manual' : 'Nose Manual') : fromButter + ' Butter');
   if (tn) parts.push(tn);
+  if (shifty) parts.push('Shifty');
   let scPts = 0, scNames = [];
   if (st){
     const nw = Math.round(st.whip / 360), nb = Math.round(st.bar / 360);
@@ -1548,6 +1637,7 @@ function land(gh){
   const dd = railOut ? outDeg : d;
   let pts = Math.pow(dd / 180, 1.3) * 120 + f * 450 + (grab ? 50 + grabTime * 160 : 0) + Math.max(0, grabSeq.length - 1) * 120 + airTime * 50;
   if (grabSeq.includes('Truckdriver')) pts += 90;
+  if (shifty) pts += 110 + Math.min(shiftyT, 1) * 120;
   pts += scPts;
   if (fromButter) pts *= 1.2;
   if (d >= 180 && f >= 1) pts *= 1.3;
@@ -1558,7 +1648,7 @@ function land(gh){
   if (stomped) notes.push('Stomped!');
   else if (impact > 17 + big) notes.push('Flat landing');
   else if (sketchy) notes.push('Sketchy');
-  if (!tn && !railOut && !scNames.length && airTime < 0.4) return;   // grabbing a little hop isn't a trick
+  if (!tn && !railOut && !scNames.length && !(shifty && airTime > 0.3) && airTime < 0.4) return;   // grabbing a little hop isn't a trick
   if (!parts.length){
     if (airTime > 1.1){ parts.push('Big Air'); pts = airTime * 70; }
     else { if (impact > 17 + big){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
@@ -1685,7 +1775,9 @@ function step(dt){
   const finished = state === 'finished';
   const ctl = p.crash <= 0;
   const steer = ctl ? steerIn() : 0, pitch = ctl ? pitchIn() : 0;
-  const up = pitch > 0.5, down = pitch < -0.5;
+  const ux = ctl && JIB() ? upperX() : 0, uy = ctl && JIB() ? upperY() : 0;
+  // Jibbers: lean the upper body forward to tuck, sit back or press B to brake
+  const up = JIB() ? uy > 0.5 : pitch > 0.5, down = JIB() ? (uy < -0.5 || pad2.brake || keys.KeyB) : pitch < -0.5;
   if (p.crash > 0){ p.crash -= dt; if (p.crash <= 0){ p.crash = 0; p.wobble = 0.4; } }
   if (p.wobble > 0) p.wobble = Math.max(0, p.wobble - dt * 1.3);
   if (crashCooldown > 0) crashCooldown -= dt;
@@ -1706,15 +1798,23 @@ function step(dt){
     if (pr && !p.press){ p.press = pr; p.pressT = 0; p.bspin = 0; }
     if (p.press){
       p.pressT += dt;
-      if (pr) p.bspin += -steer * 320 * dt;
+      if (pr) p.bspin += -(JIB() ? ux : steer) * 320 * dt;   // butter: turn the shoulders to swing the skis round
       else finishPress();
     }
   } else if (!p.air && p.press && !p.grind) finishPress();
   // loading for the pop: crouch deeper, and wind up the spin / set the flip you want
   if (p.loading && !p.air){
-    p.load = Math.min(1, p.load + dt / 0.45);
-    p.wind = THREE.MathUtils.clamp(p.wind + steer * dt * 2.2, -1, 1);
-    p.fwind = THREE.MathUtils.clamp(p.fwind + pitch * dt * 2.2, -1, 1);
+    p.load = Math.min(p.loadCap ?? 1, p.load + dt / 0.45);
+    if (JIB()) p.fwind += (pitch - p.fwind) * (1 - Math.exp(-8 * dt));   // left stick up / down at the lip sets the flip
+    else {
+      p.wind = THREE.MathUtils.clamp(p.wind + steer * dt * 2.2, -1, 1);
+      p.fwind = THREE.MathUtils.clamp(p.fwind + pitch * dt * 2.2, -1, 1);
+    }
+  }
+  // Jibbers: the right stick winds your shoulders. How far you wind is how fast you'll spin off the lip.
+  if (JIB() && !p.air){
+    p.wind += (ux - p.wind) * (1 - Math.exp(-7 * dt));
+    if (!p.loading) p.fwind *= Math.exp(-6 * dt);
   }
 
   if (p.grind){
@@ -1742,7 +1842,9 @@ function step(dt){
     p.speed -= 0.0025 * p.speed * p.speed * dt;   // air resistance
     p.airTime += dt;
     // angular momentum is locked in at takeoff. Tuck into a grab to spin faster, open up to slow down.
-    const tuckAir = ctl && p.airTime > 0.08 && (RIDE === 'scooter' ? grabsHeld().includes('Blunt') : grabKey());
+    const tuckAir = ctl && p.airTime > 0.08 && ((RIDE === 'scooter' ? grabsHeld().includes('Blunt') : grabKey()) || (JIB() && popHeld()));
+    // shifty: twist the skis one way and the shoulders the other (sticks pushed opposite ways)
+    if (JIB() && ctl && RIDE !== 'scooter' && steer * ux < -0.25 && Math.abs(steer) > 0.5 && Math.abs(ux) > 0.5) p.shiftyT = (p.shiftyT || 0) + dt;
     p.I += ((tuckAir ? (RIDE === 'scooter' ? 0.7 : 0.6) : 1) - p.I) * (1 - Math.exp(-10 * dt));
     if (RIDE === 'scooter' && p.sc){
       // scooter tricks: barspins and tailwhips finish the turn once you throw them; the rest last as long as you hold them
@@ -1761,10 +1863,11 @@ function step(dt){
       }
     }
     // in the air you can only nudge the rotation a little
-    const dL = THREE.MathUtils.clamp(-steer * AIR_TORQUE * dt, -AIR_SPIN_CAP - p.airL, AIR_SPIN_CAP - p.airL);
+    const shifting = JIB() && steer * ux < -0.25;   // a shifty twists you without turning the whole body
+    const dL = THREE.MathUtils.clamp(-(JIB() ? (shifting ? 0 : ux) : steer) * AIR_TORQUE * dt, -AIR_SPIN_CAP - p.airL, AIR_SPIN_CAP - p.airL);
     p.airL += dL; p.L += dL;
     if (p.flipLock && !up && !down) p.flipLock = false;
-    const fl = p.flipLock ? 0 : pitch;
+    const fl = JIB() ? uy : (p.flipLock ? 0 : pitch);
     const dLf = THREE.MathUtils.clamp(fl * FLIP_TORQUE * dt, -AIR_FLIP_CAP - p.airLf, AIR_FLIP_CAP - p.airLf);
     p.airLf += dLf; p.Lf += dLf;
     p.spinV = p.L / p.I; p.flipV = p.Lf / p.I;
@@ -1929,7 +2032,9 @@ function step(dt){
   trickG.rotation.y = visYaw * DEG;
   trickG.rotation.x = -visFlip * DEG;
   trickG.rotation.z = Math.sin(clockT * 28) * 0.35 * p.wobble;
-  lower.rotation.y = brakeVis * 1.15 * p.brakeSide;   // skis turn sideways for a hockey stop
+  const shT = p.air && JIB() && p.crash <= 0 && steerIn() * upperX() < -0.25 ? -Math.sign(upperX()) * Math.min(1, Math.abs(steerIn() - upperX()) / 2) : 0;
+  shiftyVis += (shT - shiftyVis) * (1 - Math.exp(-12 * dt));
+  lower.rotation.y = brakeVis * 1.15 * p.brakeSide - shiftyVis * 0.7;   // skis turn sideways for a hockey stop, or twist for a shifty
 
   // legs: real knee bends, inside leg bends more in a carve, inside ski leads
   for (let i = 0; i < 2; i++){
@@ -1949,7 +2054,8 @@ function step(dt){
   upper.rotation.x = -0.2 - (0.66 - stanceH) * 2.2 + skiPitch * 0.45;   // torso stays more upright than the skis
   upper.rotation.z = lean * 0.5;
   upper.rotation.y = (onSnow ? p.heading * 0.45 : 0) - lower.rotation.y * 0.85 + (p.air ? p.spinV * DEG * 0.03 : 0)
-                   + (onSnow && p.loading ? p.wind * 0.8 : 0);   // twist the shoulders against the spin to wind it up
+                   + (onSnow && (p.loading || JIB()) ? p.wind * 0.8 : 0)   // twist the shoulders against the spin to wind it up
+                   + shiftyVis * 0.9;
 
   // skis flex: they bend under load, spring back on the pop, and shudder on a hard landing
   const flexT = onSnow ? (p.loading ? p.load * 0.14 : 0) + p.absorb * 0.4 : 0;
@@ -2416,7 +2522,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {pollPad, setCtrl, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
