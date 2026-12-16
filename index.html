@@ -114,7 +114,7 @@ function bumps(x, s){
 }
 function bank(x){
   const a = Math.abs(x) - 24;
-  return a > 0 ? 22 * (1 - Math.exp(-a / 18)) + 0.012 * a * a : 0;
+  return a > 0 ? 22 * (1 - Math.exp(-a / 18)) + 70 * (1 - Math.exp(-a / 80)) : 0;   // valley walls that level off into the distance
 }
 function base(x, s){ return slopeH(s) + bumps(x, s) + bank(x) + (kickers.length ? digAt(x, s) : 0); }
 
@@ -129,7 +129,7 @@ function addKicker(cx, sLip, h, len, w, feeder=false){
   if (!feeder) len = Math.max(len, h * Math.PI / (2 * lipAngle(h)));
   const k = {cx, s0:sLip-len, s1:sLip, len, w, h, feeder};
   if (!feeder){
-    k.hd = h * 0.8;                    // deck sits just below the lip
+    k.hd = h * 0.9;                    // deck sits just below the lip
     k.sD = sLip + 8 + h * 2.5;         // knuckle (end of the deck)
     k.sL = k.sD + 28 + h * 5.5;           // bottom of the steep landing
     k.hb = 0.5 + h * 0.45;                    // how deep the landing is dug below the slope
@@ -144,7 +144,10 @@ function addKicker(cx, sLip, h, len, w, feeder=false){
 function addRail(cx, s0, s1){ addJib('rail', cx, s0, s1); }
 function jumpProfile(k, s){   // the whole jump shape after the lip, relative to the original slope
   if (s <= k.s1 || s >= k.sE) return 0;
-  if (s <= k.sD) return k.hd;
+  if (s <= k.sD){
+    const r = (s - k.s1) / 2.5;   // the lip rolls over smoothly onto the deck, no step
+    return r < 1 ? k.hd + (k.h - k.hd) * (1 - sstep(r)) : k.hd;
+  }
   if (s < k.sL) return k.hd - (k.hd + k.hb) * sstep((s - k.sD) / (k.sL - k.sD));
   return -k.hb * (1 - sstep((s - k.sL) / (k.sE - k.sL)));
 }
@@ -160,7 +163,8 @@ function digAt(x, s){         // the dug-out part of every landing, blended smoo
   return d;
 }
 function rampProfile(k, s){ const t = (s - k.s0) / k.len; if (t < 0 || t > 1) return 0; return k.h * (1 - Math.cos(t * Math.PI / 2)); }
-function landProfile(k, s){ return (k.feeder || s >= k.sZ) ? 0 : Math.max(0, jumpProfile(k, s)); }
+function landWidth(k, s){ return k.w + (k.lw - k.w) * sstep(THREE.MathUtils.clamp((s - k.s1) / Math.max(1, (k.sD - k.s1) * 0.7), 0, 1)); }
+function landProfile(k, s){ return (k.feeder || s >= k.sZ) ? 0 : s <= k.s1 ? k.h : Math.max(0, jumpProfile(k, s)); }
 
 // ---------- jibs: rails, boxes, pipes, barrels ----------
 // each jib has a height above the snow that can change along its length (rainbows arc, kinks drop)
@@ -213,7 +217,7 @@ function rampsAt(x, s){
   let r = 0;
   for (const k of kickers){
     if (s >= k.s0 && s <= k.s1 && Math.abs(x - k.cx) <= k.w) r = Math.max(r, rampProfile(k, s));
-    else if (!k.feeder && s > k.s1 && s < k.sZ && Math.abs(x - k.cx) <= k.lw) r = Math.max(r, landProfile(k, s));
+    else if (!k.feeder && s > k.s1 && s < k.sZ && Math.abs(x - k.cx) <= landWidth(k, s)) r = Math.max(r, landProfile(k, s));
   }
   return Math.max(r, rollerAt(x, s));
 }
@@ -345,8 +349,8 @@ const postMat = lam(0x44495a);
 
 // ======================= TERRAIN MESH =======================
 {
-  const W = 200, LEN = L + 300;
-  const geo = new THREE.PlaneGeometry(W, LEN, 140, Math.round(LEN / 2));
+  const W = 420, LEN = L + 300;
+  const geo = new THREE.PlaneGeometry(W, LEN, 200, Math.round(LEN / 2));
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0, -LEN / 2 + 150);
   const pos = geo.attributes.position;
@@ -369,98 +373,100 @@ const postMat = lam(0x44495a);
 }
 
 // ======================= JUMPS =======================
-// smooth groomed top surface (indexed so it shades smoothly) + crisp side walls
-function featureMesh(cx, w, sA, sB, prof, ns, frontWall, topMat, wallMat){
-  const nx = 8, g = new THREE.Group();
-  const pos = [], uv = [], idx = [];
-  for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++){
-    const x = cx - w + 2 * w * i / nx, s = sA + (sB - sA) * j / ns;
-    pos.push(x, base(x, s) + prof(s) + 0.03, -s);
-    uv.push((x - cx) / 1.6, s / 1.6);
-  }
-  for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++){
+// Built like real park jumps: a groomed top surface with dye lines painted into the snow,
+// and sloped, shovel-shaped snow sides that blend into the slope (no boxes, no walls).
+const SNOW_TOP = new THREE.Color(0xf6f9ff), SNOW_SIDE = new THREE.Color(0xdfe8f6), DYE = new THREE.Color(0x2f6fe0);
+function featureMesh(cx, widthAt, samples, prof, dyeBands, frontWall, capEnd){
+  const nx = 10, g = new THREE.Group();
+  const top = (x, s) => base(x, s) + prof(s) + 0.03;
+  // --- groomed top ---
+  const pos = [], uv = [], col = [], idx = [];
+  samples.forEach(s => {
+    const w = widthAt(s), dyed = dyeBands.some(([a, b]) => s >= a - 1e-6 && s <= b + 1e-6);
+    for (let i = 0; i <= nx; i++){
+      const x = cx - w + 2 * w * i / nx;
+      pos.push(x, top(x, s), -s); uv.push((x - cx) / 1.6, s / 1.6);
+      const c = dyed ? DYE : SNOW_TOP; col.push(c.r, c.g, c.b);
+    }
+  });
+  for (let j = 0; j < samples.length - 1; j++) for (let i = 0; i < nx; i++){
     const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c);   // counter-clockwise from above, so the surface faces up
   }
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  tg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   tg.setIndex(idx); tg.computeVertexNormals();
-  const top = new THREE.Mesh(tg, topMat); top.receiveShadow = true; top.castShadow = true; g.add(top);
-  // walls
-  const wp = [];
-  const P = (x, s) => [x, base(x, s) + prof(s) + 0.03, -s], B = (x, s) => [x, base(x, s) - 0.3, -s];
-  const quad = (a, b, c, d) => wp.push(...a, ...b, ...c, ...a, ...c, ...d);
-  for (const x of [cx - w, cx + w]) for (let j = 0; j < ns; j++){
-    const sa = sA + (sB - sA) * j / ns, sb = sA + (sB - sA) * (j + 1) / ns;
-    quad(P(x, sa), P(x, sb), B(x, sb), B(x, sa));
+  const tm = new THREE.Mesh(tg, jumpTopMat); tm.receiveShadow = true; tm.castShadow = true; g.add(tm);
+  // --- sloped snow sides, shaped like snow pushed up by a cat ---
+  for (const side of [-1, 1]){
+    const sp = [], si = [], sc = [];
+    samples.forEach(s => {
+      const w = widthAt(s), h = prof(s), xi = cx + side * w, xo = xi + side * (0.4 + h * 1.15);
+      sp.push(xi, top(xi, s), -s, xo, base(xo, s) - 0.05, -s);
+      sc.push(SNOW_SIDE.r, SNOW_SIDE.g, SNOW_SIDE.b, SNOW_TOP.r, SNOW_TOP.g, SNOW_TOP.b);
+    });
+    for (let j = 0; j < samples.length - 1; j++){
+      const a = j * 2, b = a + 1, c = a + 2, d = a + 3;
+      if (side > 0) si.push(a, b, c, b, d, c); else si.push(a, c, b, b, c, d);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+    sg.setIndex(si); sg.computeVertexNormals();
+    const sm = new THREE.Mesh(sg, jumpSideMat); sm.receiveShadow = true; g.add(sm);
   }
-  if (frontWall) for (let i = 0; i < nx; i++){
-    const xa = cx - w + 2 * w * i / nx, xb = cx - w + 2 * w * (i + 1) / nx;
-    quad(P(xa, sB), B(xa, sB), B(xb, sB), P(xb, sB));
+  // --- close off the ends of the side slopes ---
+  for (const s of capEnd ? [samples[samples.length - 1]] : []){
+    const w = widthAt(s), h = prof(s);
+    if (h < 0.05) continue;
+    for (const side of [-1, 1]){
+      const xi = cx + side * w, xo = xi + side * (0.4 + h * 1.15);
+      const cp = [xi, top(xi, s), -s, xo, base(xo, s) - 0.05, -s, xi, base(xi, s) - 0.3, -s];
+      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.computeVertexNormals();
+      g.add(new THREE.Mesh(cg, jumpFaceMat));
+    }
   }
-  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.computeVertexNormals();
-  const walls = new THREE.Mesh(wg, wallMat); walls.receiveShadow = true; g.add(walls);
+  // --- the face under the lip (the little drop from the lip onto the deck) ---
+  if (frontWall){
+    const s = samples[samples.length - 1], w = widthAt(s), fp = [], fi = [];
+    for (let i = 0; i <= nx; i++){ const x = cx - w + 2 * w * i / nx; fp.push(x, top(x, s), -s - 0.02, x, base(x, s) - 0.3, -s - 0.02); }
+    for (let i = 0; i < nx; i++){ const a = i * 2; fi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setIndex(fi); fg.computeVertexNormals();
+    g.add(new THREE.Mesh(fg, jumpFaceMat));
+  }
   return g;
 }
-const rampMat = new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow});
-const landMat = new THREE.MeshLambertMaterial({color: 0xeef3fc, map: parkSnow});
-const wallMat = lam(0xc7d6ee, {side: THREE.DoubleSide});
-const lipMat = lam(0x2f6fe0), lipEdgeMat = lam(0xffffff), coneMat = lam(0xff8a2a), poleBlack = lam(0x1f2230);
-function sizeOf(h){ return h < 2.8 ? 'S' : h < 4 ? 'M' : h < 6 ? 'L' : 'XL'; }
-// real terrain park signs: green circle, blue square, black diamond, double black
-function signTexture(size){
-  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
-  const g = c.getContext('2d');
-  g.fillStyle = '#f8f3e6'; g.fillRect(0, 0, 256, 160);
-  g.strokeStyle = '#ff8a2a'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 150);
-  const sym = (x, y) => {
-    if (size === 'S'){ g.fillStyle = '#1f9a4a'; g.beginPath(); g.arc(x, y, 30, 0, 6.3); g.fill(); }
-    else if (size === 'M'){ g.fillStyle = '#1f5fd0'; g.fillRect(x - 27, y - 27, 54, 54); }
-    else { g.fillStyle = '#111'; g.beginPath(); g.moveTo(x, y - 34); g.lineTo(x + 26, y); g.lineTo(x, y + 34); g.lineTo(x - 26, y); g.fill(); }
-  };
-  if (size === 'XL'){ sym(52, 70); sym(108, 70); } else sym(70, 70);
-  g.fillStyle = '#111'; g.font = '900 72px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(size, size === 'XL' ? 190 : 175, 74);
-  g.font = '700 20px system-ui, sans-serif'; g.fillText(size === 'XL' ? 'EXPERTS ONLY' : 'TERRAIN PARK', 128, 135);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+function sampleRange(a, b, n, extra){
+  const out = [];
+  for (let i = 0; i <= n; i++) out.push(a + (b - a) * i / n);
+  for (const e of extra) if (e > a && e < b) out.push(e);
+  return [...new Set(out.map(v => +v.toFixed(4)))].sort((x, y) => x - y);
 }
-const signTex = {S: signTexture('S'), M: signTexture('M'), L: signTexture('L'), XL: signTexture('XL')};
+const jumpTopMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow});
+const jumpSideMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow, side: THREE.DoubleSide});
+const jumpFaceMat = new THREE.MeshLambertMaterial({color: 0xd7e2f3, side: THREE.DoubleSide});
+const coneMat = lam(0xff8a2a), poleBlack = lam(0x1f2230);
 function bambooPole(x, s, h){
-  const y0 = base(x, s) + rampsAt(x, s);
+  const y0 = groundH(x, s);
   for (let i = 0; i < 4; i++){
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, h / 4, 6), i % 2 ? poleBlack : coneMat);
-    seg.position.set(x, y0 + h / 8 + i * h / 4, -s); scene.add(seg);
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h / 4, 6), i % 2 ? poleBlack : coneMat);
+    seg.position.set(x, y0 + h / 8 + i * h / 4, -s); seg.castShadow = true; scene.add(seg);
   }
 }
 for (const k of kickers){
-  scene.add(featureMesh(k.cx, k.w, k.s0, k.s1, s => rampProfile(k, s), k.feeder ? 8 : 26, true, rampMat, wallMat));
-  // the lip: a crisp rounded edge, plus a painted dye line just below it so you can see it coming
-  const lipY = base(k.cx, k.s1) + k.h + 0.03;
-  const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, k.w * 2, 10), lipEdgeMat);
-  edge.rotation.z = Math.PI / 2; edge.position.set(k.cx, lipY - 0.02, -k.s1 + 0.04); scene.add(edge);
-  const ds = Math.min(0.7, k.len * 0.08), sd = k.s1 - ds;
-  const slope = ((base(k.cx, sd + 0.1) + rampProfile(k, sd + 0.1)) - (base(k.cx, sd - 0.1) + rampProfile(k, sd - 0.1))) / 0.2;
-  const dye = new THREE.Mesh(new THREE.BoxGeometry(k.w * 2, 0.02, 0.22), k.feeder ? lam(0xff5d88) : lipMat);
-  dye.rotation.x = Math.atan(slope); dye.position.set(k.cx, base(k.cx, sd) + rampProfile(k, sd) + 0.045, -sd); scene.add(dye);
-  if (k.feeder) continue;
-  scene.add(featureMesh(k.cx, k.lw, k.s1 + 0.01, k.sZ, s => landProfile(k, s), 30, false, landMat, wallMat));
-  // knuckle line and bamboo marker poles
-  const kn = new THREE.Mesh(new THREE.BoxGeometry(k.lw * 2, 0.03, 0.3), lipMat);
-  kn.position.set(k.cx, base(k.cx, k.sD) + k.hd + 0.05, -k.sD); scene.add(kn);
-  for (const sx of [-1, 1]){
-    bambooPole(k.cx + sx * (k.lw - 0.2), k.sD, 1.6);
-    bambooPole(k.cx + sx * (k.w + 0.6), k.s0, 1.2);
+  if (k.feeder){   // small entry ramps for the jibs
+    scene.add(featureMesh(k.cx, () => k.w, sampleRange(k.s0, k.s1, 10, []), s => rampProfile(k, s), [], true, true));
+    continue;
   }
-  // size sign at the drop-in
-  const size = sizeOf(k.h), sx = k.cx >= 0 ? -1 : 1, signX = k.cx + sx * (k.w + 2.2), signS = k.s0 - 5;
-  const gy = base(signX, signS);
-  for (const px of [-0.7, 0.7]){
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6), postMat);
-    post.position.set(signX + px, gy + 1.1, -signS); scene.add(post);
-  }
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({map: signTex[size], toneMapped: false, side: THREE.DoubleSide}));
-  sign.position.set(signX, gy + 1.9, -signS); scene.add(sign);
+  // one continuous piece of snow: takeoff → lip (dye line on the edge) → rolled-over deck → knuckle (dye line) → landing
+  const dye = [[k.s1 - Math.min(0.35, k.len * 0.03), k.s1], [k.sD - 0.18, k.sD + 0.18]];
+  const prof = s => s <= k.s1 ? rampProfile(k, s) : landProfile(k, s);
+  const width = s => s <= k.s1 ? k.w : landWidth(k, s);
+  const samples = [...new Set([...sampleRange(k.s0, k.s1, 34, [dye[0][0]]), ...sampleRange(k.s1, k.sZ, 60, [k.s1 + 0.5, k.s1 + 1, k.s1 + 1.6, k.s1 + 2.2, ...dye[1]])])].sort((x, y) => x - y);
+  scene.add(featureMesh(k.cx, width, samples, prof, dye, false, false));
+  for (const sx of [-1, 1]) bambooPole(k.cx + sx * (k.lw + 0.3), k.sD, 1.6);
 }
 
 // ======================= ROLLERS =======================
@@ -471,12 +477,12 @@ for (const o of rollers){
     pos.push(x, base(x, s) + rollerAt(x, s) + 0.04, -s); uv.push(x / 1.6, s / 1.6);
   }
   for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++){
-    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, c, b, b, c, d);
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, b, c, b, d, c);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, rampMat); m.receiveShadow = true; m.castShadow = true; scene.add(m);
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow})); m.receiveShadow = true; m.castShadow = true; scene.add(m);
 }
 
 // ======================= JIBS =======================
@@ -614,7 +620,7 @@ for (let i = 0; i < 160; i++){
     const h = 160 + r2() * 220, rad = 160 + r2() * 200;
     const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 6 + Math.floor(r2() * 3)), mat);
     const z = 300 - r2() * (L + 900);
-    m.position.set(side * (330 + r2() * 300), slopeH(-z) * 0.6 + h / 2 - 40, z);
+    m.position.set(side * (rad + 140 + r2() * 200), slopeH(-z) * 0.6 + h / 2 - 40, z);
     m.rotation.y = r2() * 6;
     scene.add(m);
   }
@@ -1416,7 +1422,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {p, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
