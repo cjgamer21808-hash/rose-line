@@ -254,11 +254,21 @@ function rollerAt(x, s){
 const buckets = [];
 function addBucket(x, s){ buckets.push({x, s, r: 0.55, h: 1.05, wob: 0}); }
 
+// height of a jump at distance ax from its center line: flat across the top, then the sloped snow sides
+// (the same shape the graphics draw, so there are no hidden walls to bump into)
+function withSides(ax, w, h){
+  if (h <= 0) return 0;
+  if (ax <= w) return h;
+  const sw = 0.4 + h * 1.15;
+  return ax < w + sw ? h * (1 - (ax - w) / sw) : 0;
+}
 function rampsAt(x, s){
   let r = 0;
   for (const k of kickers){
-    if (s >= k.s0 && s <= k.s1 && Math.abs(x - k.cx) <= k.w) r = Math.max(r, rampProfile(k, s));
-    else if (!k.feeder && s > k.s1 && s < k.sZ && Math.abs(x - k.cx) <= landWidth(k, s)) r = Math.max(r, landProfile(k, s));
+    const ax = Math.abs(x - k.cx);
+    if (ax > k.lw + 12) continue;
+    if (s >= k.s0 && s <= k.s1) r = Math.max(r, withSides(ax, k.w, rampProfile(k, s)));
+    else if (!k.feeder && s > k.s1 && s < k.sZ) r = Math.max(r, withSides(ax, landWidth(k, s), landProfile(k, s)));
   }
   return Math.max(r, rollerAt(x, s));
 }
@@ -933,7 +943,7 @@ function updateSpray(dt){
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
-let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0;
+let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0;
 const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
 
@@ -1110,6 +1120,7 @@ function crash(msg){
   popup(msg, 0, true);
   mult = 1; p.crash = 1.9; p.crashSide = Math.random() < 0.5 ? -1 : 1;
   p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0; p.hiking = false; p.stuck = 0;
+  if (!p.air) p.vy = Math.min(p.vy, 0);
   for (let i = 0; i < 40; i++) emitSpray(p.x, p.y + 0.2, -p.s, 0, 2, 0, 7);
 }
 function flipName(f, dirSign){
@@ -1149,6 +1160,9 @@ function land(gh){
   p.flexV += impact * 0.08;
   const sx = Math.sin(p.travel), sz = -Math.cos(p.travel);
   for (let i = 0; i < Math.min(50, 8 + impact * 2.5); i++) emitSpray(p.x, gh + 0.1, -p.s, sx * p.speed * 0.4, 1.5, sz * p.speed * 0.4, 5);
+  // like real landings: the part of your speed that runs along the landing slope carries through
+  const along = (p.speed - p.vy * grade) / Math.sqrt(1 + grade * grade);
+  p.speed = Math.max(3, p.speed + (along - p.speed) * 0.5);
   p.air = false; p.y = gh; p.vy = -grade * p.speed; p.spinV = 0; p.flipV = 0; p.L = 0; p.Lf = 0;
   const nearSpin = Math.round(p.spin / 180) * 180, spinErr = Math.abs(p.spin - nearSpin);
   const nearFlip = Math.round(p.flip / 360) * 360, flipErr = Math.abs(p.flip - nearFlip);
@@ -1288,6 +1302,7 @@ function step(dt){
     p.x += Math.sin(p.travel) * p.speed * dt;
     p.s += Math.cos(p.travel) * p.speed * dt;
     p.vy -= G * dt; p.y += p.vy * dt;
+    p.speed -= 0.0025 * p.speed * p.speed * dt;   // air resistance
     p.airTime += dt;
     // angular momentum is locked in at takeoff. Tuck into a grab to spin faster, open up to slow down.
     const tuckAir = ctl && grabKey() && p.airTime > 0.08;
@@ -1359,7 +1374,8 @@ function step(dt){
     if (pred > ng + 0.03){ p.y = pred; p.vy -= G * dt; takeoff(); }
     else {
       const oldVy = p.vy;
-      p.vy = Math.min((ng - p.y) / dt, 18); p.y = ng;
+      // vertical speed comes from the slope you're riding, never from snapping up a step
+      p.vy = THREE.MathUtils.clamp((ng - p.y) / dt, -40, p.speed * 1.2 + 1); p.y = ng;
       // legs compress over bumps and up the face of kickers
       p.absorb = Math.min(0.3, p.absorb + Math.max(0, p.vy - oldVy) * 0.02);
     }
@@ -1430,10 +1446,20 @@ function step(dt){
   stanceH += (targetH - stanceH) * (1 - Math.exp(-14 * dt));
   stanceH = THREE.MathUtils.clamp(stanceH, 0.32, 0.71);
 
+  // skis follow the snow: tilt to the slope you're on; in the air the tips rise off the lip and drop as you come down
+  let targetPitch = 0;
+  if (p.grind){ const r = p.grind.rail; targetPitch = Math.atan(-(railTop(r, p.s + 0.4) - railTop(r, p.s)) / 0.4); }
+  else if (p.air) targetPitch = Math.atan(-p.vy / Math.max(p.speed, 5)) * 0.75;
+  else {
+    const hx = Math.sin(p.heading), hs = Math.cos(p.heading), e = 0.8;
+    targetPitch = Math.atan(-(groundH(p.x + hx * e, p.s + hs * e) - groundH(p.x - hx * e, p.s - hs * e)) / (2 * e));
+  }
+  skiPitch += (targetPitch - skiPitch) * (1 - Math.exp(-(p.air ? 4 : 14) * dt));
+
   player.position.set(p.x, p.y, -p.s);
   player.rotation.y = -p.heading;
   leanG.rotation.z = -lean;
-  leanG.rotation.x = brakeVis * 0.22 - (onSnow && p.loading ? p.fwind * 0.25 : 0);   // sit back into a hockey stop, lean into a flip
+  leanG.rotation.x = -skiPitch + brakeVis * 0.22 - (onSnow && p.loading ? p.fwind * 0.25 : 0);   // sit back into a hockey stop, lean into a flip
   trickG.rotation.y = visYaw * DEG;
   trickG.rotation.x = -visFlip * DEG;
   trickG.rotation.z = Math.sin(clockT * 28) * 0.35 * p.wobble;
@@ -1453,7 +1479,7 @@ function step(dt){
   // upper body: leans forward as you crouch, stays quieter than the legs (angulation),
   // faces down the hill (counter-rotation), and leads the spin in the air
   upper.position.y = ANKLE + stanceH - Math.abs(lean) * 0.05;
-  upper.rotation.x = -0.2 - (0.66 - stanceH) * 2.2;
+  upper.rotation.x = -0.2 - (0.66 - stanceH) * 2.2 + skiPitch * 0.45;   // torso stays more upright than the skis
   upper.rotation.z = lean * 0.5;
   upper.rotation.y = (onSnow ? p.heading * 0.45 : 0) - lower.rotation.y * 0.85 + (p.air ? p.spinV * DEG * 0.03 : 0)
                    + (onSnow && p.loading ? p.wind * 0.8 : 0);   // twist the shoulders against the spin to wind it up
