@@ -23,6 +23,20 @@
   #trick.show{opacity:1;transform:translateY(0)}
   #trick .pts{display:block;font-size:24px;color:#ffd36b;margin-top:4px}
   #trick.bad{color:#ffc2c2}
+  #live{position:absolute;top:calc(24% + 92px);left:0;right:0;text-align:center;font-weight:900;font-size:20px;color:#ffe9a8;opacity:0;transition:opacity .15s}
+  #live.show{opacity:.95}
+  #toast{position:absolute;top:70px;left:50%;transform:translate(-50%,-20px);background:rgba(31,154,74,.92);color:#fff;font-weight:900;padding:10px 18px;border-radius:999px;font-size:16px;opacity:0;transition:all .25s;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .newch{margin-top:10px;font-size:16px;color:#7dff9a}
+  #book{position:fixed;inset:0;background:rgba(12,16,38,.94);color:#fff;z-index:30;display:none;overflow:auto;padding:24px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  #book.show{display:block}
+  #book h2{margin:4px 0 12px;font-size:28px} #book h3{margin:16px 0 6px;color:#ffd36b;font-size:17px}
+  #book .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;max-width:1100px;margin:0 auto}
+  #book p, #book li{font-size:15px;line-height:1.55;margin:3px 0} #book b{color:#ffd36b}
+  #book ul{list-style:none;padding:0;margin:0} #book li.done{color:#7dff9a}
+  #bookClose{position:sticky;top:0;float:right;background:#ff5d88;color:#fff;border:none;border-radius:999px;font-weight:900;padding:10px 20px;font-size:16px;cursor:pointer}
+  .linkBtn{background:none;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;margin-top:12px;cursor:pointer;font-size:14px}
+  @media (max-width: 760px){ #book .cols{grid-template-columns:1fr} }
   #trick .note{display:block;font-size:18px;color:#bff7ff;margin-top:2px}
   #charge{position:absolute;bottom:22%;left:50%;width:180px;margin-left:-90px;opacity:0;transition:opacity .15s;text-align:center;font-weight:900;font-size:14px}
   #charge.show{opacity:1}
@@ -77,14 +91,17 @@
   <div id="score"><span id="scoreVal">0</span><span id="mult"></span><div id="best">BEST 0</div></div>
   <div id="speed"><span id="speedVal">0</span> <small>MPH</small><div id="timer">0:00.0</div></div>
   <div id="trick"></div>
+  <div id="live"></div>
+  <div id="toast"></div>
   <div id="charge"><span id="chargeSpin">POP</span><div class="bar"><div id="chargeFill"></div></div></div>
   <div id="help">
     <b>← →</b> steer · <b>↑</b> tuck · <b>↓</b> brake<br>
     <b>Hold Space</b> to load, <b>release at the lip</b> to pop<br>
     While loading: <b>← →</b> wind up a spin · <b>↑ ↓</b> set a flip<br>
     In the air: <b>grab</b> to spin faster, let go to slow down<br>
-    <b>Shift</b> Mute · <b>Q</b> Japan · <b>E</b> Indy · <b>F</b> Tail<br>
-    <b>R</b> restart · <b>P</b> pause · <b>H</b> hide · 🎮 gamepad works
+    <b>Shift Q E F Z X C</b> grabs · two at once = Truckdriver<br>
+    On the snow: hold a grab to <b>press</b>, steer to <b>butter</b><br>
+    <b>T</b> trick book · <b>R</b> restart · <b>P</b> pause · <b>H</b> hide
   </div>
 </div>
 <div id="paused" class="hidden">PAUSED</div>
@@ -97,6 +114,41 @@
   <div class="tbtn grab" id="gTail">TAIL</div>
   <div class="smallBtn" id="pauseBtn">❚❚</div>
   <div class="smallBtn" id="restartBtn">↺</div>
+  <div class="smallBtn" id="bookTouchBtn" style="left:50%;margin-left:62px">?</div>
+</div>
+<div id="book">
+  <button id="bookClose">CLOSE ✕</button>
+  <div class="cols">
+    <div>
+      <h2>Trick Book</h2>
+      <h3>The basics</h3>
+      <p>Like real skiing, you set your trick <b>before</b> you leave the snow. <b>Hold Space / POP</b> to load your skis, then <b>let go right at the lip</b> for a Perfect pop.</p>
+      <p>While loading, <b>steer</b> to wind up a spin and <b>lean ↑ or ↓</b> to set a frontflip or backflip. In the air you can only nudge it a little.</p>
+      <p><b>Grab to tuck and spin faster</b>, let go to open up and slow down. Let go a moment early so you land straight.</p>
+      <h3>Spins</h3>
+      <p>180, 360, 540, 720, 900, 1080, 1260, 1440… named <b>Left</b> or <b>Right</b> by direction. Ride in backwards first and it's a <b>Switch</b> trick.</p>
+      <h3>Flips and off-axis</h3>
+      <p><b>Backflip</b>: lean back (↓) while loading. <b>Frontflip</b>: lean forward (↑).</p>
+      <p>Mix a flip with a spin and you go off-axis:<br>
+      <b>Cork</b> = backflip + 720/1080 · <b>Rodeo</b> = backflip + 540/900<br>
+      <b>Misty</b> = frontflip + 540/900 · <b>Bio</b> = frontflip + 720/1080<br>
+      Two flips makes it a <b>Double</b> (Double Cork 1080!).</p>
+      <h3>Grabs</h3>
+      <p><b>Shift</b> Mute · <b>Q</b> Japan · <b>E</b> Indy · <b>F</b> Tail · <b>Z</b> Safety · <b>X</b> Nose · <b>C</b> Blunt<br>
+      Hold <b>two grabs at once</b> for a <b>Truckdriver</b>. Switch grabs mid-air for a combo (Mute to Tail). Hold a grab long for a <b>tweaked</b> bonus.</p>
+      <h3>Butters and presses (on the snow)</h3>
+      <p>Hold a <b>front grab</b> (Japan, Nose, Mute) to <b>press the nose</b>, a <b>back grab</b> (Tail, Blunt, Indy, Safety) to <b>press the tail</b>. Steer while pressing to <b>butter</b> spin on the snow, and let go when you're straight again. Pop out of a butter to <b>butter into a spin</b>.</p>
+      <h3>Rails, boxes, pipes</h3>
+      <p>Land on a rail facing forward for a <b>50-50</b>, sideways (spin a 90 onto it) for a <b>Boardslide</b>. <b>Tap left or right</b> mid-rail to <b>switch-up</b>. Hold a grab on a box to <b>press</b> it. Wind up while you're on the rail and pop off to <b>spin out</b> (270 out!).</p>
+      <h3>Bonks</h3>
+      <p>Pop over an orange bucket and tap it in the air to bounce off it. Your spin keeps going.</p>
+      <p style="opacity:.7">🎮 Gamepad: stick steers, A pops, RB Mute · LB Japan · RT Indy · LT Tail · X Safety · B Nose. 📱 Phone: left stick, POP, and grab buttons (press two for a Truckdriver).</p>
+    </div>
+    <div>
+      <h2>Challenges <span id="chCount" style="font-size:18px;opacity:.8"></span></h2>
+      <ul id="chList"></ul>
+    </div>
+  </div>
 </div>
 <div id="rotate"><div class="phone">📱</div><p>Turn your phone sideways to ride</p></div>
 
@@ -110,6 +162,7 @@
     🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <button class="linkBtn" id="bookBtn">TRICK BOOK · <span id="menuCh">challenges</span></button>
 </div>
 
 <div id="finish" class="overlay hidden">
@@ -943,7 +996,7 @@ function updateSpray(dt){
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
-let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0;
+let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0;
 const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
 
@@ -954,8 +1007,10 @@ function resetRun(){
     travel: 0, steerS: 0, spinV: 0, flipV: 0, omega: 0, absorb: 0, popT: 0, sprayAcc: 0,
     plant: [0, 0], prevSteer: 0, brakeSide: 1, skid: 0,
     loading: false, load: 0, wind: 0, fwind: 0, L: 0, Lf: 0, airL: 0, airLf: 0, I: 1,
-    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0, stuck: 0, hiking: false, hikeT: 0});
+    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0, stuck: 0, hiking: false, hikeT: 0,
+    press: null, pressT: 0, bspin: 0, grabSeq: [], railOut: null, fromButter: null, kick: null, bonks: 0});
   score = 0; mult = 1; tricksLanded = 0; runTime = 0; lastTrickT = 0; finishTimer = 0; crashCooldown = 0;
+  runTricks.clear(); newChallenges.length = 0;
   visYaw = 0; visFlip = 0;
   updateHUD(true);
 }
@@ -963,8 +1018,8 @@ function resetRun(){
 // ======================= INPUT =======================
 // Keyboard and gamepad both feed the same analog inputs, like Jibbers' stick controls.
 const keys = {};
-const pad = {x: 0, y: 0, grab: null};
-const touch = {x: 0, y: 0, grab: null};   // on-screen controls on phones
+const pad = {x: 0, y: 0, grabs: []};
+const touch = {x: 0, y: 0, grabs: []};   // on-screen controls on phones
 const DEAD = 0.25;
 function steerIn(){
   let v = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
@@ -979,12 +1034,29 @@ function pitchIn(){   // + = lean forward (Up / stick up), - = lean back
   return THREE.MathUtils.clamp(v, -1, 1);
 }
 const isUp = () => pitchIn() > 0.5, isDown = () => pitchIn() < -0.5;
-function grabKey(){
-  if (keys.ShiftLeft || keys.ShiftRight) return 'Mute Grab';
-  if (keys.KeyQ) return 'Japan Grab';
-  if (keys.KeyE) return 'Indy Grab';
-  if (keys.KeyF) return 'Tail Grab';
-  return touch.grab || pad.grab;
+// every grab button held right now (keyboard, phone buttons and gamepad all count)
+function grabsHeld(){
+  const g = [];
+  const add = n => { if (!g.includes(n)) g.push(n); };
+  if (keys.ShiftLeft || keys.ShiftRight) add('Mute');
+  if (keys.KeyQ) add('Japan');
+  if (keys.KeyE) add('Indy');
+  if (keys.KeyF) add('Tail');
+  if (keys.KeyZ) add('Safety');
+  if (keys.KeyX) add('Nose');
+  if (keys.KeyC) add('Blunt');
+  for (const n of touch.grabs) add(n);
+  for (const n of pad.grabs) add(n);
+  return g;
+}
+// in the air: one button is that grab; two at once is a Truckdriver (a hand on each ski)
+function grabKey(){ const g = grabsHeld(); return g.length ? (g.length >= 2 ? 'Truckdriver' : g[0]) : null; }
+// on the snow and on boxes/rails, the front grabs press the nose and the back grabs press the tail
+function pressIn(){
+  const g = grabsHeld();
+  if (g.includes('Japan') || g.includes('Nose') || g.includes('Mute')) return 'Nose';
+  if (g.includes('Tail') || g.includes('Blunt') || g.includes('Indy') || g.includes('Safety')) return 'Tail';
+  return null;
 }
 function $id(id){ return document.getElementById(id); }
 function togglePause(){ paused = !paused; document.getElementById('paused').classList.toggle('hidden', !paused); }
@@ -999,6 +1071,11 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyH') document.getElementById('help').classList.toggle('hidden');
   if (e.code === 'KeyP') togglePause();
 });
+function openBook(){ renderBook(); document.getElementById('book').classList.add('show'); if (state === 'play' && !paused) togglePause(); }
+function closeBook(){ document.getElementById('book').classList.remove('show'); }
+addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat){ const b = document.getElementById('book'); b.classList.contains('show') ? closeBook() : openBook(); } if (e.code === 'Escape') closeBook(); });
+document.getElementById('bookBtn').onclick = openBook;
+document.getElementById('bookClose').onclick = closeBook;
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') releasePop(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.getElementById('startBtn').onclick = () => startRun();
@@ -1012,7 +1089,7 @@ function pollPad(){
   for (const x of list) if (x){ g = x; break; }
   const b = i => !!(g && g.buttons[i] && g.buttons[i].pressed);
   pad.x = g ? g.axes[0] || 0 : 0; pad.y = g ? g.axes[1] || 0 : 0;
-  pad.grab = b(5) ? 'Mute Grab' : b(4) ? 'Japan Grab' : b(7) ? 'Indy Grab' : b(6) ? 'Tail Grab' : null;
+  pad.grabs = [[5, 'Mute'], [4, 'Japan'], [7, 'Indy'], [6, 'Tail'], [2, 'Safety'], [1, 'Nose']].filter(([i]) => b(i)).map(([, n]) => n);
   const now = {a: b(0), y: b(3), start: b(9)};
   if (now.a && !padPrev.a){ if (state !== 'play') startRun(); else startLoad(); }
   if (!now.a && padPrev.a) releasePop();
@@ -1053,10 +1130,11 @@ if (IS_TOUCH){
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   };
   hold($id('popBtn'), () => { if (state !== 'play') startRun(); else startLoad(); }, () => releasePop());
-  for (const [id, name] of [['gMute', 'Mute Grab'], ['gJapan', 'Japan Grab'], ['gIndy', 'Indy Grab'], ['gTail', 'Tail Grab']])
-    hold($id(id), () => { touch.grab = name; }, () => { if (touch.grab === name) touch.grab = null; });
+  for (const [id, name] of [['gMute', 'Mute'], ['gJapan', 'Japan'], ['gIndy', 'Indy'], ['gTail', 'Tail']])
+    hold($id(id), () => { if (!touch.grabs.includes(name)) touch.grabs.push(name); }, () => { touch.grabs = touch.grabs.filter(n => n !== name); });
   $id('pauseBtn').addEventListener('pointerdown', e => { if (state === 'play') togglePause(); e.preventDefault(); });
   $id('restartBtn').addEventListener('pointerdown', e => { startRun(); e.preventDefault(); });
+  $id('bookTouchBtn').addEventListener('pointerdown', e => { openBook(); e.preventDefault(); });
   // go full screen on the first tap where the phone allows it
   const fs = () => { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
   document.getElementById('startBtn').addEventListener('click', fs);
@@ -1106,11 +1184,17 @@ function popup(name, pts, bad, m, note){
   popT = bad ? 1.4 : 2.0;
 }
 function award(name, pts, note, keepMult){
+  // judges reward variety: the same trick again in one run is worth less each time
+  const key = name.replace(' (tweaked)', '');
+  const seen = runTricks.get(key) || 0;
+  runTricks.set(key, seen + 1);
+  if (seen > 0){ pts /= 1 + 0.6 * seen; note = (note ? note + ' · ' : '') + 'repeat'; }
   const m = mult, total = Math.round(pts * m);
   score += total; tricksLanded++;
   popup(name, total, false, m, note);
   if (!keepMult) mult = Math.min(mult + 1, 5);
   lastTrickT = runTime;
+  checkChallenges({type: 'score', score});
 }
 function bail(msg){
   popup(msg, 0, true);
@@ -1121,6 +1205,7 @@ function crash(msg){
   mult = 1; p.crash = 1.9; p.crashSide = Math.random() < 0.5 ? -1 : 1;
   p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0; p.hiking = false; p.stuck = 0;
   if (!p.air) p.vy = Math.min(p.vy, 0);
+  p.press = null; p.bspin = 0;
   for (let i = 0; i < 40; i++) emitSpray(p.x, p.y + 0.2, -p.s, 0, 2, 0, 7);
 }
 function flipName(f, dirSign){
@@ -1128,6 +1213,9 @@ function flipName(f, dirSign){
   return f === 1 ? fn : f === 2 ? 'Double ' + fn : f === 3 ? 'Triple ' + fn : f + 'x ' + fn;
 }
 // real freeski trick names: spins go Left/Right; a spin mixed with a flip becomes a Cork, Rodeo or Misty
+// Spins go Left/Right. A spin mixed with flips goes off-axis:
+//   backflip + even spin = Cork (720, 1080…) · backflip + odd spin = Rodeo (540, 900…)
+//   frontflip + odd spin = Misty (540, 900…) · frontflip + even spin = Bio (720, 1080…)
 function trickName(d, nearSpin, f, nearFlip){
   const dir = nearSpin > 0 ? 'Left ' : 'Right ';
   if (f === 0) return d >= 180 ? dir + d : '';
@@ -1135,7 +1223,67 @@ function trickName(d, nearSpin, f, nearFlip){
   const odd = (d / 180) % 2 === 1;
   const times = f === 1 ? '' : f === 2 ? 'Double ' : f === 3 ? 'Triple ' : f + 'x ';
   if (nearFlip < 0) return dir + times + (odd ? 'Rodeo ' : 'Cork ') + d;
-  return dir + times + (odd ? 'Misty ' : 'Front Cork ') + d;
+  return dir + times + (odd ? 'Misty ' : 'Bio ') + d;
+}
+
+// finishing a press or butter on the snow: land the butter spin straight (or switch) to score it
+function finishPress(){
+  const type = p.press, t = p.pressT, near = Math.round(p.bspin / 180) * 180, err = Math.abs(p.bspin - near), d = Math.abs(near);
+  p.press = null;
+  if (err > 75){ p.bspin = 0; crash('Caught an edge!'); return; }
+  if ((d / 180) % 2 === 1) p.switch = !p.switch;
+  p.bspin = 0;
+  if (d >= 180){
+    if (err > 35) p.wobble = 0.6;
+    award(type + ' Butter ' + d, Math.pow(d / 180, 1.2) * 110, err <= 20 ? 'Buttery!' : err > 35 ? 'Sketchy' : '', err > 35);
+  } else if (t > 1){
+    award(type + ' Press', 30 + t * 60, t.toFixed(1) + 's', true);
+  }
+  checkChallenges({type: 'butter', press: type, d, t});
+}
+
+// ======================= CHALLENGES =======================
+const CHALLENGES = [
+  ['s360',       'Stomp a 360',                    e => e.type === 'air' && e.d >= 360 && e.stomped],
+  ['backflip',   'Land a backflip',                e => e.type === 'air' && e.f >= 1 && e.back],
+  ['frontflip',  'Land a frontflip',               e => e.type === 'air' && e.f >= 1 && !e.back],
+  ['grabswap',   'Change grabs mid-air',           e => e.type === 'air' && e.grabs.length >= 2],
+  ['truck',      'Truckdriver grab',               e => e.type === 'air' && e.grabs.includes('Truckdriver')],
+  ['butter',     'Nose butter 360',                e => e.type === 'butter' && e.press === 'Nose' && e.d >= 360],
+  ['tailpress',  'Tail press for 2 seconds',       e => e.type === 'butter' && e.press === 'Tail' && e.t >= 2],
+  ['rainbow',    '50-50 the Rainbow Rail',         e => e.type === 'rail' && e.rail === 'rainbow' && e.seq.includes('50-50')],
+  ['switchup',   'Switch-up on a rail',            e => e.type === 'rail' && e.switchUps >= 1],
+  ['bonk3',      'Bonk 3 buckets in one run',      e => e.type === 'bonk' && e.count >= 3],
+  ['rodeo',      'Land a Rodeo or a Misty',        e => e.type === 'air' && /Rodeo|Misty/.test(e.name)],
+  ['cork7',      'Cork 720',                       e => e.type === 'air' && /Cork/.test(e.name) && e.d >= 720],
+  ['out270',     '270 out of a rail',              e => e.type === 'air' && e.outDeg >= 270],
+  ['butterspin', 'Butter into a spin off a jump',  e => e.type === 'air' && e.fromButter && e.d >= 360],
+  ['xl',         'Stomp the XL',                   e => e.type === 'air' && e.stomped && e.kick && e.kick.h >= 6],
+  ['s1080',      'Spin a 1080',                    e => e.type === 'air' && e.d >= 1080],
+  ['dcork',      'Double Cork 1080',               e => e.type === 'air' && e.f >= 2 && e.back && e.d >= 1080],
+  ['score25',    'Score 25,000 in one run',        e => e.type === 'score' && e.score >= 25000],
+];
+let doneChallenges = new Set();
+try { doneChallenges = new Set(JSON.parse(localStorage.getItem('roseline_challenges') || '[]')); } catch (e) {}
+const runTricks = new Map(), newChallenges = [];
+let toastT = 0;
+function checkChallenges(e){
+  for (const [id, text, test] of CHALLENGES){
+    if (doneChallenges.has(id)) continue;
+    let ok = false; try { ok = test(e); } catch (_) {}
+    if (!ok) continue;
+    doneChallenges.add(id); newChallenges.push(text);
+    try { localStorage.setItem('roseline_challenges', JSON.stringify([...doneChallenges])); } catch (_) {}
+    const t = document.getElementById('toast'); t.innerHTML = '✓ Challenge: ' + text; t.classList.add('show'); toastT = 2.8;
+    renderBook();
+  }
+}
+function renderBook(){
+  const list = document.getElementById('chList');
+  if (!list) return;
+  list.innerHTML = CHALLENGES.map(([id, text]) => `<li class="${doneChallenges.has(id) ? 'done' : ''}">${doneChallenges.has(id) ? '✓' : '○'} ${text}</li>`).join('');
+  document.getElementById('chCount').textContent = `${doneChallenges.size}/${CHALLENGES.length}`;
+  document.getElementById('menuCh').textContent = `${doneChallenges.size}/${CHALLENGES.length} challenges done`;
 }
 
 function takeoff(){
@@ -1146,7 +1294,12 @@ function takeoff(){
   p.airL = 0; p.airLf = 0; p.I = 1;
   p.wind = 0; p.fwind = 0;
   p.spinV = p.L; p.flipV = p.Lf; p.omega = 0;
-  p.fromKicker = !!lipNear(0.6, 1.8);
+  p.kick = lipNear(0.6, 1.8); p.fromKicker = !!p.kick;
+  p.grabSeq = []; p.railOut = null; p.fromButter = null;
+  if (p.press){   // popping out of a butter keeps the rotation going: a butter into a spin
+    p.fromButter = p.press; p.spin = p.bspin; p.L += -p.steerS * 150;
+    p.press = null; p.bspin = 0;
+  }
   if (!p.fromKicker && !p.popT) p.perfectPop = false;
   p.takeoffSwitch = p.switch; p.flipLock = isUp() || isDown(); p.railBlocked = null;
 }
@@ -1168,7 +1321,8 @@ function land(gh){
   const nearFlip = Math.round(p.flip / 360) * 360, flipErr = Math.abs(p.flip - nearFlip);
   const d = Math.abs(nearSpin), f = Math.abs(nearFlip) / 360;
   const airTime = p.airTime, grab = p.grabName, grabTime = p.grabTime, perfect = p.perfectPop;
-  p.spin = 0; p.flip = 0; p.perfectPop = false;
+  const grabSeq = (p.grabSeq || []).slice(), railOut = p.railOut, fromButter = p.fromButter, kick = p.kick;
+  p.spin = 0; p.flip = 0; p.perfectPop = false; p.railOut = null; p.fromButter = null;
   if (flipErr > 60){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
   if (spinErr > 48){ crash('Caught an edge!'); return; }
   const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
@@ -1177,10 +1331,21 @@ function land(gh){
   if ((d / 180) % 2 === 1) p.switch = !p.switch;
   const parts = [];
   if (p.takeoffSwitch && (d || f || grab)) parts.push('Switch');
-  const tn = trickName(d, nearSpin, f, nearFlip);
+  let tn = trickName(d, nearSpin, f, nearFlip), outDeg = 0;
+  if (railOut){   // spinning off the end of a rail is named by how far you turned after leaving it
+    outDeg = Math.abs(nearSpin - railOut.yaw0);
+    tn = outDeg >= 90 ? ((nearSpin - railOut.yaw0) > 0 ? 'Left ' : 'Right ') + outDeg + ' out' : '';
+  }
+  if (fromButter && tn) parts.push(fromButter + ' Butter');
   if (tn) parts.push(tn);
-  if (grab) parts.push((tn ? grab.replace(' Grab', '') : grab) + (grabTime > 0.7 ? ' (tweaked)' : ''));
-  let pts = Math.pow(d / 180, 1.3) * 120 + f * 450 + (grab ? 50 + grabTime * 160 : 0) + airTime * 50;
+  if (grabSeq.length){
+    const gs = grabSeq.join(' to ');
+    parts.push((tn || grabSeq.length > 1 ? gs : gs + ' Grab') + (grabTime > 0.7 ? ' (tweaked)' : ''));
+  }
+  const dd = railOut ? outDeg : d;
+  let pts = Math.pow(dd / 180, 1.3) * 120 + f * 450 + (grab ? 50 + grabTime * 160 : 0) + Math.max(0, grabSeq.length - 1) * 120 + airTime * 50;
+  if (grabSeq.includes('Truckdriver')) pts += 90;
+  if (fromButter) pts *= 1.2;
   if (d >= 180 && f >= 1) pts *= 1.3;
   const stomped = spinErr <= 18 && flipErr <= 22 && impact <= 12 + big;
   const sketchy = spinErr > 30 || flipErr > 40 || impact > 17 + big;
@@ -1189,6 +1354,7 @@ function land(gh){
   if (stomped) notes.push('Stomped!');
   else if (impact > 17 + big) notes.push('Flat landing');
   else if (sketchy) notes.push('Sketchy');
+  if (!tn && !railOut && airTime < 0.4) return;   // grabbing a little hop isn't a trick
   if (!parts.length){
     if (airTime > 1.1){ parts.push('Big Air'); pts = airTime * 70; }
     else { if (impact > 17 + big){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
@@ -1196,7 +1362,9 @@ function land(gh){
   if (perfect) pts *= 1.15;
   if (stomped) pts *= 1.25;
   if (sketchy){ pts *= 0.5; p.wobble = 0.7; }
-  award(parts.join(' '), pts, notes.join(' · '), sketchy);
+  const name = parts.join(' ');
+  award(name, pts, notes.join(' · '), sketchy);
+  checkChallenges({type: 'air', name, d, f, back: nearFlip < 0, stomped, grabs: grabSeq, kick, outDeg, fromButter});
   p.speed *= 0.98;
 }
 
@@ -1212,17 +1380,21 @@ function tryRail(r){
   if (d > 90) entry.push((nearSpin > 0 ? 'Left ' : 'Right ') + d + ' on');
   if (f >= 1) entry.push(flipName(f, nearFlip));
   if (p.grabName) entry.push(p.grabName);
-  p.grind = {rail: r, board, yaw: board ? (q === 1 ? 90 : -90) : 0, dist: 0,
+  p.grind = {rail: r, board, yaw: board ? (q === 1 ? 90 : -90) : 0, dist: 0, seq: [board ? 'Boardslide' : '50-50'], switchUps: 0, cool: 0, pressT: 0, press: null,
              entry: entry.join(' '), entryPts: (d > 90 ? d / 90 * 50 : 0) + f * 400 + (p.grabName ? 60 : 0)};
   p.air = false; p.heading = 0; p.travel = 0; p.spinV = 0; p.flipV = 0; p.L = 0; p.Lf = 0;
   p.x = r.cx; p.y = railTop(r, p.s); p.vy = 0; p.spin = 0; p.flip = 0;
 }
 function endGrind(popVy){
   const g = p.grind; p.grind = null;
-  const name = (g.entry ? g.entry + ' → ' : '') + (g.board ? 'Boardslide' : '50-50') + ' on the ' + g.rail.name;
+  const moves = g.seq.join(' to ') + (g.pressT > 0.6 ? ' ' + g.press + ' Press' : '');
+  const name = (g.entry ? g.entry + ' → ' : '') + moves + ' on the ' + g.rail.name;
   const bonus = {rail: 1, box: 0.8, pipe: 1.1, barrels: 1.2, kinked: 1.4, rainbow: 1.5}[g.rail.type] || 1;
-  award(name, (g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0)) * bonus, Math.round(g.dist) + 'm');
+  award(name, (g.entryPts + 40 + g.dist * 14 + (g.board ? 60 : 0) + g.switchUps * 90 + g.pressT * 50) * bonus, Math.round(g.dist) + 'm');
+  checkChallenges({type: 'rail', rail: g.rail.type, seq: g.seq, switchUps: g.switchUps});
   takeoff();
+  // keep facing the way you were on the rail; wind up before popping off to spin out ("270 out")
+  if (Math.abs(p.L) > 150){ p.spin = g.yaw; p.railOut = {yaw0: g.yaw}; } else p.spin = 0;
   p.railBlocked = g.rail;
   p.vy = popVy; p.y += 0.05;
 }
@@ -1256,7 +1428,9 @@ function checkBuckets(){
       p.y = top + 0.05; p.vy = Math.max(0, p.vy) * 0.3 + 6;
       p.bonkCool = 0.5; b.wob = 1; p.flexV += 1.5;
       for (let j = 0; j < 14; j++) emitSpray(b.x, top, -b.s, 0, 1.5, 0, 3);
+      p.bonks++;
       award('Bucket Bonk', 180, p.airTime > 0.4 ? 'nice tap' : '');
+      checkChallenges({type: 'bonk', count: p.bonks});
     } else if (!p.air && crashCooldown <= 0){
       crashCooldown = 2.2;
       p.x = b.x + Math.sign(dx || 1) * (rr + 0.3);
@@ -1281,8 +1455,20 @@ function step(dt){
   for (let i = 0; i < 2; i++) if (p.plant[i] > 0) p.plant[i] -= dt;
   // pole plant on the inside of each new turn
   const sd = Math.sign(Math.round(steer));
-  if (!p.air && !p.grind && sd !== 0 && sd !== p.prevSteer && p.speed > 8) p.plant[sd > 0 ? 1 : 0] = 0.45;
+  const steerTap = sd !== 0 && sd !== p.prevSteer;
+  if (!p.air && !p.grind && steerTap && p.speed > 8 && !p.press) p.plant[sd > 0 ? 1 : 0] = 0.45;
   p.prevSteer = sd;
+  // presses and butters on the snow: hold a front grab to press the nose, a back grab to press the tail,
+  // and steer while pressing to butter-spin on the snow
+  if (!p.air && !p.grind){
+    const pr = ctl && !finished ? pressIn() : null;
+    if (pr && !p.press){ p.press = pr; p.pressT = 0; p.bspin = 0; }
+    if (p.press){
+      p.pressT += dt;
+      if (pr) p.bspin += -steer * 320 * dt;
+      else finishPress();
+    }
+  } else if (!p.air && p.press && !p.grind) finishPress();
   // loading for the pop: crouch deeper, and wind up the spin / set the flip you want
   if (p.loading && !p.air){
     p.load = Math.min(1, p.load + dt / 0.45);
@@ -1297,6 +1483,16 @@ function step(dt){
     p.speed = Math.max(3, p.speed + (G * rg * 0.85 - 0.4 - 0.004 * p.speed * p.speed) * dt);
     p.s += p.speed * dt; p.grind.dist += p.speed * dt;
     p.x = r.cx; p.y = railTop(r, p.s); p.vy = -rg * p.speed;
+    const g = p.grind;
+    if (g.cool > 0) g.cool -= dt;
+    // switch-up: tap a direction mid-rail to swing between 50-50 and boardslide
+    if (steerTap && !p.loading && g.dist > 1.2 && g.cool <= 0){
+      g.board = !g.board; g.yaw = g.board ? (sd > 0 ? -90 : 90) : 0;
+      g.seq.push(g.board ? 'Boardslide' : '50-50'); g.switchUps++; g.cool = 0.3;
+    }
+    // nose or tail press on the rail or box
+    const pr = ctl ? pressIn() : null;
+    if (pr){ g.press = g.press || pr; g.pressT += dt; }
     if (p.s >= r.s1) endGrind(2.5);
   } else if (p.air){
     p.x += Math.sin(p.travel) * p.speed * dt;
@@ -1327,7 +1523,11 @@ function step(dt){
       }
     }
     const gk = ctl ? grabKey() : null;
-    if (gk && p.airTime > 0.08){ if (!p.grabName) p.grabName = gk; p.grabTime += dt; }
+    if (gk && p.airTime > 0.08){
+      if (!p.grabName) p.grabName = gk;
+      if (p.grabSeq[p.grabSeq.length - 1] !== gk && p.grabSeq.length < 3) p.grabSeq.push(gk);   // grab changes mid-air
+      p.grabTime += dt;
+    }
     // rails
     for (const r of rails){
       if (r === p.railBlocked || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW) continue;
@@ -1419,8 +1619,8 @@ function step(dt){
 
   // ---------- visuals ----------
   const baseYaw = p.switch ? 180 : 0;
-  const targetYaw = p.air ? baseYaw + p.spin : baseYaw + (p.grind ? p.grind.yaw : 0);
-  visYaw = p.air ? targetYaw : approachAngle(visYaw, targetYaw, 14, dt);
+  const targetYaw = p.air ? baseYaw + p.spin : baseYaw + (p.grind ? p.grind.yaw : 0) + (p.press ? p.bspin : 0);
+  visYaw = (p.air || p.press) ? approachAngle(visYaw, targetYaw, 30, dt) : approachAngle(visYaw, targetYaw, 14, dt);
   visFlip = p.air ? p.flip : approachAngle(visFlip, 0, 12, dt);
   const onSnow = !p.air && !p.grind;
   // carving lean: balance against the turn the way a real skier does (tan of lean = speed × turn rate ÷ gravity)
@@ -1459,7 +1659,12 @@ function step(dt){
   player.position.set(p.x, p.y, -p.s);
   player.rotation.y = -p.heading;
   leanG.rotation.z = -lean;
-  leanG.rotation.x = -skiPitch + brakeVis * 0.22 - (onSnow && p.loading ? p.fwind * 0.25 : 0);   // sit back into a hockey stop, lean into a flip
+  // press: rock onto the nose or tail, pivoting on the ski tip or tail so the skis stay on the snow
+  const pressNow = (p.press && !p.air) ? p.press : (p.grind && p.grind.pressT > 0 && pressIn()) ? p.grind.press : null;
+  pressVis += ((pressNow === 'Nose' ? -0.2 : pressNow === 'Tail' ? 0.2 : 0) - pressVis) * (1 - Math.exp(-10 * dt));
+  const zp = pressVis < 0 ? -1.1 : 1.1;
+  leanG.position.set(0, zp * Math.sin(pressVis), zp * (1 - Math.cos(pressVis)));
+  leanG.rotation.x = pressVis - skiPitch + brakeVis * 0.22 - (onSnow && p.loading ? p.fwind * 0.25 : 0);   // sit back into a hockey stop, lean into a flip
   trickG.rotation.y = visYaw * DEG;
   trickG.rotation.x = -visFlip * DEG;
   trickG.rotation.z = Math.sin(clockT * 28) * 0.35 * p.wobble;
@@ -1494,9 +1699,14 @@ function step(dt){
   const tX = [0.5, 0.5], tZ = [-0.3, 0.3], tP = [-0.9, -0.9];
   if (p.air){
     if (grab){
-      const h = (grab === 'Mute Grab' || grab === 'Japan Grab') ? 0 : 1, o = 1 - h;
-      tX[h] = grab === 'Tail Grab' ? -1.0 : 1.35; tZ[h] = h ? 0.1 : -0.1; tP[h] = -0.4;
-      tX[o] = 0.2; tZ[o] = o ? 1.0 : -1.0; tP[o] = -0.5;
+      // which hand grabs where: [hand (0 left, 1 right), reach forward(+)/back(-), out to the side]
+      const G = {Mute: [0, 1.35, -0.1], Japan: [0, 1.5, -0.25], Indy: [1, 1.35, 0.1], Safety: [1, 1.25, 0.38], Nose: [1, 1.75, 0.05], Tail: [1, -1.0, 0.1], Blunt: [1, -1.35, 0.25]};
+      if (grab === 'Truckdriver'){ tX[0] = tX[1] = 1.4; tZ[0] = -0.15; tZ[1] = 0.15; tP[0] = tP[1] = -0.4; }
+      else {
+        const [h, fx, sz] = G[grab] || G.Mute, o = 1 - h;
+        tX[h] = fx; tZ[h] = h ? sz : -sz; tP[h] = -0.4;
+        tX[o] = 0.2; tZ[o] = o ? 1.0 : -1.0; tP[o] = -0.5;
+      }
     } else { tX[0] = tX[1] = 0.3; tZ[0] = -0.9; tZ[1] = 0.9; tP[0] = tP[1] = -0.6; }
   } else if (p.grind){ tX[0] = tX[1] = 0.3; tZ[0] = -1.1; tZ[1] = 1.1; tP[0] = tP[1] = -0.5; }
   else if (p.crash > 0){ tX[0] = tX[1] = 0.2; tZ[0] = -1.3; tZ[1] = 1.3; tP[0] = tP[1] = -0.3; }
@@ -1544,7 +1754,8 @@ function updateCamera(dt){
 
 // ======================= HUD =======================
 const $ = id => document.getElementById(id);
-const chargeEl = $('charge'), chargeFill = $('chargeFill'), chargeSpin = $('chargeSpin');
+const chargeEl = $('charge'), chargeFill = $('chargeFill'), chargeSpin = $('chargeSpin'), liveEl = $('live');
+let liveText = '';
 let lastHud = '';
 function fmtTime(t){ const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }
 function updateHUD(force){
@@ -1559,11 +1770,13 @@ function updateHUD(force){
 }
 function showFinish(){
   $('stats').innerHTML = `Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b>`;
+  if (newChallenges.length) $('stats').innerHTML += `<div class="newch">New challenges: ${newChallenges.map(t => '✓ ' + t).join('<br>')}</div>`;
   $('finish').classList.remove('hidden');
   document.body.classList.remove('playing');
 }
 
 // ======================= LOOP =======================
+renderBook();
 let clockT = 0, lastT = performance.now();
 resetRun();
 function frame(now){
@@ -1588,6 +1801,21 @@ function frame(now){
     if (fireLight) fireLight.intensity = 55 + Math.sin(clockT * 17) * 10;
     if (popT > 0){ popT -= dt; if (popT <= 0) trickEl.classList.remove('show'); }
     updateHUD(false);
+    if (toastT > 0){ toastT -= dt; if (toastT <= 0) document.getElementById('toast').classList.remove('show'); }
+    // live trick counter while you're spinning, flipping or buttering
+    let live = '';
+    if (state === 'play' && p.air && p.airTime > 0.15){
+      const r = Math.floor(Math.abs(p.spin) / 180) * 180, fl = Math.floor(Math.abs(p.flip) / 360);
+      const bits = [];
+      if (r) bits.push('↻ ' + r);
+      if (fl) bits.push(fl + (fl > 1 ? ' flips' : ' flip'));
+      if (p.grabSeq && p.grabSeq.length) bits.push(p.grabSeq.join(' → '));
+      live = bits.join(' · ');
+    } else if (state === 'play' && p.press && !p.air){
+      const r = Math.floor(Math.abs(p.bspin) / 180) * 180;
+      live = p.press + (r ? ' butter ↻ ' + r : ' press ' + p.pressT.toFixed(1) + 's');
+    } else if (state === 'play' && p.grind) live = p.grind.seq[p.grind.seq.length - 1] + (p.grind.pressT > 0.3 ? ' · ' + p.grind.press + ' press' : '');
+    if (live !== liveText){ liveText = live; liveEl.textContent = live; liveEl.classList.toggle('show', !!live); }
     const showCharge = state === 'play' && p.loading && !p.air;
     chargeEl.classList.toggle('show', showCharge);
     if (showCharge){
