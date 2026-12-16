@@ -35,6 +35,9 @@
   #book p, #book li{font-size:15px;line-height:1.55;margin:3px 0} #book b{color:#ffd36b}
   #book ul{list-style:none;padding:0;margin:0} #book li.done{color:#7dff9a}
   #bookClose{position:sticky;top:0;float:right;background:#ff5d88;color:#fff;border:none;border-radius:999px;font-weight:900;padding:10px 20px;font-size:16px;cursor:pointer}
+  .ridePick{margin-top:16px;display:flex;gap:10px;justify-content:center}
+  .rideBtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:9px 16px;font-weight:900;font-size:15px;cursor:pointer}
+  .rideBtn.on{background:#ffd36b;color:#1f2a44;border-color:#ffd36b}
   .linkBtn{background:none;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;margin-top:12px;cursor:pointer;font-size:14px}
   @media (max-width: 760px){ #book .cols{grid-template-columns:1fr} }
   #trick .note{display:block;font-size:18px;color:#bff7ff;margin-top:2px}
@@ -101,6 +104,7 @@
     In the air: <b>grab</b> to spin faster, let go to slow down<br>
     <b>Shift Q E F Z X C</b> grabs · two at once = Truckdriver<br>
     On the snow: hold a grab to <b>press</b>, steer to <b>butter</b><br>
+    🛴 Scooter: <b>Shift</b> barspin · <b>Q</b> whip · <b>E</b> no-hander · <b>F</b> can-can · <b>Z</b> X-up · <b>X</b> superman · <b>C</b> tuck no-hander<br>
     <b>T</b> trick book · <b>R</b> restart · <b>P</b> pause · <b>H</b> hide
   </div>
 </div>
@@ -141,6 +145,11 @@
       <h3>Rails, boxes, pipes</h3>
       <p>Land on a rail facing forward for a <b>50-50</b>, sideways (spin a 90 onto it) for a <b>Boardslide</b>. <b>Tap left or right</b> mid-rail to <b>switch-up</b>. Hold a grab on a box to <b>press</b> it. Wind up while you're on the rail and pop off to <b>spin out</b> (270 out!).</p>
       <p><b>Pop mid-rail</b> to hop: land back on the same rail to keep the combo going. Wind up first to <b>spin a 180 or 360 back onto it</b>, or hop over to a different rail for a <b>Transfer</b>.</p>
+      <h3>🛴 Snow Scooter</h3>
+      <p>Pick <b>Snow Scooter</b> on the start screen. Pop, spins and flips work the same, but the grab buttons become scooter tricks:</p>
+      <p><b>Shift</b> Barspin · <b>Q</b> Tailwhip · <b>E</b> No Hander · <b>F</b> Can Can · <b>Z</b> X-Up · <b>X</b> Superman · <b>C</b> Tuck No Hander<br>
+      Tap barspin or whip once and it finishes the turn; hold it for doubles and triples. Let go of no-handers and supermans before you land, and make sure the bar and deck have come all the way around, or you'll crash. Mix them: <b>360 Tailwhip</b>, <b>Backflip Barspin</b>, <b>Whip Barspin</b>.</p>
+      <p>On the snow, hold a back button for a <b>Manual</b> (front button for a <b>Nose Manual</b>), and steer to spin it.</p>
       <h3>Bonks</h3>
       <p>Pop over an orange bucket and tap it in the air to bounce off it. Your spin keeps going.</p>
       <p style="opacity:.7">🎮 Gamepad: stick steers, A pops, RB Mute · LB Japan · RT Indy · LT Tail · X Safety · B Nose. 📱 Phone: left stick, POP, and grab buttons (press two for a Truckdriver).</p>
@@ -162,6 +171,7 @@
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
     🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
+  <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
   <button class="linkBtn" id="bookBtn">TRICK BOOK · <span id="menuCh">challenges</span></button>
 </div>
@@ -903,7 +913,7 @@ const trickG = new THREE.Group(); trickG.rotation.order = 'YXZ'; trickG.position
 const rig = new THREE.Group(); rig.position.y = -0.9; trickG.add(rig);
 const lower = new THREE.Group(); rig.add(lower);      // skis + legs: can turn sideways to skid or hockey-stop
 const LEG = 0.36, ANKLE = 0.2;                        // thigh and shin length, ankle height
-const skiSides = [], hips = [], knees = [], skiBends = [];
+const skiSides = [], hips = [], knees = [], skiBends = [], skiParts = [], boots = [];
 // ski is 2.34 long: tipB 0.3 | tipA 0.42 | mid 0.9 | tailA 0.42 | tailB 0.3 → graphic slices
 const SL = [0, 0.128, 0.308, 0.692, 0.872, 1];
 [-0.15, 0.15].forEach((sx, si) => {
@@ -917,11 +927,11 @@ const SL = [0, 0.128, 0.308, 0.692, 0.872, 1];
   const tailG = new THREE.Group(); tailG.position.set(0, 0.03, 0.45); sk.add(tailG);
   const tailA = skiPiece(0.42, tex, SL[3], SL[4]); tailA.position.z = 0.21; tailG.add(tailA);
   const tailB = skiPiece(0.3, tex, SL[4], SL[5]); tailB.position.set(0, 0.05, 0.5); tailB.rotation.x = -0.5; tailG.add(tailB);
-  skiBends.push([tipG, tailG]);
+  skiBends.push([tipG, tailG]); skiParts.push(mid, tipG, tailG);
   // binding + boot
   const binding = box(0.17, 0.05, 0.42, 0x2a2d38); binding.position.y = 0.07; sk.add(binding);
-  const heel = box(0.12, 0.08, 0.08, 0xffe14d); heel.position.set(0, 0.1, 0.19); sk.add(heel);
-  const boot = box(0.2, 0.2, 0.33, 0xf0f0f0); boot.position.y = 0.17; sk.add(boot);
+  const heel = box(0.12, 0.08, 0.08, 0xffe14d); heel.position.set(0, 0.1, 0.19); sk.add(heel); skiParts.push(binding, heel);
+  const boot = box(0.2, 0.2, 0.33, 0xf0f0f0); boot.position.y = 0.17; sk.add(boot); boots.push(boot);
   // baggy jointed leg: hip → thigh → knee → shin, with wide pant legs that drape over the boots
   const hip = new THREE.Group(); hip.position.y = ANKLE + 0.6; sk.add(hip); hips.push(hip);
   const thigh = cyl(0.135, 0.125, LEG + 0.06, PANTS); thigh.position.y = -LEG / 2; hip.add(thigh);
@@ -965,6 +975,59 @@ for (const sx of [-1, 1]){
   arms.push(pivot); poles.push(pole);
 }
 
+// ======================= SNOW SCOOTER =======================
+// Modeled on a freestyle snow scoot like the Eretic V2: 58 cm x 14 cm deck, 81° head angle,
+// 72 cm x 62 cm T-bar, a short ski under the fork and one under the deck.
+// The bar + fork + front ski turn together (barspins); the deck + rear ski whip around the same axis (tailwhips).
+const scoot = new THREE.Group(); scoot.visible = false; scoot.position.y = -0.9; scoot.position.z = 0.2; trickG.add(scoot);
+const scootDeckH = 0.2;    // top of the deck above the snow
+const axisG = new THREE.Group(); axisG.position.set(0, 0.12, -0.85); scoot.add(axisG);
+const barTilt = new THREE.Group(); barTilt.rotation.x = 9 * DEG; axisG.add(barTilt);   // 81° head angle
+const barG = new THREE.Group(); barTilt.add(barG);        // bar + fork: spins for barspins and steers
+const frontSkiG = new THREE.Group(); axisG.add(frontSkiG); // front ski turns with the bar but stays flat on the snow
+const deckG = new THREE.Group(); axisG.add(deckG);        // deck + rear ski: whips around for tailwhips
+const blackMat = lam(0x15171f), alloy = lam(0xc3cad6), redMat = lam(0xe8353f);
+{
+  // front ski (kept flat on the snow by undoing the head angle)
+  const fs = skiPiece(0.72, skiTex[1], 0.15, 0.85); fs.scale.set(0.85, 1, 1); fs.position.set(0, -0.09, -0.06); frontSkiG.add(fs);
+  const fTip = skiPiece(0.18, skiTex[1], 0, 0.15); fTip.rotation.x = 0.55; fTip.position.set(0, -0.04, -0.49); frontSkiG.add(fTip);
+  const mount = box(0.12, 0.08, 0.16, 0x2a2d38); mount.position.y = -0.04; frontSkiG.add(mount);
+  // fork legs + steerer + clamp + T-bar with grips
+  for (const sx of [-0.06, 0.06]){ const leg = cyl(0.018, 0.018, 0.26, 0x15171f, 8); leg.position.set(sx, 0.1, 0); barG.add(leg); }
+  const crown = box(0.16, 0.04, 0.06, 0x15171f); crown.position.y = 0.23; barG.add(crown);
+  const headtube = cyl(0.03, 0.03, 0.14, 0xc3cad6, 10); headtube.position.y = 0.32; barG.add(headtube);
+  const clamp = cyl(0.026, 0.026, 0.06, 0xe8353f, 10); clamp.position.y = 0.42; barG.add(clamp);
+  const stem = cyl(0.0175, 0.0175, 0.46, 0x15171f, 8); stem.position.y = 0.66; barG.add(stem);
+  const cross = cyl(0.0175, 0.0175, 0.62, 0x15171f, 8); cross.rotation.z = Math.PI / 2; cross.position.y = 0.89; barG.add(cross);
+  for (const sx of [-0.25, 0.25]){ const grip = cyl(0.022, 0.022, 0.13, 0xe8353f, 8); grip.rotation.z = Math.PI / 2; grip.position.set(sx, 0.89, 0); barG.add(grip); }
+  // deck: neck up to the headtube, alloy deck with black grip and metal pins, risers to the rear ski
+  const neck = box(0.1, 0.06, 0.38, 0xc3cad6); neck.position.set(0, 0.2, 0.17); neck.rotation.x = -0.25; deckG.add(neck);
+  const deck = box(0.14, 0.035, 0.58, 0xc3cad6); deck.position.set(0, 0.05, 0.62); deckG.add(deck);
+  const grip = box(0.135, 0.008, 0.56, 0x15171f); grip.position.set(0, 0.072, 0.62); deckG.add(grip);
+  for (let i = 0; i < 10; i++){ const pin = box(0.012, 0.012, 0.012, 0xe8e8e8); pin.position.set(i % 2 ? 0.04 : -0.04, 0.08, 0.38 + i * 0.05); deckG.add(pin); }
+  for (const dz of [0.42, 0.82]){ const riser = box(0.1, 0.08, 0.06, 0x15171f); riser.position.set(0, -0.02, dz); deckG.add(riser); }
+  const rs = skiPiece(0.86, skiTex[0], 0.15, 0.85); rs.scale.set(0.95, 1, 1); rs.position.set(0, -0.09, 0.8); deckG.add(rs);
+  const rTip = skiPiece(0.16, skiTex[0], 0, 0.15); rTip.rotation.x = 0.55; rTip.position.set(0, -0.06, 0.34); deckG.add(rTip);
+  const rTail = skiPiece(0.16, skiTex[0], 0.85, 1); rTail.rotation.x = -0.55; rTail.position.set(0, -0.06, 1.26); deckG.add(rTail);
+  const brake = box(0.1, 0.02, 0.08, 0x15171f); brake.position.set(0, 0.08, 0.95); deckG.add(brake);
+  scoot.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
+let RIDE = 'ski';
+try { RIDE = localStorage.getItem('roseline_ride') || 'ski'; } catch (e) {}
+function setRide(mode){
+  RIDE = mode;
+  try { localStorage.setItem('roseline_ride', mode); } catch (e) {}
+  const sc = mode === 'scooter';
+  scoot.visible = sc;
+  for (const m of skiParts) m.visible = !sc;
+  for (const pl of poles) pl.visible = !sc;
+  skiSides.forEach((sk, i) => sk.position.x = sc ? (i ? 0.07 : -0.07) : (i ? 0.15 : -0.15));
+  document.body.classList.toggle('scooter', sc);
+  for (const b of document.querySelectorAll('.rideBtn')) b.classList.toggle('on', b.dataset.ride === mode);
+  const lbl = sc ? {gMute: 'BAR<br>SPIN', gJapan: 'WHIP', gIndy: 'NO<br>HAND', gTail: 'CAN<br>CAN'} : {gMute: 'MUTE', gJapan: 'JAPAN', gIndy: 'INDY', gTail: 'TAIL'};
+  for (const id in lbl){ const el = document.getElementById(id); if (el) el.innerHTML = lbl[id]; }
+}
+
 // ======================= SNOW SPRAY =======================
 const SPRAY = 500;
 const sprayPos = new Float32Array(SPRAY * 3).fill(-9999), sprayVel = new Float32Array(SPRAY * 3), sprayLife = new Float32Array(SPRAY);
@@ -997,7 +1060,7 @@ function updateSpray(dt){
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
-let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0;
+let visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0, scXup = 0, scLift = 0;
 const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
 
@@ -1076,6 +1139,7 @@ function openBook(){ renderBook(); document.getElementById('book').classList.add
 function closeBook(){ document.getElementById('book').classList.remove('show'); }
 addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat){ const b = document.getElementById('book'); b.classList.contains('show') ? closeBook() : openBook(); } if (e.code === 'Escape') closeBook(); });
 document.getElementById('bookBtn').onclick = openBook;
+for (const b of document.querySelectorAll('.rideBtn')) b.onclick = () => setRide(b.dataset.ride);
 document.getElementById('bookClose').onclick = closeBook;
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') releasePop(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -1236,11 +1300,12 @@ function finishPress(){
   p.bspin = 0;
   if (d >= 180){
     if (err > 35) p.wobble = 0.6;
-    award(type + ' Butter ' + d, Math.pow(d / 180, 1.2) * 110, err <= 20 ? 'Buttery!' : err > 35 ? 'Sketchy' : '', err > 35);
+    const bn = RIDE === 'scooter' ? (type === 'Tail' ? 'Manual ' : 'Nose Manual ') + d : type + ' Butter ' + d;
+    award(bn, Math.pow(d / 180, 1.2) * 110, err <= 20 ? 'Buttery!' : err > 35 ? 'Sketchy' : '', err > 35);
   } else if (t > 1){
-    award(type + ' Press', 30 + t * 60, t.toFixed(1) + 's', true);
+    award(RIDE === 'scooter' ? (type === 'Tail' ? 'Manual' : 'Nose Manual') : type + ' Press', 30 + t * 60, t.toFixed(1) + 's', true);
   }
-  checkChallenges({type: 'butter', press: type, d, t});
+  checkChallenges({type: 'butter', press: type, d, t, ride: RIDE});
 }
 
 // ======================= CHALLENGES =======================
@@ -1266,6 +1331,14 @@ const CHALLENGES = [
   ['s1080',      'Spin a 1080',                    e => e.type === 'air' && e.d >= 1080],
   ['dcork',      'Double Cork 1080',               e => e.type === 'air' && e.f >= 2 && e.back && e.d >= 1080],
   ['score25',    'Score 25,000 in one run',        e => e.type === 'score' && e.score >= 25000],
+  ['scbar',      'Scooter: Barspin',               e => e.type === 'air' && e.bars >= 1],
+  ['scwhip',     'Scooter: Tailwhip',              e => e.type === 'air' && e.whips >= 1],
+  ['scmanual',   'Scooter: Manual for 2 seconds',  e => e.type === 'butter' && e.ride === 'scooter' && e.press === 'Tail' && e.t >= 2],
+  ['scsuper',    'Scooter: Superman',              e => e.type === 'air' && e.holds && e.holds.includes('Superman')],
+  ['sc360whip',  'Scooter: 360 Tailwhip',          e => e.type === 'air' && e.whips >= 1 && e.d >= 360],
+  ['scwhipbar',  'Scooter: Whip + Barspin in one trick', e => e.type === 'air' && e.whips >= 1 && e.bars >= 1],
+  ['scdwhip',    'Scooter: Double Whip',           e => e.type === 'air' && e.whips >= 2],
+  ['scflip',     'Scooter: Backflip',              e => e.type === 'air' && e.ride === 'scooter' && e.f >= 1 && e.back],
 ];
 let doneChallenges = new Set();
 try { doneChallenges = new Set(JSON.parse(localStorage.getItem('roseline_challenges') || '[]')); } catch (e) {}
@@ -1300,6 +1373,7 @@ function takeoff(){
   p.spinV = p.L; p.flipV = p.Lf; p.omega = 0;
   p.kick = lipNear(0.6, 1.8); p.fromKicker = !!p.kick;
   p.grabSeq = []; p.railOut = null; p.fromButter = null;
+  p.sc = {bar: 0, whip: 0, hold: {}, now: {}};   // scooter tricks this air
   if (p.press){   // popping out of a butter keeps the rotation going: a butter into a spin
     p.fromButter = p.press; p.spin = p.bspin; p.L += -p.steerS * 150;
     p.press = null; p.bspin = 0;
@@ -1328,6 +1402,14 @@ function land(gh){
   const airTime = p.airTime, grab = p.grabName, grabTime = p.grabTime, perfect = p.perfectPop;
   const grabSeq = (p.grabSeq || []).slice(), railOut = p.railOut, fromButter = p.fromButter, kick = p.kick;
   p.spin = 0; p.flip = 0; p.perfectPop = false; p.railOut = null; p.fromButter = null;
+  const st = RIDE === 'scooter' ? (p.sc || {bar: 0, whip: 0, hold: {}, now: {}}) : null;
+  if (st){
+    // on the scooter you have to finish the barspin / whip and have both hands on the bar to land it
+    const br = st.bar % 360, wr = st.whip % 360;
+    if (br > 0){ if (360 - br <= 70) st.bar += 360 - br; else { crash('Bar was still spinning!'); return; } }
+    if (wr > 0){ if (360 - wr <= 70) st.whip += 360 - wr; else { crash("Didn't catch the deck!"); return; } }
+    if (st.now['No Hander'] || st.now['Superman'] || st.now['Tuck No Hander']){ crash('No hands on the landing!'); return; }
+  }
   if (flipErr > 60){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
   if (spinErr > 48){ crash('Caught an edge!'); return; }
   const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
@@ -1341,8 +1423,18 @@ function land(gh){
     outDeg = Math.abs(nearSpin - railOut.yaw0);
     tn = outDeg >= 90 ? ((nearSpin - railOut.yaw0) > 0 ? 'Left ' : 'Right ') + outDeg + ' out' : '';
   }
-  if (fromButter && tn) parts.push(fromButter + ' Butter');
+  if (st && tn) tn = tn.replace(/^(Left|Right) /, '');   // scooter riders just say 360, 540…
+  if (fromButter && tn) parts.push(st ? (fromButter === 'Tail' ? 'Manual' : 'Nose Manual') : fromButter + ' Butter');
   if (tn) parts.push(tn);
+  let scPts = 0, scNames = [];
+  if (st){
+    const nw = Math.round(st.whip / 360), nb = Math.round(st.bar / 360);
+    if (nw) scNames.push(nw === 1 ? 'Tailwhip' : (nw === 2 ? 'Double' : nw === 3 ? 'Triple' : nw + 'x') + ' Whip');
+    if (nb) scNames.push(nb === 1 ? 'Barspin' : (nb === 2 ? 'Double' : nb === 3 ? 'Triple' : nb + 'x') + ' Barspin');
+    for (const [name, t] of Object.entries(st.hold)) if (t > 0.15){ scNames.push(name); scPts += (name === 'Superman' ? 300 : name === 'Tuck No Hander' ? 250 : 150) + t * 200; }
+    scPts += nw * 380 + nb * 240;
+    parts.push(...scNames);
+  }
   if (grabSeq.length){
     const gs = grabSeq.join(' to ');
     parts.push((tn || grabSeq.length > 1 ? gs : gs + ' Grab') + (grabTime > 0.7 ? ' (tweaked)' : ''));
@@ -1350,16 +1442,17 @@ function land(gh){
   const dd = railOut ? outDeg : d;
   let pts = Math.pow(dd / 180, 1.3) * 120 + f * 450 + (grab ? 50 + grabTime * 160 : 0) + Math.max(0, grabSeq.length - 1) * 120 + airTime * 50;
   if (grabSeq.includes('Truckdriver')) pts += 90;
+  pts += scPts;
   if (fromButter) pts *= 1.2;
   if (d >= 180 && f >= 1) pts *= 1.3;
   const stomped = spinErr <= 18 && flipErr <= 22 && impact <= 12 + big;
-  const sketchy = spinErr > 30 || flipErr > 40 || impact > 17 + big;
+  const sketchy = spinErr > 30 || flipErr > 40 || impact > 17 + big || (st && (st.now['Can Can'] || st.now['X-Up']));
   const notes = [];
   if (perfect) notes.push('Perfect pop');
   if (stomped) notes.push('Stomped!');
   else if (impact > 17 + big) notes.push('Flat landing');
   else if (sketchy) notes.push('Sketchy');
-  if (!tn && !railOut && airTime < 0.4) return;   // grabbing a little hop isn't a trick
+  if (!tn && !railOut && !scNames.length && airTime < 0.4) return;   // grabbing a little hop isn't a trick
   if (!parts.length){
     if (airTime > 1.1){ parts.push('Big Air'); pts = airTime * 70; }
     else { if (impact > 17 + big){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
@@ -1369,7 +1462,8 @@ function land(gh){
   if (sketchy){ pts *= 0.5; p.wobble = 0.7; }
   const name = parts.join(' ');
   award(name, pts, notes.join(' · '), sketchy);
-  checkChallenges({type: 'air', name, d, f, back: nearFlip < 0, stomped, grabs: grabSeq, kick, outDeg, fromButter});
+  checkChallenges({type: 'air', name, d, f, back: nearFlip < 0, stomped, grabs: grabSeq, kick, outDeg, fromButter, ride: RIDE,
+    whips: st ? Math.round(st.whip / 360) : 0, bars: st ? Math.round(st.bar / 360) : 0, holds: st ? Object.keys(st.hold).filter(k => st.hold[k] > 0.15) : []});
   p.speed *= 0.98;
 }
 
@@ -1542,8 +1636,24 @@ function step(dt){
     p.speed -= 0.0025 * p.speed * p.speed * dt;   // air resistance
     p.airTime += dt;
     // angular momentum is locked in at takeoff. Tuck into a grab to spin faster, open up to slow down.
-    const tuckAir = ctl && grabKey() && p.airTime > 0.08;
-    p.I += ((tuckAir ? 0.6 : 1) - p.I) * (1 - Math.exp(-10 * dt));
+    const tuckAir = ctl && p.airTime > 0.08 && (RIDE === 'scooter' ? grabsHeld().includes('Blunt') : grabKey());
+    p.I += ((tuckAir ? (RIDE === 'scooter' ? 0.7 : 0.6) : 1) - p.I) * (1 - Math.exp(-10 * dt));
+    if (RIDE === 'scooter' && p.sc){
+      // scooter tricks: barspins and tailwhips finish the turn once you throw them; the rest last as long as you hold them
+      const held = ctl && p.airTime > 0.06 ? grabsHeld() : [], st = p.sc;
+      const turn = (cur, rate, holding) => {
+        if (!holding && cur % 360 < 0.001) return cur;
+        let n = cur + rate * dt;
+        if (!holding && Math.floor(n / 360) > Math.floor(cur / 360)) n = Math.floor(n / 360) * 360;
+        return n;
+      };
+      st.bar = turn(st.bar, 980, held.includes('Mute') && !held.includes('Safety'));
+      st.whip = turn(st.whip, 680, held.includes('Japan'));
+      for (const [btn, name] of [['Indy', 'No Hander'], ['Tail', 'Can Can'], ['Safety', 'X-Up'], ['Nose', 'Superman'], ['Blunt', 'Tuck No Hander']]){
+        st.now[name] = held.includes(btn);
+        if (st.now[name]) st.hold[name] = (st.hold[name] || 0) + dt;
+      }
+    }
     // in the air you can only nudge the rotation a little
     const dL = THREE.MathUtils.clamp(-steer * AIR_TORQUE * dt, -AIR_SPIN_CAP - p.airL, AIR_SPIN_CAP - p.airL);
     p.airL += dL; p.L += dL;
@@ -1566,7 +1676,8 @@ function step(dt){
     const gk = ctl ? grabKey() : null;
     if (gk && p.airTime > 0.08){
       if (!p.grabName) p.grabName = gk;
-      if (p.grabSeq[p.grabSeq.length - 1] !== gk && p.grabSeq.length < 3) p.grabSeq.push(gk);   // grab changes mid-air
+      if (RIDE === 'scooter'){ p.grabName = null; }
+      else if (p.grabSeq[p.grabSeq.length - 1] !== gk && p.grabSeq.length < 3) p.grabSeq.push(gk);   // grab changes mid-air
       p.grabTime += dt;
     }
     // rails
@@ -1678,7 +1789,7 @@ function step(dt){
 
   // stance height (hip to ankle): tall when popping, low in a tuck, compressed by landings and bumps
   let targetH = 0.6;
-  if (p.air) targetH = grab ? 0.38 : 0.55;
+  if (p.air) targetH = RIDE === 'scooter' ? (p.sc && p.sc.now['Tuck No Hander'] ? 0.38 : 0.56) : grab ? 0.38 : 0.55;
   else if (p.grind) targetH = 0.55;
   else if (finished) targetH = 0.68;
   else if (p.loading) targetH = 0.6 - p.load * 0.24;
@@ -1722,7 +1833,8 @@ function step(dt){
     hips[i].position.y = ANKLE + d;
     hips[i].rotation.x = a;
     knees[i].rotation.x = -2 * a;
-    skiSides[i].position.z = -side * lean * 0.25;
+    skiSides[i].position.z = RIDE === 'scooter' ? (i ? 0.17 : -0.17) : -side * lean * 0.25;   // scooter: one foot behind the other on the deck
+    hips[i].rotation.z = 0;
   }
 
   // upper body: leans forward as you crouch, stays quieter than the legs (angulation),
@@ -1740,8 +1852,29 @@ function step(dt){
   for (const [tipG, tailG] of skiBends){ tipG.rotation.x = p.flex; tailG.rotation.x = -p.flex; }
 
   // arms and poles
+  // ---- snow scooter: animate the bar, fork and deck, and pose the rider on it ----
+  const scst = RIDE === 'scooter' && p.air && p.sc ? p.sc : null;
+  if (RIDE === 'scooter'){
+    const xup = scst && scst.now['X-Up'] ? Math.PI : 0;
+    scXup += (xup - scXup) * (1 - Math.exp(-14 * dt));
+    const barA = (scst ? scst.bar * DEG : 0) + scXup + (onSnow ? -p.steerS * 0.45 : 0);
+    barG.rotation.y = barA; frontSkiG.rotation.y = barA;
+    deckG.rotation.y = scst ? scst.whip * DEG : 0;
+    scoot.rotation.y = lower.rotation.y;
+    const whipping = scst && (scst.whip % 360 > 0.001 || scst.now['Superman']);
+    scLift += ((whipping ? 0.38 : 0) - scLift) * (1 - Math.exp(-16 * dt));
+    rig.position.y = -0.9 + scootDeckH + scLift;
+    boots[0].visible = boots[1].visible = true;
+    if (scst && scst.now['Can Can']){ hips[1].rotation.z = 1.0; knees[1].rotation.x = -0.25; boots[1].visible = false; }
+    if (scst && scst.now['Superman']) for (let i = 0; i < 2; i++){ hips[i].rotation.x = -1.15; knees[i].rotation.x = -0.1; boots[i].visible = false; }
+  } else { rig.position.y = -0.9; boots[0].visible = boots[1].visible = true; }
   const tX = [0.5, 0.5], tZ = [-0.3, 0.3], tP = [-0.9, -0.9];
-  if (p.air){
+  if (RIDE === 'scooter' && p.crash <= 0){
+    // hands on the bar, unless you've let go for a no-hander
+    const off = scst && (scst.now['No Hander'] || scst.now['Tuck No Hander']);
+    if (off){ tX[0] = tX[1] = 0.25; tZ[0] = -1.45; tZ[1] = 1.45; }
+    else { tX[0] = tX[1] = 0.78 - (scLift > 0.1 ? 0.25 : 0); tZ[0] = -0.06; tZ[1] = 0.06; }
+  } else if (p.air){
     if (grab){
       // which hand grabs where: [hand (0 left, 1 right), reach forward(+)/back(-), out to the side]
       const G = {Mute: [0, 1.35, -0.1], Japan: [0, 1.5, -0.25], Indy: [1, 1.35, 0.1], Safety: [1, 1.25, 0.38], Nose: [1, 1.75, 0.05], Tail: [1, -1.0, 0.1], Blunt: [1, -1.35, 0.25]};
@@ -1821,6 +1954,7 @@ function showFinish(){
 
 // ======================= LOOP =======================
 renderBook();
+setRide(RIDE);
 let clockT = 0, lastT = performance.now();
 resetRun();
 function frame(now){
@@ -1857,6 +1991,12 @@ function frame(now){
       if (r) bits.push('↻ ' + r);
       if (fl) bits.push(fl + (fl > 1 ? ' flips' : ' flip'));
       if (p.grabSeq && p.grabSeq.length) bits.push(p.grabSeq.join(' → '));
+      if (RIDE === 'scooter' && p.sc){
+        const nw = Math.floor(p.sc.whip / 360 + 0.001), nb = Math.floor(p.sc.bar / 360 + 0.001);
+        if (nw || p.sc.whip % 360 > 0.001) bits.push('whip ' + (nw + (p.sc.whip % 360 > 0.001 ? 1 : 0)));
+        if (nb || p.sc.bar % 360 > 0.001) bits.push('barspin ' + (nb + (p.sc.bar % 360 > 0.001 ? 1 : 0)));
+        for (const k in p.sc.now) if (p.sc.now[k]) bits.push(k);
+      }
       live = bits.join(' · ');
     } else if (state === 'play' && p.press && !p.air){
       const r = Math.floor(Math.abs(p.bspin) / 180) * 180;
