@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Rose Line</title>
 <meta name="claude:search" content="A 3D browser freestyle ski game set on a snowy Sierra-style mountain. Players carve down a run with keyboard controls, hit kickers and rails, and land spins, flips and grabs for points and combos. Low-poly pine trees, a chairlift and a lodge with a fire pit at the bottom. A skiing arcade game similar to a terrain park trick game.">
 
 
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#f3dfcd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#f3dfcd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
   canvas{display:block}
   #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
   #score{position:absolute;top:16px;left:20px;font-weight:900;font-size:30px;letter-spacing:.5px}
@@ -39,6 +41,34 @@
   #stats{font-size:22px;line-height:1.75;margin-top:12px}
   #stats b{color:#ffd36b}
   .hidden{display:none!important}
+  /* ---------- phone / tablet touch controls ---------- */
+  #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+  body.touch.playing #touch{display:block}
+  body.touch #help{display:none}
+  .touchOnly{display:none} body.touch .touchOnly{display:inline} body.touch .kb{display:none}
+  #stick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(20,30,60,.28);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none}
+  #knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .tbtn{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent}
+  .tbtn.on{transform:scale(.92);filter:brightness(1.25)}
+  #popBtn{right:calc(30px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:116px;height:116px;background:rgba(255,93,136,.8);font-size:22px}
+  .grab{width:62px;height:62px;background:rgba(31,42,68,.55);font-size:12px}
+  #gMute{right:calc(160px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+  #gJapan{right:calc(150px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+  #gIndy{right:calc(92px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom))}
+  #gTail{right:calc(20px + env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom))}
+  .smallBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;background:rgba(20,30,60,.4);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.4)}
+  #pauseBtn{left:50%;margin-left:-50px}
+  #restartBtn{left:50%;margin-left:6px}
+  #rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(12,16,38,.92);color:#fff;font-weight:900;font-size:22px;text-align:center;z-index:20;padding:30px}
+  #rotate .phone{font-size:64px;animation:turn 1.6s ease-in-out infinite}
+  @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+  @media (orientation: portrait){ body.touch #rotate{display:flex} }
+  @media (max-height: 500px){
+    #score{font-size:22px;top:10px} #speed{font-size:22px;top:10px} #mult{font-size:16px}
+    #trick{font-size:24px;top:16%} #trick .pts{font-size:18px} #trick .note{font-size:14px}
+    .overlay h1{font-size:44px;letter-spacing:4px} .overlay p{font-size:14px} .keys{font-size:12px;margin-top:8px} .overlay .btn{margin-top:12px;padding:10px 30px}
+    #stats{font-size:16px}
+  }
   #paused{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:42px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none}
 </style>
 </head>
@@ -58,16 +88,27 @@
   </div>
 </div>
 <div id="paused" class="hidden">PAUSED</div>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tbtn" id="popBtn">POP</div>
+  <div class="tbtn grab" id="gMute">MUTE</div>
+  <div class="tbtn grab" id="gJapan">JAPAN</div>
+  <div class="tbtn grab" id="gIndy">INDY</div>
+  <div class="tbtn grab" id="gTail">TAIL</div>
+  <div class="smallBtn" id="pauseBtn">❚❚</div>
+  <div class="smallBtn" id="restartBtn">↺</div>
+</div>
+<div id="rotate"><div class="phone">📱</div><p>Turn your phone sideways to ride</p></div>
 
 <div id="menu" class="overlay">
   <h1>ROSE <span>LINE</span></h1>
   <p>Sierra freestyle. Drop in, hit the park, and send it.</p>
-  <div class="keys">
+  <div class="keys"><span class="kb">
     Like real skiing, you set your trick <b>before</b> you leave the snow.<br>
     <b>Hold Space</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>release at the lip</b><br>
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
     🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab
-  </div>
+  </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
   <button class="btn" id="startBtn">DROP IN</button>
 </div>
 
@@ -287,7 +328,8 @@ addJib('box', 15, 1600, 1630);
 
 // ======================= RENDERER / SCENE =======================
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, IS_TOUCH ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -318,7 +360,7 @@ const hemi = new THREE.HemisphereLight(0xd6e6ff, 0xf6efe6, 0.8);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe2bf, 1.5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(IS_TOUCH ? 1024 : 2048, IS_TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, near:1, far:300});
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
@@ -912,15 +954,18 @@ function resetRun(){
 // Keyboard and gamepad both feed the same analog inputs, like Jibbers' stick controls.
 const keys = {};
 const pad = {x: 0, y: 0, grab: null};
+const touch = {x: 0, y: 0, grab: null};   // on-screen controls on phones
 const DEAD = 0.25;
 function steerIn(){
   let v = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
   if (Math.abs(pad.x) > DEAD) v = pad.x;
+  if (Math.abs(touch.x) > 0.18) v = touch.x;
   return THREE.MathUtils.clamp(v, -1, 1);
 }
 function pitchIn(){   // + = lean forward (Up / stick up), - = lean back
   let v = ((keys.ArrowUp || keys.KeyW) ? 1 : 0) - ((keys.ArrowDown || keys.KeyS) ? 1 : 0);
   if (Math.abs(pad.y) > DEAD) v = -pad.y;
+  if (Math.abs(touch.y) > 0.3) v = -touch.y;
   return THREE.MathUtils.clamp(v, -1, 1);
 }
 const isUp = () => pitchIn() > 0.5, isDown = () => pitchIn() < -0.5;
@@ -929,8 +974,9 @@ function grabKey(){
   if (keys.KeyQ) return 'Japan Grab';
   if (keys.KeyE) return 'Indy Grab';
   if (keys.KeyF) return 'Tail Grab';
-  return pad.grab;
+  return touch.grab || pad.grab;
 }
+function $id(id){ return document.getElementById(id); }
 function togglePause(){ paused = !paused; document.getElementById('paused').classList.toggle('hidden', !paused); }
 addEventListener('keydown', e => {
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
@@ -968,9 +1014,43 @@ function pollPad(){
 function startRun(){
   resetRun();
   state = 'play'; paused = false;
+  document.body.classList.add('playing');
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('finish').classList.add('hidden');
   document.getElementById('paused').classList.add('hidden');
+}
+
+// ======================= TOUCH CONTROLS (phones & tablets) =======================
+if (IS_TOUCH){
+  document.body.classList.add('touch');
+  const stick = $id('stick'), knob = $id('knob');
+  let stickId = null;
+  const moveStick = e => {
+    const r = stick.getBoundingClientRect(), R = r.width / 2;
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const d = Math.hypot(dx, dy), max = R * 0.8;
+    if (d > max){ dx *= max / d; dy *= max / d; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    touch.x = dx / max; touch.y = dy / max;
+  };
+  stick.addEventListener('pointerdown', e => { stickId = e.pointerId; try { stick.setPointerCapture(e.pointerId); } catch (_) {} moveStick(e); e.preventDefault(); });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
+  const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; touch.x = touch.y = 0; knob.style.transform = ''; };
+  stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+  const hold = (el, down, up) => {
+    el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add('on'); down(); e.preventDefault(); });
+    const end = () => { if (!el.classList.contains('on')) return; el.classList.remove('on'); up(); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  };
+  hold($id('popBtn'), () => { if (state !== 'play') startRun(); else startLoad(); }, () => releasePop());
+  for (const [id, name] of [['gMute', 'Mute Grab'], ['gJapan', 'Japan Grab'], ['gIndy', 'Indy Grab'], ['gTail', 'Tail Grab']])
+    hold($id(id), () => { touch.grab = name; }, () => { if (touch.grab === name) touch.grab = null; });
+  $id('pauseBtn').addEventListener('pointerdown', e => { if (state === 'play') togglePause(); e.preventDefault(); });
+  $id('restartBtn').addEventListener('pointerdown', e => { startRun(); e.preventDefault(); });
+  // go full screen on the first tap where the phone allows it
+  const fs = () => { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+  document.getElementById('startBtn').addEventListener('click', fs);
+  document.addEventListener('gesturestart', e => e.preventDefault());
 }
 
 // ======================= POP, WIND-UP, ROTATION =======================
@@ -1454,6 +1534,7 @@ function updateHUD(force){
 function showFinish(){
   $('stats').innerHTML = `Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b>`;
   $('finish').classList.remove('hidden');
+  document.body.classList.remove('playing');
 }
 
 // ======================= LOOP =======================
