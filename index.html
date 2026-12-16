@@ -750,7 +750,47 @@ function updateSnow(dt, t){
 }
 
 // ======================= PLAYER MODEL =======================
+// Street style: oversized hoodie, baggy cargo pants, beanie, big goggles, and mismatched graphic twin-tips.
 function box(w, h, d, color){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(color)); m.castShadow = true; return m; }
+function cyl(rt, rb, h, color, seg = 12){ const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), lam(color)); m.castShadow = true; return m; }
+function canvasTex(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// ski top sheets, drawn tip to tail
+function skiGraphic(a, b, accent){
+  return canvasTex(64, 512, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, a); grad.addColorStop(0.5, b); grad.addColorStop(1, a);
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.85)';                                   // bold slashes
+    for (let y = 110; y < 400; y += 34){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - 22); g.lineTo(w, y - 10); g.lineTo(0, y + 12); g.fill(); }
+    g.fillStyle = accent;                                               // lightning bolt down the middle
+    g.beginPath(); g.moveTo(38, 170); g.lineTo(18, 262); g.lineTo(34, 262); g.lineTo(24, 344); g.lineTo(48, 238); g.lineTo(32, 238); g.lineTo(42, 170); g.fill();
+    for (const y0 of [0, h - 64]) for (let y = 0; y < 64; y += 16) for (let x = 0; x < w; x += 16)   // checkered tips
+      if (((x + y) / 16) % 2 === 0){ g.fillStyle = '#111'; g.fillRect(x, y0 + y, 16, 16); } else { g.fillStyle = '#fff'; g.fillRect(x, y0 + y, 16, 16); }
+    g.fillStyle = '#fff'; g.font = '900 20px system-ui, sans-serif'; g.textAlign = 'center';
+    g.save(); g.translate(w / 2, 96); g.fillText('★', 0, 0); g.restore();
+    g.save(); g.translate(w / 2, 430); g.fillText('★', 0, 0); g.restore();
+  });
+}
+const skiTex = [skiGraphic('#ff2d8a', '#ff9a2a', '#ffe14d'), skiGraphic('#18c7c0', '#7a3cff', '#ffe14d')];
+const skiSideMat = lam(0x15171f), skiBaseMat = lam(0xf4f4f4);
+// one segment of a ski, showing its slice [v0, v1] of the top-sheet graphic
+function skiPiece(len, tex, v0, v1){
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(1, v1 - v0); t.offset.set(0, 1 - v1);
+  const top = new THREE.MeshLambertMaterial({map: t});
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, len), [skiSideMat, skiSideMat, top, skiBaseMat, skiSideMat, skiSideMat]);
+  m.castShadow = true; return m;
+}
+const hoodiePrint = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#7a3cff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffe14d'; g.font = '900 64px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('ROSE', w / 2, 92); g.fillText('LINE', w / 2, 158);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 200); g.lineTo(216, 200); g.stroke();
+});
+const HOODIE = 0x7a3cff, PANTS = 0xd2bd8f, POCKET = 0xbfa877, DARK = 0x15171f;
+const hoodieMat = lam(HOODIE), hoodieBack = new THREE.MeshLambertMaterial({map: hoodiePrint});
+
 const player = new THREE.Group(); scene.add(player);
 const leanG = new THREE.Group(); player.add(leanG);   // leans from the snow up, like a real carve
 const trickG = new THREE.Group(); trickG.rotation.order = 'YXZ'; trickG.position.y = 0.9; leanG.add(trickG);
@@ -758,38 +798,62 @@ const rig = new THREE.Group(); rig.position.y = -0.9; trickG.add(rig);
 const lower = new THREE.Group(); rig.add(lower);      // skis + legs: can turn sideways to skid or hockey-stop
 const LEG = 0.36, ANKLE = 0.2;                        // thigh and shin length, ankle height
 const skiSides = [], hips = [], knees = [], skiBends = [];
-for (const sx of [-0.15, 0.15]){
+// ski is 2.34 long: tipB 0.3 | tipA 0.42 | mid 0.9 | tailA 0.42 | tailB 0.3 → graphic slices
+const SL = [0, 0.128, 0.308, 0.692, 0.872, 1];
+[-0.15, 0.15].forEach((sx, si) => {
+  const tex = skiTex[si];
   const sk = new THREE.Group(); sk.position.x = sx; lower.add(sk); skiSides.push(sk);
   // each ski is three pieces so it can flex: middle under the boot, tip and tail on hinges
-  const mid = box(0.17, 0.05, 0.9, 0xff4f86); mid.position.y = 0.03; sk.add(mid);
+  const mid = skiPiece(0.9, tex, SL[2], SL[3]); mid.position.y = 0.03; sk.add(mid);
   const tipG = new THREE.Group(); tipG.position.set(0, 0.03, -0.45); sk.add(tipG);
-  const tipA = box(0.17, 0.05, 0.42, 0xff4f86); tipA.position.z = -0.21; tipG.add(tipA);
-  const tipB = box(0.17, 0.05, 0.3, 0xff4f86); tipB.position.set(0, 0.06, -0.5); tipB.rotation.x = 0.5; tipG.add(tipB);
+  const tipA = skiPiece(0.42, tex, SL[1], SL[2]); tipA.position.z = -0.21; tipG.add(tipA);
+  const tipB = skiPiece(0.3, tex, SL[0], SL[1]); tipB.position.set(0, 0.05, -0.5); tipB.rotation.x = 0.5; tipG.add(tipB);
   const tailG = new THREE.Group(); tailG.position.set(0, 0.03, 0.45); sk.add(tailG);
-  const tailA = box(0.17, 0.05, 0.42, 0xff4f86); tailA.position.z = 0.21; tailG.add(tailA);
-  const tailB = box(0.17, 0.05, 0.3, 0xff4f86); tailB.position.set(0, 0.06, 0.5); tailB.rotation.x = -0.5; tailG.add(tailB);
+  const tailA = skiPiece(0.42, tex, SL[3], SL[4]); tailA.position.z = 0.21; tailG.add(tailA);
+  const tailB = skiPiece(0.3, tex, SL[4], SL[5]); tailB.position.set(0, 0.05, 0.5); tailB.rotation.x = -0.5; tailG.add(tailB);
   skiBends.push([tipG, tailG]);
-  const boot = box(0.2, 0.22, 0.32, 0x1f2a44); boot.position.y = 0.16; sk.add(boot);
-  // jointed leg: hip → thigh → knee → shin, bent with real knee angles
+  // binding + boot
+  const binding = box(0.17, 0.05, 0.42, 0x2a2d38); binding.position.y = 0.07; sk.add(binding);
+  const heel = box(0.12, 0.08, 0.08, 0xffe14d); heel.position.set(0, 0.1, 0.19); sk.add(heel);
+  const boot = box(0.2, 0.2, 0.33, 0xf0f0f0); boot.position.y = 0.17; sk.add(boot);
+  // baggy jointed leg: hip → thigh → knee → shin, with wide pant legs that drape over the boots
   const hip = new THREE.Group(); hip.position.y = ANKLE + 0.6; sk.add(hip); hips.push(hip);
-  const thigh = box(0.17, LEG, 0.2, 0x2b3245); thigh.position.y = -LEG / 2; hip.add(thigh);
+  const thigh = cyl(0.135, 0.125, LEG + 0.06, PANTS); thigh.position.y = -LEG / 2; hip.add(thigh);
+  const pocket = box(0.05, 0.16, 0.17, POCKET); pocket.position.set(sx > 0 ? 0.135 : -0.135, -LEG * 0.55, 0); hip.add(pocket);
   const knee = new THREE.Group(); knee.position.y = -LEG; hip.add(knee); knees.push(knee);
-  const shin = box(0.16, LEG, 0.19, 0x2b3245); shin.position.y = -LEG / 2; knee.add(shin);
-}
+  const shin = cyl(0.125, 0.165, LEG + 0.14, PANTS); shin.position.y = -LEG / 2 - 0.06; knee.add(shin);
+  const cuff = cyl(0.168, 0.17, 0.05, POCKET); cuff.position.y = -LEG - 0.11; knee.add(cuff);
+});
 const upper = new THREE.Group(); upper.rotation.order = 'YXZ'; upper.position.y = ANKLE + 0.6; rig.add(upper);
-const pelvis = box(0.46, 0.2, 0.28, 0x2b3245); pelvis.position.y = 0.02; upper.add(pelvis);
-const torso = box(0.54, 0.62, 0.34, 0xff6f91); torso.position.y = 0.36; upper.add(torso);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), lam(0xf1c7a5)); head.position.y = 0.85; head.castShadow = true; upper.add(head);
-const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), lam(0x1f2a44)); helmet.position.y = 0.87; upper.add(helmet);
-const goggles = box(0.3, 0.09, 0.06, 0xffb347); goggles.position.set(0, 0.87, -0.16); upper.add(goggles);
+const pelvis = cyl(0.2, 0.2, 0.2, PANTS); pelvis.scale.z = 0.85; pelvis.position.y = -0.02; upper.add(pelvis);
+// oversized hoodie: long hem past the hips, big back print, front pocket, hood, drawstrings
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.8, 0.42), [hoodieMat, hoodieMat, hoodieMat, hoodieMat, hoodieBack, hoodieMat]);
+torso.position.y = 0.28; torso.castShadow = true; upper.add(torso);
+const hem = box(0.66, 0.07, 0.44, 0x6630e0); hem.position.y = -0.1; upper.add(hem);
+const pouch = box(0.38, 0.17, 0.02, 0x6a32ea); pouch.position.set(0, 0.1, -0.215); upper.add(pouch);
+const hood = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10), hoodieMat); hood.scale.set(1.15, 0.75, 0.7); hood.position.set(0, 0.68, 0.17); hood.castShadow = true; upper.add(hood);
+for (const dx of [-0.06, 0.06]){ const str = cyl(0.008, 0.008, 0.16, 0xffffff, 5); str.position.set(dx, 0.56, -0.22); upper.add(str); }
+const gaiter = cyl(0.14, 0.15, 0.12, DARK); gaiter.position.y = 0.74; upper.add(gaiter);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 10), lam(0xe9bd98)); head.position.y = 0.86; head.castShadow = true; upper.add(head);
+// beanie with a folded cuff and a pom
+const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), lam(0xff6a2b));
+beanie.scale.set(1, 1.3, 1); beanie.position.y = 0.88; beanie.castShadow = true; upper.add(beanie);
+const beanieCuff = cyl(0.172, 0.172, 0.07, 0xff8a4d, 16); beanieCuff.position.y = 0.885; upper.add(beanieCuff);
+const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), lam(0xffffff)); pom.position.y = 1.12; upper.add(pom);
+// oversized goggles: white frame, iridescent lens, strap
+const gFrame = box(0.34, 0.13, 0.06, 0xffffff); gFrame.position.set(0, 0.86, -0.15); upper.add(gFrame);
+const gLens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.02), new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5}));
+gLens.position.set(0, 0.86, -0.185); upper.add(gLens);
+const strap = cyl(0.165, 0.165, 0.045, DARK, 16); strap.position.y = 0.86; upper.add(strap);
 const arms = [], poles = [];
-const poleMat = lam(0xd9dde6), basketMat = lam(0x1f2a44);
+const poleMat = lam(0xffe14d), basketMat = lam(DARK);
 for (const sx of [-1, 1]){
-  const pivot = new THREE.Group(); pivot.position.set(sx * 0.34, 0.61, 0); upper.add(pivot);
-  const arm = box(0.13, 0.55, 0.14, 0xff6f91); arm.position.y = -0.25; pivot.add(arm);
-  const glove = box(0.14, 0.12, 0.15, 0x1f2a44); glove.position.y = -0.56; pivot.add(glove);
-  // ski pole held in the glove
-  const pole = new THREE.Group(); pole.position.y = -0.56; pivot.add(pole);
+  const pivot = new THREE.Group(); pivot.position.set(sx * 0.37, 0.6, 0); upper.add(pivot);
+  const arm = cyl(0.1, 0.115, 0.56, HOODIE); arm.position.y = -0.26; pivot.add(arm);   // baggy sleeves
+  const cuffA = cyl(0.105, 0.105, 0.05, 0x6630e0); cuffA.position.y = -0.52; pivot.add(cuffA);
+  const glove = box(0.16, 0.14, 0.17, DARK); glove.position.y = -0.58; pivot.add(glove);
+  // ski pole held in the mitt
+  const pole = new THREE.Group(); pole.position.y = -0.58; pivot.add(pole);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.012, 1.15, 6), poleMat); shaft.position.y = -0.55; shaft.castShadow = true; pole.add(shaft);
   const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 8), basketMat); basket.position.y = -1.0; pole.add(basket);
   arms.push(pivot); poles.push(pole);
@@ -838,7 +902,7 @@ function resetRun(){
     travel: 0, steerS: 0, spinV: 0, flipV: 0, omega: 0, absorb: 0, popT: 0, sprayAcc: 0,
     plant: [0, 0], prevSteer: 0, brakeSide: 1, skid: 0,
     loading: false, load: 0, wind: 0, fwind: 0, L: 0, Lf: 0, airL: 0, airLf: 0, I: 1,
-    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0});
+    crash: 0, crashSide: 1, flex: 0, flexV: 0, fromKicker: false, perfectPop: false, bonkCool: 0, stuck: 0, hiking: false, hikeT: 0});
   score = 0; mult = 1; tricksLanded = 0; runTime = 0; lastTrickT = 0; finishTimer = 0; crashCooldown = 0;
   visYaw = 0; visFlip = 0;
   updateHUD(true);
@@ -938,6 +1002,7 @@ function releasePop(){
   }
   const k = lipNear(1.6, 0.2);
   p.perfectPop = !!k;
+  if (p.speed < 4) p.speed += 4;   // hop forward when you're stopped
   p.vy += power + (k ? 1.5 : 0); p.y += 0.05; p.popT = 0.16; p.flexV -= 2.5;
   takeoff();
 }
@@ -964,7 +1029,7 @@ function bail(msg){
 function crash(msg){
   popup(msg, 0, true);
   mult = 1; p.crash = 1.9; p.crashSide = Math.random() < 0.5 ? -1 : 1;
-  p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0;
+  p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0; p.hiking = false; p.stuck = 0;
   for (let i = 0; i < 40; i++) emitSpray(p.x, p.y + 0.2, -p.s, 0, 2, 0, 7);
 }
 function flipName(f, dirSign){
@@ -1198,6 +1263,15 @@ function step(dt){
     const drag = tuck ? 0.0032 : 0.0058;
     p.speed += (G * grade * 0.85 - fric - drag * p.speed * p.speed) * dt;
     if (p.speed < 0) p.speed = 0;
+    // never get stuck: if you're stopped (say, on the face of a jump after a crash), hike forward
+    // until you're pointed downhill again. Holding ↑ when slow also skates you forward.
+    if (!finished && p.crash <= 0 && p.speed < 1.5) p.stuck += dt; else p.stuck = 0;
+    if (p.stuck > 0.7 && !p.hiking){ p.hiking = true; p.hikeT = 0; }
+    if (p.hiking){
+      p.hikeT += dt;
+      p.speed = Math.max(p.speed, 5.5);
+      if ((grade > 0.12 && p.speed > 6) || p.hikeT > 8) p.hiking = false;
+    } else if (up && p.speed < 7 && !finished && p.crash <= 0) p.speed += 7 * dt;
     const nx = p.x + dx * p.speed * dt, ns = p.s + ds * p.speed * dt;
     const ng = groundH(nx, ns);
     const pred = p.y + p.vy * dt - 0.5 * G * dt * dt;
