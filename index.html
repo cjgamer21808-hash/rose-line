@@ -59,6 +59,12 @@
   .pre .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:3px;border:1px solid rgba(255,255,255,.5)}
   .pre b{display:block;margin-top:3px} .pre small{display:block;font-size:11px;opacity:.85}
   #printText{width:100%;box-sizing:border-box;font-size:18px;font-weight:900;padding:9px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;text-transform:uppercase}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .tile{background:none;border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:3px 3px 4px;color:#fff;cursor:pointer;font-size:12px;font-weight:700}
+  .tile img{display:block;width:100%;aspect-ratio:1;border-radius:9px;object-fit:cover}
+  .tile span{display:block;margin-top:3px}
+  .tile.on{border-color:#ffd36b;box-shadow:0 0 0 2px #ffd36b} .tile.locked{opacity:.45}
+  .pre.ski img{display:block;width:100%;height:26px;object-fit:cover;border-radius:6px;margin-bottom:2px}
   #locker .note{font-size:13px;opacity:.8;margin-top:16px}
   .ridePick{margin-top:16px;display:flex;gap:10px;justify-content:center}
   .rideBtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:9px 16px;font-weight:900;font-size:15px;cursor:pointer}
@@ -2063,17 +2069,17 @@ function showFinish(){
 renderBook();
 // ======================= LOCKER: customize your rider =======================
 // Every colored part of the rider shares one material per part, so the locker can recolor it live.
-const SKIN_DEFAULT = {preset: 'roseline', hoodie: '#7a3cff', print: 'ROSE LINE', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b',
+const SKIN_DEFAULT = {preset: 'roseline', pattern: 'solid', pantsPattern: 'solid', graphic: 'mountain', hoodie: '#7a3cff', print: 'ROSE LINE', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b',
   lens: '#ff4fd8', gloves: '#15171f', skin: '#e9bd98', boots: '#f0f0f0', skis: 'bolt', bar: '#15171f'};
 const PRESETS = [
-  {id: 'roseline', name: 'Rose Line', hoodie: '#7a3cff', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b', lens: '#ff4fd8', gloves: '#15171f', boots: '#f0f0f0', skis: 'bolt', bar: '#15171f'},
-  {id: 'shredder', name: 'Shredder', hoodie: '#1b1d24', printColor: '#b6ff3b', pants: '#3a3f4a', beanie: '#b6ff3b', lens: '#ffb020', gloves: '#b6ff3b', boots: '#1b1d24', skis: 'stripes', bar: '#b6ff3b'},
-  {id: 'retro', name: 'Retro', hoodie: '#18c7c0', printColor: '#ff2d8a', pants: '#f2e6c9', beanie: '#ff2d8a', lens: '#4fd2ff', gloves: '#ff2d8a', boots: '#ffffff', skis: 'galaxy', bar: '#ff2d8a'},
-  {id: 'arctic', name: 'Arctic', hoodie: '#f3f6fb', printColor: '#2f6fe0', pants: '#9fb5d6', beanie: '#2f6fe0', lens: '#7ad7ff', gloves: '#2f6fe0', boots: '#ffffff', skis: 'ice', bar: '#c3cad6'},
-  {id: 'fire', name: 'Fire', hoodie: '#e8353f', printColor: '#ffd36b', pants: '#2b2d35', beanie: '#ff8a2a', lens: '#ffd36b', gloves: '#2b2d35', boots: '#2b2d35', skis: 'flames', bar: '#e8353f'},
-  {id: 'camo', name: 'Backcountry', hoodie: '#5b6b3a', printColor: '#f2e6c9', pants: '#8a7a52', beanie: '#ff6a2b', lens: '#ffb020', gloves: '#3a2f22', boots: '#6b4a33', skis: 'camo', bar: '#5b6b3a'},
-  {id: 'gold', name: 'Gold Rush', hoodie: '#15171f', printColor: '#ffcf3a', pants: '#15171f', beanie: '#ffcf3a', lens: '#ffcf3a', gloves: '#ffcf3a', boots: '#15171f', skis: 'gold', bar: '#ffcf3a', unlock: 10},
-  {id: 'legend', name: 'Legend', hoodie: '#ffffff', printColor: '#e8353f', pants: '#ffffff', beanie: '#e8353f', lens: '#ff4fd8', gloves: '#ffffff', boots: '#e8353f', skis: 'legend', bar: '#ffffff', unlock: 20},
+  {id: 'roseline', name: 'Rose Line', pattern: 'solid', pantsPattern: 'solid', graphic: 'mountain', hoodie: '#7a3cff', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b', lens: '#ff4fd8', gloves: '#15171f', boots: '#f0f0f0', skis: 'bolt', bar: '#15171f'},
+  {id: 'shredder', name: 'Shredder', pattern: 'bolts', pantsPattern: 'solid', graphic: 'bolt', hoodie: '#1b1d24', printColor: '#b6ff3b', pants: '#3a3f4a', beanie: '#b6ff3b', lens: '#ffb020', gloves: '#b6ff3b', boots: '#1b1d24', skis: 'stripes', bar: '#b6ff3b'},
+  {id: 'retro', name: 'Retro', pattern: 'tiedye', pantsPattern: 'solid', graphic: 'smiley', hoodie: '#18c7c0', printColor: '#ff2d8a', pants: '#f2e6c9', beanie: '#ff2d8a', lens: '#4fd2ff', gloves: '#ff2d8a', boots: '#ffffff', skis: 'galaxy', bar: '#ff2d8a'},
+  {id: 'arctic', name: 'Arctic', pattern: 'solid', pantsPattern: 'solid', graphic: 'snowflake', hoodie: '#f3f6fb', printColor: '#2f6fe0', pants: '#9fb5d6', beanie: '#2f6fe0', lens: '#7ad7ff', gloves: '#2f6fe0', boots: '#ffffff', skis: 'ice', bar: '#c3cad6'},
+  {id: 'fire', name: 'Fire', pattern: 'flames', pantsPattern: 'solid', graphic: 'flame', hoodie: '#e8353f', printColor: '#ffd36b', pants: '#2b2d35', beanie: '#ff8a2a', lens: '#ffd36b', gloves: '#2b2d35', boots: '#2b2d35', skis: 'flames', bar: '#e8353f'},
+  {id: 'camo', name: 'Backcountry', pattern: 'camo', pantsPattern: 'camo', graphic: 'mountain', hoodie: '#5b6b3a', printColor: '#f2e6c9', pants: '#8a7a52', beanie: '#ff6a2b', lens: '#ffb020', gloves: '#3a2f22', boots: '#6b4a33', skis: 'camo', bar: '#5b6b3a'},
+  {id: 'gold', name: 'Gold Rush', pattern: 'solid', pantsPattern: 'solid', graphic: 'star', hoodie: '#15171f', printColor: '#ffcf3a', pants: '#15171f', beanie: '#ffcf3a', lens: '#ffcf3a', gloves: '#ffcf3a', boots: '#15171f', skis: 'gold', bar: '#ffcf3a', unlock: 10},
+  {id: 'legend', name: 'Legend', pattern: 'splatter', pantsPattern: 'checker', graphic: 'crown', hoodie: '#ffffff', printColor: '#e8353f', pants: '#ffffff', beanie: '#e8353f', lens: '#ff4fd8', gloves: '#ffffff', boots: '#e8353f', skis: 'legend', bar: '#ffffff', unlock: 20},
 ];
 const SWATCH = {
   hoodie: ['#7a3cff', '#1b1d24', '#e8353f', '#ff8a2a', '#ffd36b', '#3ddc84', '#18c7c0', '#2f6fe0', '#ff2d8a', '#f3f6fb', '#5b6b3a', '#8a5a3b'],
@@ -2088,7 +2094,7 @@ const SWATCH = {
 };
 const SKI_DESIGNS = [
   {id: 'bolt', name: 'Bolt'}, {id: 'flames', name: 'Flames'}, {id: 'stripes', name: 'Stripes'}, {id: 'galaxy', name: 'Galaxy'},
-  {id: 'camo', name: 'Camo'}, {id: 'ice', name: 'Ice'}, {id: 'gold', name: 'Gold', unlock: 10}, {id: 'legend', name: 'Legend', unlock: 20},
+  {id: 'camo', name: 'Camo'}, {id: 'ice', name: 'Ice'}, {id: 'checker', name: 'Checker'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'wave', name: 'Neon Wave'}, {id: 'pixel', name: 'Pixel'}, {id: 'gold', name: 'Gold', unlock: 10}, {id: 'legend', name: 'Legend', unlock: 20},
 ];
 // draws a ski top sheet; si = 0 left ski, 1 right ski (some designs are a mismatched pair)
 function drawSki(g, w, h, design, si){
@@ -2128,6 +2134,18 @@ function drawSki(g, w, h, design, si){
     g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2;
     for (let i = 0; i < 22; i++){ g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 4; k++){ x += (r() - 0.5) * 40; y += (r() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
     tips('#2f6fe0', '#ffffff');
+  } else if (design === 'checker'){
+    const s2 = w / 4; for (let y = 0; y < h / s2; y++) for (let x = 0; x < 4; x++){ g.fillStyle = (x + y) % 2 ? '#15171f' : (si ? '#ff2d8a' : '#ffffff'); g.fillRect(x * s2, y * s2, s2, s2); }
+  } else if (design === 'tiedye'){
+    for (let y = 0; y < h; y += 4){ g.fillStyle = `hsl(${(y * 0.9 + si * 120 + 40 * Math.sin(y * 0.03)) % 360},90%,58%)`; g.fillRect(0, y, w, 4); }
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 30; i++){ g.beginPath(); g.arc(r() * w, r() * h, 2 + r() * 5, 0, 7); g.fill(); }
+  } else if (design === 'wave'){
+    g.fillStyle = '#0c1026'; g.fillRect(0, 0, w, h);
+    ['#ff2d8a', '#4fd2ff', '#b6ff3b'].forEach((c, k) => { g.strokeStyle = c; g.lineWidth = 5; g.beginPath();
+      for (let y = 0; y <= h; y += 4) g.lineTo(w / 2 + Math.sin(y * 0.045 + k * 2 + si) * (w * 0.32), y); g.stroke(); });
+  } else if (design === 'pixel'){
+    const cs = si ? ['#4fd2ff', '#3ddc84', '#7a3cff', '#15171f'] : ['#ff2d8a', '#ffd36b', '#ff8a2a', '#15171f'];
+    for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8){ g.fillStyle = cs[r() < 0.45 ? 3 : Math.floor(r() * 3)]; g.fillRect(x, y, 8, 8); }
   } else if (design === 'gold'){
     g.fillStyle = grad('#8a6a10', '#ffcf3a'); g.fillRect(0, 0, w, h);
     g.fillStyle = '#15171f';
@@ -2151,7 +2169,78 @@ rig.traverse(o => {
   if (!part) return;
   o.material = partMats[part] || (partMats[part] = new THREE.MeshLambertMaterial({color: o.material.color.clone()}));
 });
-torso.material = torso.material.map(m => m === hoodieMat ? partMats.hoodie : m);   // the hoodie's front and sides
+// ---------- clothing patterns and graphics ----------
+const PATTERNS = [{id: 'solid', name: 'Solid'}, {id: 'camo', name: 'Camo'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'checker', name: 'Checker'},
+  {id: 'stripes', name: 'Stripes'}, {id: 'flames', name: 'Flames'}, {id: 'stars', name: 'Stars'}, {id: 'bolts', name: 'Bolts'}, {id: 'splatter', name: 'Splatter'}];
+const PANT_PATTERNS = PATTERNS.filter(x => ['solid', 'camo', 'checker', 'stripes', 'tiedye', 'splatter'].includes(x.id));
+const GRAPHICS = [{id: 'none', name: 'None'}, {id: 'mountain', name: 'Mountain'}, {id: 'bolt', name: 'Bolt'}, {id: 'star', name: 'Star'},
+  {id: 'smiley', name: 'Smiley'}, {id: 'flame', name: 'Flame'}, {id: 'snowflake', name: 'Snowflake'}, {id: 'crown', name: 'Crown', unlock: 15}];
+function hsl(hex, dh, s, l){ const c = new THREE.Color(hex), o = {}; c.getHSL(o); return '#' + new THREE.Color().setHSL((o.h + dh + 1) % 1, s ?? o.s, l ?? o.l).getHexString(); }
+function drawPattern(g, w, h, base, pat, accent, seed){
+  const r = mulberry32(seed || 7);
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  const dk = '#' + shade(base, 0.68).getHexString(), lt = '#' + shade(base, 1.3).getHexString();
+  if (pat === 'camo'){
+    for (const c of [dk, lt, '#' + shade(base, 0.45).getHexString()]) for (let i = 0; i < 16; i++){
+      g.fillStyle = c; const x = r() * w, y = r() * h, rx = 14 + r() * 26, ry = 10 + r() * 20, a = r() * 3;
+      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]){ g.beginPath(); g.ellipse(x + ox, y + oy, rx, ry, a, 0, 7); g.fill(); } }
+  } else if (pat === 'tiedye'){
+    const cx = w / 2, cy = h / 2;
+    for (let k = 40; k > 0; k--){ g.fillStyle = hsl(base, k * 0.045, 0.85, 0.55); g.beginPath();
+      for (let t = 0; t <= 6.3; t += 0.1){ const rr = k * w / 52 * (1 + 0.18 * Math.sin(t * 5 + k * 0.6)); g.lineTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr); } g.fill(); }
+  } else if (pat === 'checker'){
+    g.fillStyle = dk; const s = w / 8; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) g.fillRect(x * s, y * s, s, s);
+  } else if (pat === 'stripes'){
+    g.fillStyle = accent; for (let y = 0; y < h; y += h / 6) g.fillRect(0, y, w, h / 18);
+  } else if (pat === 'flames'){
+    for (const [col, sc] of [['#e8353f', 1], ['#ff8a2a', 0.72], ['#ffd36b', 0.42]]){
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+      for (let x = 0; x <= w; x += 6) g.lineTo(x, h - (h * 0.25 + h * 0.3 * Math.abs(Math.sin(x * 0.045)) + h * 0.08 * Math.sin(x * 0.21)) * sc);
+      g.lineTo(w, h); g.fill(); }
+  } else if (pat === 'stars'){
+    for (let i = 0; i < 14; i++) drawGraphic(g, 'star', r() * w, r() * h, 14 + r() * 18, accent);
+  } else if (pat === 'bolts'){
+    for (let i = 0; i < 10; i++){ g.save(); g.translate(r() * w, r() * h); g.rotate((r() - 0.5) * 0.8); drawGraphic(g, 'bolt', 0, 0, 26 + r() * 16, accent); g.restore(); }
+  } else if (pat === 'splatter'){
+    for (const c of [accent, '#ffffff', '#ff2d8a', '#4fd2ff', '#1b1d24']) for (let i = 0; i < 5; i++){
+      g.fillStyle = c; const x = r() * w, y = r() * h, rr = 6 + r() * 12;
+      g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+      for (let k = 0; k < 7; k++){ const a = r() * 6.3, d = rr + r() * 18; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.5 + r() * 3.5, 0, 7); g.fill(); } }
+  }
+}
+function drawGraphic(g, kind, cx, cy, s, col, accent){
+  g.save(); g.translate(cx, cy); g.fillStyle = col; g.strokeStyle = col; g.lineJoin = 'round';
+  const out = c => { g.lineWidth = s * 0.07; g.strokeStyle = c; g.stroke(); };
+  if (kind === 'star'){ g.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * 0.22 : s * 0.5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  else if (kind === 'bolt'){ g.beginPath(); [[0.12,-0.5],[-0.3,0.06],[-0.02,0.06],[-0.14,0.5],[0.3,-0.1],[0.02,-0.1],[0.18,-0.5]].forEach(([x,y]) => g.lineTo(x * s, y * s)); g.closePath(); g.fill(); }
+  else if (kind === 'mountain'){
+    g.beginPath(); g.moveTo(-s * 0.55, s * 0.32); g.lineTo(-s * 0.12, -s * 0.38); g.lineTo(s * 0.08, -s * 0.06); g.lineTo(s * 0.22, -s * 0.24); g.lineTo(s * 0.55, s * 0.32); g.closePath(); g.fill();
+    g.fillStyle = accent || '#ffffff'; g.beginPath(); g.moveTo(-s * 0.12, -s * 0.38); g.lineTo(-s * 0.27, -s * 0.14); g.lineTo(-s * 0.16, -s * 0.2); g.lineTo(-s * 0.08, -s * 0.12); g.lineTo(s * 0.0, -s * 0.2); g.closePath(); g.fill();
+    g.beginPath(); g.arc(s * 0.3, -s * 0.38, s * 0.1, 0, 7); g.fill();
+  } else if (kind === 'smiley'){
+    g.beginPath(); g.arc(0, 0, s * 0.45, 0, 7); g.fill(); g.fillStyle = '#15171f';
+    g.beginPath(); g.ellipse(-s * 0.15, -s * 0.1, s * 0.05, s * 0.1, 0, 0, 7); g.ellipse(s * 0.15, -s * 0.1, s * 0.05, s * 0.1, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(0, s * 0.02, s * 0.26, 0.3, Math.PI - 0.3); g.lineWidth = s * 0.06; g.strokeStyle = '#15171f'; g.lineCap = 'round'; g.stroke();
+  } else if (kind === 'flame'){
+    const f = (sc, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, s * 0.48 * sc);
+      g.bezierCurveTo(-s * 0.45 * sc, s * 0.4 * sc, -s * 0.4 * sc, -s * 0.05 * sc, -s * 0.05 * sc, -s * 0.5 * sc);
+      g.bezierCurveTo(0, -s * 0.2 * sc, s * 0.25 * sc, -s * 0.2 * sc, s * 0.18 * sc, -s * 0.38 * sc);
+      g.bezierCurveTo(s * 0.5 * sc, -s * 0.05 * sc, s * 0.45 * sc, s * 0.4 * sc, 0, s * 0.48 * sc); g.fill(); };
+    g.translate(0, s * 0.02); f(1, '#e8353f'); g.translate(0, s * 0.1); f(0.7, '#ff8a2a'); g.translate(0, s * 0.08); f(0.4, '#ffd36b');
+  } else if (kind === 'snowflake'){
+    g.lineWidth = s * 0.07; g.lineCap = 'round';
+    for (let i = 0; i < 6; i++){ g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * 0.48);
+      g.moveTo(0, -s * 0.3); g.lineTo(-s * 0.1, -s * 0.4); g.moveTo(0, -s * 0.3); g.lineTo(s * 0.1, -s * 0.4); g.stroke(); g.restore(); }
+  } else if (kind === 'crown'){
+    g.beginPath(); g.moveTo(-s * 0.45, s * 0.3); g.lineTo(-s * 0.45, -s * 0.25); g.lineTo(-s * 0.22, s * 0.0); g.lineTo(0, -s * 0.38); g.lineTo(s * 0.22, s * 0.0); g.lineTo(s * 0.45, -s * 0.25); g.lineTo(s * 0.45, s * 0.3); g.closePath(); g.fill();
+    g.fillStyle = '#e8353f'; for (const x of [-0.25, 0, 0.25]){ g.beginPath(); g.arc(x * s, s * 0.17, s * 0.06, 0, 7); g.fill(); }
+  }
+  g.restore();
+}
+const hoodiePat = canvasTex(256, 256, () => {}), pantsPat = canvasTex(256, 256, () => {}), hoodieFront = canvasTex(256, 256, () => {});
+for (const t of [hoodiePat, pantsPat]){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+const hoodieFrontMat = new THREE.MeshLambertMaterial({map: hoodieFront});
+torso.material = torso.material.map((m, i) => i === 5 ? hoodieFrontMat : m === hoodieMat ? partMats.hoodie : m);   // front gets its own graphic
 scoot.traverse(o => {
   if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
   if (o.material.color.getHex() === 0x15171f) o.material = partMats.bar || (partMats.bar = new THREE.MeshLambertMaterial({color: 0x15171f}));
@@ -2163,21 +2252,36 @@ function applySkin(){
   const set = (part, col) => { if (partMats[part]) partMats[part].color.set(col); };
   set('hoodie', skin.hoodie); set('hoodieTrim', shade(skin.hoodie, 0.82));
   set('pants', skin.pants); set('pantsTrim', shade(skin.pants, 0.88));
+  const usePat = (mat, tex, base, pat, accent, seed) => {
+    drawPattern(tex.image.getContext('2d'), 256, 256, base, pat, accent, seed); tex.needsUpdate = true;
+    const want = pat === 'solid' ? null : tex;
+    if (mat.map !== want){ mat.map = want; mat.needsUpdate = true; }
+    if (want) mat.color.set('#ffffff');
+  };
+  usePat(partMats.hoodie, hoodiePat, skin.hoodie, skin.pattern, skin.printColor, 11);
+  usePat(partMats.pants, pantsPat, skin.pants, skin.pantsPattern, skin.printColor, 23);
+  { const fg = hoodieFront.image.getContext('2d'); drawPattern(fg, 256, 256, skin.hoodie, skin.pattern, skin.printColor, 11);
+    if (skin.graphic !== 'none') drawGraphic(fg, skin.graphic, 128, 92, 92, skin.printColor, '#ffffff');
+    hoodieFront.needsUpdate = true; }
   set('beanie', skin.beanie); set('beanieCuff', shade(skin.beanie, 1.18));
   set('gloves', skin.gloves); set('skin', skin.skin); set('boots', skin.boots); set('bar', skin.bar);
   gLens.material.color.set(skin.lens); gLens.material.emissive.set(shade(skin.lens, 0.35));
   // hoodie back print with your own text
   const hp = hoodiePrint.image, g = hp.getContext('2d');
-  g.fillStyle = skin.hoodie; g.fillRect(0, 0, 256, 256);
+  drawPattern(g, 256, 256, skin.hoodie, skin.pattern, skin.printColor, 11);
+  const art = skin.graphic !== 'none';
   const words = (skin.print || '').toUpperCase().slice(0, 12).trim().split(/\s+/).filter(Boolean);
   const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : words;
   g.fillStyle = skin.printColor; g.textAlign = 'center'; g.textBaseline = 'middle';
   lines.forEach((ln, i) => {
     let size = 64; g.font = `900 ${size}px system-ui, sans-serif`;
     while (g.measureText(ln).width > 220 && size > 20){ size -= 4; g.font = `900 ${size}px system-ui, sans-serif`; }
-    g.fillText(ln, 128, lines.length > 1 ? 92 + i * 66 : 125);
+    g.lineWidth = Math.max(4, size * 0.12); g.strokeStyle = 'rgba(15,17,25,.55)'; g.lineJoin = 'round';
+    const y = art ? (lines.length > 1 ? 150 + i * 58 : 178) : (lines.length > 1 ? 92 + i * 66 : 125);
+    g.strokeText(ln, 128, y); g.fillText(ln, 128, y);
   });
-  if (lines.length){ g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 200); g.lineTo(216, 200); g.stroke(); }
+  if (art) drawGraphic(g, skin.graphic, 128, lines.length ? (lines.length > 1 ? 66 : 82) : 128, lines.length ? (lines.length > 1 ? 100 : 120) : 170, skin.printColor, '#ffffff');
+  if (lines.length && !art){ g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 200); g.lineTo(216, 200); g.stroke(); }
   hoodiePrint.needsUpdate = true;
   // ski top sheets
   skiTex.forEach((t, si) => {
@@ -2188,21 +2292,37 @@ function applySkin(){
   });
   try { localStorage.setItem('roseline_skin', JSON.stringify(skin)); } catch (e) {}
 }
+const thumbCache = {};
+function thumb(kind, id){
+  const key = kind + id + skin.hoodie + skin.pants + skin.printColor + skin.pattern;
+  if (thumbCache[key]) return thumbCache[key];
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  if (kind === 'ski'){ c.width = 64; c.height = 512; drawSki(g, 64, 512, id, 0);
+    const o = document.createElement('canvas'); o.width = 160; o.height = 40; const og = o.getContext('2d');
+    og.translate(0, 40); og.rotate(-Math.PI / 2); og.drawImage(c, 0, 0, 40, 160); return thumbCache[key] = o.toDataURL(); }
+  c.width = c.height = 96;
+  if (kind === 'pat') drawPattern(g, 96, 96, skin.hoodie, id, skin.printColor, 11);
+  else if (kind === 'pant') drawPattern(g, 96, 96, skin.pants, id, skin.printColor, 23);
+  else { drawPattern(g, 96, 96, skin.hoodie, 'solid', skin.printColor, 11); if (id !== 'none') drawGraphic(g, id, 48, 48, 70, skin.printColor, '#ffffff'); }
+  return thumbCache[key] = c.toDataURL();
+}
 const isLocked = item => item.unlock && doneChallenges.size < item.unlock;
 let lockerOpen = false;
 function renderLocker(){
   const sw = (key, label) => `<h3>${label}</h3><div class="swatches">${SWATCH[key].map(c =>
     `<button class="sw${skin[key] === c ? ' on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}"></button>`).join('')}</div>`;
   const lockTxt = it => `🔒 ${it.unlock} challenges`;
+  const tiles = (kind, key, list, label) => `<h3>${label}</h3><div class="tiles">${list.map(it => `<button class="tile${skin[key] === it.id ? ' on' : ''}${isLocked(it) ? ' locked' : ''}" data-t="${key}" data-v="${it.id}">
+      <img src="${thumb(kind, it.id)}" alt=""><span>${isLocked(it) ? '🔒 ' + it.unlock : it.name}</span></button>`).join('')}</div>`;
   document.getElementById('lockerBody').innerHTML =
     `<h3>Style presets</h3><div class="presets">${PRESETS.map(pr => `<button class="pre${skin.preset === pr.id ? ' on' : ''}${isLocked(pr) ? ' locked' : ''}" data-pre="${pr.id}">
       <span class="dot" style="background:${pr.hoodie}"></span><span class="dot" style="background:${pr.pants}"></span><span class="dot" style="background:${pr.beanie}"></span>
       <b>${pr.name}</b>${isLocked(pr) ? `<small>${lockTxt(pr)}</small>` : ''}</button>`).join('')}</div>` +
-    sw('hoodie', 'Hoodie') +
+    sw('hoodie', 'Hoodie') + tiles('pat', 'pattern', PATTERNS, 'Hoodie pattern') + tiles('gfx', 'graphic', GRAPHICS, 'Chest and back graphic') +
     `<h3>Back print</h3><input id="printText" maxlength="12" value="${(skin.print || '').replace(/"/g, '')}" placeholder="Your name">` +
-    sw('printColor', 'Print color') + sw('pants', 'Pants') + sw('beanie', 'Beanie') + sw('lens', 'Goggle lens') +
+    sw('printColor', 'Graphic and print color') + sw('pants', 'Pants') + tiles('pant', 'pantsPattern', PANT_PATTERNS, 'Pants pattern') + sw('beanie', 'Beanie') + sw('lens', 'Goggle lens') +
     sw('gloves', 'Gloves and gaiter') + sw('boots', 'Boots') + sw('skin', 'Skin tone') +
-    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${isLocked(d) ? ' locked' : ''}" data-ski="${d.id}"><b>${d.name}</b>${isLocked(d) ? `<small>${lockTxt(d)}</small>` : ''}</button>`).join('')}</div>` +
+    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${isLocked(d) ? ' locked' : ''}" data-ski="${d.id}"><img src="${thumb('ski', d.id)}" alt=""><b>${d.name}</b>${isLocked(d) ? `<small>${lockTxt(d)}</small>` : ''}</button>`).join('')}</div>` +
     sw('bar', 'Scooter bar') +
     `<p class="note">Locked styles open up as you finish challenges (Trick Book). ${doneChallenges.size}/${CHALLENGES.length} done.</p>`;
   const body = document.getElementById('lockerBody');
@@ -2211,6 +2331,9 @@ function renderLocker(){
     const pr = PRESETS.find(x => x.id === b.dataset.pre); if (isLocked(pr)) return;
     const {id, name, unlock, ...cols} = pr; Object.assign(skin, cols, {preset: id}); applySkin(); renderLocker();
   });
+  body.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    const list = b.dataset.t === 'graphic' ? GRAPHICS : PATTERNS, it = list.find(x => x.id === b.dataset.v);
+    if (it && isLocked(it)) return; skin[b.dataset.t] = b.dataset.v; skin.preset = 'custom'; applySkin(); renderLocker(); });
   body.querySelectorAll('[data-ski]').forEach(b => b.onclick = () => { const d = SKI_DESIGNS.find(x => x.id === b.dataset.ski); if (isLocked(d)) return; skin.skis = d.id; applySkin(); renderLocker(); });
   const inp = document.getElementById('printText');
   inp.oninput = () => { skin.print = inp.value; applySkin(); };
