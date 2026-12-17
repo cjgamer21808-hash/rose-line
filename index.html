@@ -76,6 +76,37 @@
   .ctrlLbl{align-self:center;font-weight:900;font-size:12px;letter-spacing:1px;opacity:.8}
   .ctrlBtn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-weight:900;cursor:pointer}
   .ctrlBtn.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b}
+  body.noScore #score, body.noScore #trick, body.noScore #live{display:none !important}
+  #droneHud{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(10,14,34,.78);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;line-height:1.6;text-align:center;display:none;z-index:20}
+  #droneHud b{color:#ffd36b}
+  body.droneOn #droneHud{display:block}
+  body.droneOn #hud > :not(#toast), body.replayOn #hud, body.replayOn #touch, body.droneOn #touch, body.replayOn #paused{display:none !important}
+  #replayBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(860px,96%);background:rgba(10,14,34,.85);color:#fff;border-radius:16px;padding:10px 14px;display:none;z-index:25;box-sizing:border-box}
+  body.replayOn #replayBar{display:block}
+  .rpRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:3px 0}
+  .rpTitle{color:#ffd36b;margin-right:4px} .rpLbl{font-size:12px;opacity:.75;margin:0 2px 0 8px;font-weight:700}
+  #rpSlider{flex:1;min-width:160px;accent-color:#ff4f8a}
+  #rpTime{font-variant-numeric:tabular-nums;width:52px;text-align:right;font-size:13px}
+  .rpB{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 11px;font-weight:800;cursor:pointer;margin-right:4px}
+  .rpB.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b} .rpB.big{min-width:44px}
+  .rpKeys{font-size:11px;opacity:.6;margin-top:4px}
+  #rpTrick{position:fixed;top:16%;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.45);display:none;z-index:24;text-align:center}
+  body.replayOn #rpTrick.show{display:block}
+  #rpTrick .pts{display:block;font-size:20px;color:#ffd36b} #rpTrick .note{display:block;font-size:15px;opacity:.85} #rpTrick .rpBad{color:#ff6b6b}
+  #tweaks{position:fixed;top:0;left:0;bottom:0;width:min(420px,100%);background:rgba(12,16,38,.92);color:#fff;z-index:30;display:none;overflow:auto;padding:16px 18px 30px;box-sizing:border-box;touch-action:pan-y}
+  #tweaks.show{display:block}
+  #tweaks .lockHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:rgba(12,16,38,.97);padding:6px 0;z-index:2}
+  #tweaks h2{margin:0;font-size:26px} #tweaks h3{margin:14px 0 6px;font-size:14px;color:#ffd36b;letter-spacing:.5px}
+  #tweaks h3.tab{border-top:1px solid rgba(255,255,255,.15);padding-top:12px;text-transform:uppercase;font-size:12px;letter-spacing:1.5px}
+  #tweaksClose{background:#3ddc84;color:#0c1026;border:none;border-radius:999px;font-weight:900;padding:9px 18px;font-size:15px;cursor:pointer}
+  #tweaks .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #tweaks .pre{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:12px;color:#fff;padding:8px 10px;text-align:left;cursor:pointer;font-size:14px}
+  #tweaks .pre.on{border-color:#ffd36b;background:rgba(255,211,107,.18)} #tweaks .pre small{display:block;font-size:11px;opacity:.8;margin-top:2px}
+  #tweaks .resetTw{margin-top:16px;width:100%}
+  .tw{margin:8px 0 12px} .twTop{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+  .tw input{width:100%;accent-color:#ffd36b} .tw small{display:block;font-size:11px;opacity:.65}
+  .tog{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 14px;font-weight:900;cursor:pointer}
+  .tog.on{background:#3ddc84;color:#0c1026;border-color:#3ddc84}
   .ridePick{margin-top:16px;display:flex;gap:10px;justify-content:center}
   .rideBtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:9px 16px;font-weight:900;font-size:15px;cursor:pointer}
   .rideBtn.on{background:#ffd36b;color:#1f2a44;border-color:#ffd36b}
@@ -150,7 +181,9 @@
     🎮 <b>Right stick</b> shoulders: <b>wind up</b> on the snow, the further the faster you spin · in the air, nudge the spin and flip · push up to tuck for speed<br>
     🎮 <b>Trigger</b>: squeeze to load, <b>let go at the lip to pop</b> (half squeeze = soft pop) · hold it in the air to <b>tuck</b> and spin faster<br>
     🎮 <b>LB / RB</b> grab with left / right hand, left stick picks the grab · both = Truckdriver · sticks opposite ways = <b>Shifty</b> · <b>B</b> brake<br>
+    🎮 <b>D-pad ↑</b> drone (set your spawn) · <b>↓</b> switch stance · <b>← →</b> spawn speed · <b>Y</b> respawn · <b>View</b> replay<br>
     ⌨ <b>A D</b> skis · <b>W S</b> nose / tail / flip · <b>← →</b> wind up · <b>↑</b> tuck <b>↓</b> brake · <b>Space</b> or <b>Ctrl</b> pop &amp; tuck · <b>Q E</b> grabs<br>
+    ⌨ <b>M</b> drone · <b>G</b> stance · <b>[ ]</b> spawn speed · <b>R</b> respawn · <b>Shift+R</b> top · <b>V</b> replay · <b>F4</b> tweaks<br>
     <b>T</b> trick book · <b>R</b> restart · <b>P</b> pause · <b>H</b> hide
   </div>
   <div id="help" class="helpBox">
@@ -161,10 +194,22 @@
     <b>Shift Q E F Z X C</b> grabs · two at once = Truckdriver<br>
     On the snow: hold a grab to <b>press</b>, steer to <b>butter</b><br>
     🛴 Scooter: <b>Shift</b> barspin · <b>Q</b> whip · <b>E</b> no-hander · <b>F</b> can-can · <b>Z</b> X-up · <b>X</b> superman · <b>C</b> tuck no-hander<br>
-    <b>T</b> trick book · <b>R</b> restart · <b>P</b> pause · <b>H</b> hide
+    <b>M</b> drone spawn · <b>G</b> stance · <b>[ ]</b> spawn speed · <b>V</b> replay · <b>F4</b> tweak menu · <b>Shift+R</b> top<br>
+    <b>T</b> trick book · <b>R</b> respawn · <b>P</b> pause · <b>H</b> hide
   </div>
 </div>
 <div id="paused" class="hidden">PAUSED</div>
+<div id="droneHud"></div>
+<div id="rpTrick"></div>
+<div id="replayBar">
+  <div class="rpRow"><b class="rpTitle">🎬 REPLAY</b><button id="rpPlay" class="rpB big">❚❚</button><input id="rpSlider" type="range" min="0" max="1000" value="1000"><span id="rpTime">0.0s</span><button id="rpExit" class="rpB">EXIT ✕</button></div>
+  <div class="rpRow"><span class="rpLbl">Speed</span><span id="rpSpeeds"></span><span class="rpLbl">Camera</span><span id="rpCams"></span></div>
+  <div class="rpKeys">Space play/pause · ← → scrub · 1–4 speed · C camera · V / Esc exit &nbsp;|&nbsp; 🎮 A play · left stick scrub · LB/RB speed · X camera · B exit</div>
+</div>
+<div id="tweaks">
+  <div class="lockHead"><h2>Tweak Menu</h2><button id="tweaksClose">DONE ✓</button></div>
+  <div id="tweaksBody"></div>
+</div>
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div class="tbtn" id="popBtn">POP</div>
@@ -234,6 +279,7 @@
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <button class="linkBtn" id="tweaksBtn">⚙ TWEAK MENU: PHYSICS PRESETS</button>
   <button class="linkBtn" id="lockerBtn">👕 LOCKER: CHANGE YOUR LOOK</button>
   <button class="linkBtn" id="bookBtn">TRICK BOOK · <span id="menuCh">challenges</span></button>
 </div>
@@ -253,7 +299,7 @@ const L = 3600;              // length of the run
 const SLOPE = 0.28;          // steepness
 const FLAT_START = L - 110;  // where the run flattens into the base area
 const FINISH_S = L - 70;     // finish line
-const G = 22;                // gravity
+let G = 22;                  // gravity (the Tweak Menu can change it)
 const SPIN_RATE = 600;       // degrees per second
 const FLIP_RATE = 420;       // degrees per second
 const DEG = Math.PI / 180;
@@ -1190,6 +1236,7 @@ const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
 
 function resetRun(){
+  if (window.__rdReset) window.__rdReset();
   Object.assign(p, {x: 0, s: -6, y: groundH(0, -6), vy: 0, speed: 9, heading: 0, air: false, grind: null,
     spin: 0, flip: 0, grabName: null, grabTime: 0, airTime: 0, switch: false, takeoffSwitch: false,
     flipLock: false, railBlocked: null, wobble: 0,
@@ -1306,7 +1353,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Enter' && state !== 'play') startRun();
   if (state !== 'play') return;
   if (e.code === 'Space' || (JIB() && (e.code === 'ControlLeft' || e.code === 'ControlRight'))) startLoad();
-  if (e.code === 'KeyR') startRun();
+  if (e.code === 'KeyR') (e.shiftKey ? startRun() : respawn());
   if (e.code === 'KeyH'){ document.getElementById('help').classList.toggle('hidden'); document.getElementById('helpJib').classList.toggle('hidden'); }
   if (e.code === 'KeyP') togglePause();
 });
@@ -1341,7 +1388,12 @@ function pollPad(){
     pad.grabs = [[5, 'Mute'], [4, 'Japan'], [7, 'Indy'], [6, 'Tail'], [2, 'Safety'], [1, 'Nose']].filter(([i]) => b(i)).map(([, n]) => n);
     pad2.trig = 0; pad2.lb = pad2.rb = pad2.brake = false;
   }
-  const now = {a: b(0), y: b(3), start: b(9)};
+  const now = {a: b(0), bb: b(1), x: b(2), y: b(3), lb: b(4), rb: b(5), back: b(8), start: b(9), du: b(12), dd: b(13), dl: b(14), dr: b(15)};
+  const edge = k => now[k] && !padPrev[k];
+  if (replay){ if (edge('a')) replay.playing = !replay.playing; if (edge('bb') || edge('back')) closeReplay(); if (edge('x')) rpCycleCam(); if (edge('lb')) rpSpeed(-1); if (edge('rb')) rpSpeed(1); padPrev = now; return; }
+  if (drone){ if (edge('a')) setSpawnHere(); else if (edge('bb') || edge('du')) closeDrone(); else if (edge('x')) clearSpawn(); if (edge('dl')) spawnSpeed(-5); if (edge('dr')) spawnSpeed(5); padPrev = now; return; }
+  if (edge('back') && (state === 'play' || state === 'finished')) openReplay();
+  if (state === 'play'){ if (edge('du')) openDrone(); if (edge('dd')) flipStance(); if (edge('dl')) spawnSpeed(-5); if (edge('dr')) spawnSpeed(5); }
   if (now.a && !padPrev.a){ if (state !== 'play') startRun(); else startLoad(); }
   if (!now.a && padPrev.a) releasePop();
   // Jibbers: either trigger pops. Squeeze to load, let go to pop. A half squeeze is a soft pop.
@@ -1351,7 +1403,7 @@ function pollPad(){
     if (pad2.trig <= 0.1 && prevTrig > 0.1) releasePop();
   }
   if (state === 'play' && now.start && !padPrev.start) togglePause();
-  if (state === 'play' && now.y && !padPrev.y) startRun();
+  if (state === 'play' && now.y && !padPrev.y) respawn();
   padPrev = now;
 }
 
@@ -1418,17 +1470,18 @@ function releasePop(){
   if (!p.loading) return;
   p.loading = false;
   if (state !== 'play' || p.crash > 0) return;
-  const power = 2.5 + p.load * 3;             // a tap is a small ollie, a full load is a big pop
+  const power = (2.5 + p.load * 3) * (0.8 + 0.2 * TW.stiff);   // a tap is a small ollie, a full load is a big pop; stiff skis pop harder
   if (p.grind){ endGrind(power); return; }
   if (p.air){
     // a split-second late still counts, like popping right off the lip
-    if (p.airTime < 0.12 && p.fromKicker){ p.vy += power * 0.7; p.perfectPop = p.airTime < 0.07; p.popT = 0.16; p.flexV -= 2; }
+    if (p.airTime < 0.12 && p.fromKicker){ p.vy += power * 0.7; if (!TW.stab) p.Lf += 45; p.perfectPop = p.airTime < 0.07; p.popT = 0.16; p.flexV -= 2; }
     return;
   }
   const k = lipNear(1.6, 0.2);
   p.perfectPop = !!k;
   if (p.speed < 4) p.speed += 4;   // hop forward when you're stopped
   p.vy += power + (k ? 1.5 : 0); p.y += 0.05; p.popT = 0.16; p.flexV -= 2.5;
+  p.popping = true;
   takeoff();
 }
 
@@ -1460,6 +1513,7 @@ function bail(msg){
 function crash(msg){
   popup(msg, 0, true);
   mult = 1; p.crash = 1.9; p.crashSide = Math.random() < 0.5 ? -1 : 1;
+  startRagdoll(msg);
   p.loading = false; p.grind = null; p.speed *= 0.6; p.wobble = 0; p.hiking = false; p.stuck = 0;
   if (!p.air) p.vy = Math.min(p.vy, 0);
   p.press = null; p.bspin = 0; p.hopFrom = null;
@@ -1564,6 +1618,9 @@ function takeoff(){
   p.wind = 0; p.fwind = 0;
   p.spinV = p.L; p.flipV = p.Lf; p.omega = 0;
   p.kick = lipNear(0.6, 1.8); p.fromKicker = !!p.kick;
+  // takeoff stabilizer off: like a real lip, rolling off or popping late kicks you onto your back
+  if (!TW.stab && p.fromKicker) p.Lf -= (p.popping ? (p.perfectPop ? 15 : 45) : 85) * (0.7 + 0.3 * TW.stiff);
+  p.popping = false;
   p.grabSeq = []; p.railOut = null; p.fromButter = null; p.shiftyT = 0;
   p.sc = {bar: 0, whip: 0, hold: {}, now: {}};   // scooter tricks this air
   if (p.press){   // popping out of a butter keeps the rotation going: a butter into a spin
@@ -1604,10 +1661,10 @@ function land(gh){
     if (wr > 0){ if (360 - wr <= 70) st.whip += 360 - wr; else { crash("Didn't catch the deck!"); return; } }
     if (st.now['No Hander'] || st.now['Superman'] || st.now['Tuck No Hander']){ crash('No hands on the landing!'); return; }
   }
-  if (flipErr > 60){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
-  if (spinErr > 48){ crash('Caught an edge!'); return; }
+  if (flipErr > 60 * TW.landing){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
+  if (spinErr > 48 * TW.landing){ crash('Caught an edge!'); return; }
   const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
-  if (impact > 27 + big){ crash('Flat landing. Ouch!'); return; }
+  if (impact > (27 + big) * TW.landing){ crash('Flat landing. Ouch!'); return; }
   if (impact > 13) p.speed *= 1 - Math.min(0.3, (impact - 13) * 0.02);
   if ((d / 180) % 2 === 1) p.switch = !p.switch;
   const parts = [];
@@ -1778,7 +1835,7 @@ function step(dt){
   const ux = ctl && JIB() ? upperX() : 0, uy = ctl && JIB() ? upperY() : 0;
   // Jibbers: lean the upper body forward to tuck, sit back or press B to brake
   const up = JIB() ? uy > 0.5 : pitch > 0.5, down = JIB() ? (uy < -0.5 || pad2.brake || keys.KeyB) : pitch < -0.5;
-  if (p.crash > 0){ p.crash -= dt; if (p.crash <= 0){ p.crash = 0; p.wobble = 0.4; } }
+  if (p.crash > 0){ p.crash -= dt; if (p.crash <= 0){ p.crash = 0; p.wobble = 0.4; restoreSkis(); } }
   if (p.wobble > 0) p.wobble = Math.max(0, p.wobble - dt * 1.3);
   if (crashCooldown > 0) crashCooldown -= dt;
   // steering ramps in and out instead of snapping, like rolling a ski onto its edge
@@ -1798,7 +1855,7 @@ function step(dt){
     if (pr && !p.press){ p.press = pr; p.pressT = 0; p.bspin = 0; }
     if (p.press){
       p.pressT += dt;
-      if (pr) p.bspin += -(JIB() ? ux : steer) * 320 * dt;   // butter: turn the shoulders to swing the skis round
+      if (pr) p.bspin += -(JIB() ? ux : steer) * 320 / TW.stiff * dt;   // butter: turn the shoulders to swing the skis round
       else finishPress();
     }
   } else if (!p.air && p.press && !p.grind) finishPress();
@@ -1839,7 +1896,7 @@ function step(dt){
     p.x += Math.sin(p.travel) * p.speed * dt;
     p.s += Math.cos(p.travel) * p.speed * dt;
     p.vy -= G * dt; p.y += p.vy * dt;
-    p.speed -= 0.0025 * p.speed * p.speed * dt;   // air resistance
+    p.speed -= 0.0025 * TW.drag * p.speed * p.speed * dt;   // air resistance
     p.airTime += dt;
     // angular momentum is locked in at takeoff. Tuck into a grab to spin faster, open up to slow down.
     const tuckAir = ctl && p.airTime > 0.08 && ((RIDE === 'scooter' ? grabsHeld().includes('Blunt') : grabKey()) || (JIB() && popHeld()));
@@ -1871,6 +1928,7 @@ function step(dt){
     const dLf = THREE.MathUtils.clamp(fl * FLIP_TORQUE * dt, -AIR_FLIP_CAP - p.airLf, AIR_FLIP_CAP - p.airLf);
     p.airLf += dLf; p.Lf += dLf;
     p.spinV = p.L / p.I; p.flipV = p.Lf / p.I;
+    p.rdSpin = p.spinV; p.rdFlip = p.flipV;   // remembered for the ragdoll if this ends badly
     p.spin += p.spinV * dt; p.flip += p.flipV * dt;
     // spotting the landing: right before touchdown, settle onto a clean angle if you're close
     const hAbove = p.y - groundH(p.x, p.s);
@@ -1894,7 +1952,7 @@ function step(dt){
       // on a hop you can only catch the rail again once you're coming back down onto it
       const railVy = (railTop(r, p.s + 0.4) - railTop(r, p.s)) / 0.4 * p.speed;
       const canRecatch = p.hopFrom && p.hopFrom.rail === r && p.airTime > 0.12 && p.vy - railVy < 0;
-      if ((r === p.railBlocked && !canRecatch) || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW) continue;
+      if ((r === p.railBlocked && !canRecatch) || p.s < r.s0 - 0.3 || p.s > r.s1 - 0.5 || Math.abs(p.x - r.cx) > r.catchW * TW.magnet) continue;
       const top = railTop(r, p.s);
       if (p.y <= top + (canRecatch ? 0.15 : 0.5) && p.y >= top - 0.9 && (canRecatch || p.vy <= 3)){ tryRail(r); break; }
     }
@@ -1904,6 +1962,7 @@ function step(dt){
     }
   } else {
     // on the snow
+    p.rdSpin = (p.rdSpin || 0) * 0.8; p.rdFlip = (p.rdFlip || 0) * 0.8;
     const tuck = up && !finished, brake = down || finished || p.crash > 0;
     if (finished){ p.heading *= Math.exp(-3 * dt); p.omega = 0; }
     else {
@@ -1919,7 +1978,7 @@ function step(dt){
     const h0 = groundH(p.x, p.s), h1 = groundH(p.x + dx * e, p.s + ds * e);
     const grade = -(h1 - h0) / e;
     let fric = 0.6 + Math.abs(p.steerS) * 0.8 + Math.abs(p.skid) * 10 + (brake ? (finished ? 9 : 14) : 0) + (p.crash > 0 ? 6 : 0);
-    const drag = tuck ? 0.0032 : 0.0058;
+    const drag = (tuck ? 0.0032 : 0.0058) * TW.drag;
     p.speed += (G * grade * 0.85 - fric - drag * p.speed * p.speed) * dt;
     if (p.speed < 0) p.speed = 0;
     // never get stuck: if you're stopped (say, on the face of a jump after a crash), hike forward
@@ -2059,7 +2118,7 @@ function step(dt){
 
   // skis flex: they bend under load, spring back on the pop, and shudder on a hard landing
   const flexT = onSnow ? (p.loading ? p.load * 0.14 : 0) + p.absorb * 0.4 : 0;
-  p.flexV += ((flexT - p.flex) * 260 - p.flexV * 10) * dt;
+  p.flexV += ((flexT - p.flex) * 260 * TW.stiff - p.flexV * 10) * dt;
   p.flex = THREE.MathUtils.clamp(p.flex + p.flexV * dt, -0.3, 0.3);
   for (const [tipG, tailG] of skiBends){ tipG.rotation.x = p.flex; tailG.rotation.x = -p.flex; }
 
@@ -2111,6 +2170,7 @@ function step(dt){
     armX[i] += (tX[i] - armX[i]) * k; armZ[i] += (tZ[i] - armZ[i]) * k; poleX[i] += (tP[i] - poleX[i]) * k;
     arms[i].rotation.x = armX[i]; arms[i].rotation.z = armZ[i]; poles[i].rotation.x = poleX[i];
   }
+  ragdollPose(dt);
 }
 function approachAngle(cur, target, rate, dt){
   let d = ((target - cur) % 360 + 540) % 360 - 180;
@@ -2458,20 +2518,332 @@ function lockerCamera(t){
 }
 applySkin();
 
+// ======================= JIBBERS SYSTEMS: tweak menu, drone spawns, replay, ragdoll =======================
+function toast(html, t){ const el = document.getElementById('toast'); el.innerHTML = html; el.classList.add('show'); toastT = t || 2; }
+// ---------- Tweak Menu (F4): tune the physics like Jibbers ----------
+const TW_DEFAULT = {preset: 'roseline', gravity: 1, drag: 1, stiff: 1, stab: true, landing: 1, magnet: 1, ragdoll: 1, names: true};
+const TW_PRESETS = {
+  roseline:    {name: 'Rose Line', desc: 'Fun and forgiving. The default.', gravity: 1, drag: 1, stiff: 1, stab: true, landing: 1, magnet: 1, ragdoll: 1, names: true},
+  realism:     {name: 'Realism', desc: 'Real physics: lips kick you back, strict landings, no trick names.', gravity: 1, drag: 1.15, stiff: 1.2, stab: false, landing: 0.7, magnet: 0.6, ragdoll: 1.4, names: false},
+  street:      {name: 'Street', desc: 'Soft skis and grabby rails for jibbing.', gravity: 1, drag: 1, stiff: 0.75, stab: true, landing: 1, magnet: 1.6, ragdoll: 1, names: true},
+  park:        {name: 'Park', desc: 'Floaty airs and friendly landings for big spins.', gravity: 0.88, drag: 0.85, stiff: 1.05, stab: true, landing: 1.25, magnet: 1.2, ragdoll: 0.8, names: true},
+  backcountry: {name: 'Backcountry', desc: 'Fast and stiff with heavy crashes.', gravity: 1.05, drag: 0.7, stiff: 1.35, stab: false, landing: 0.9, magnet: 0.8, ragdoll: 1.5, names: true},
+};
+const TW_SLIDERS = [
+  ['General', [['gravity', 'Gravity', 0.6, 1.4, 'lower = floatier airs'], ['drag', 'Air and snow drag', 0.4, 1.6, 'lower = faster'], ['ragdoll', 'Ragdoll strength', 0, 2, 'how hard crashes throw you'], ['names', 'Trick names and score', 'toggle', 0, 'off = pure Jibbers, no scoring']]],
+  ['Jump', [['stab', 'Takeoff stabilizer', 'toggle', 0, 'off = the lip kicks you back unless you pop on time'], ['landing', 'Landing forgiveness', 0.5, 1.6, 'higher = sloppier landings still count']]],
+  ['Ski', [['stiff', 'Ski stiffness', 0.5, 1.6, 'stiff = bigger pop, slower butters']]],
+  ['Jib', [['magnet', 'Rail magnet', 0.4, 2, 'higher = rails grab you from further away']]],
+];
+let TW = {...TW_DEFAULT};
+try { TW = {...TW_DEFAULT, ...JSON.parse(localStorage.getItem('roseline_tweaks') || '{}')}; } catch (e) {}
+function applyTweaks(){
+  G = 22 * TW.gravity;
+  document.body.classList.toggle('noScore', !TW.names);
+  try { localStorage.setItem('roseline_tweaks', JSON.stringify(TW)); } catch (e) {}
+}
+let tweaksPaused = false;
+function renderTweaks(){
+  const body = document.getElementById('tweaksBody');
+  body.innerHTML = `<h3>Physics presets</h3><div class="presets">${Object.entries(TW_PRESETS).map(([id, pr]) =>
+      `<button class="pre${TW.preset === id ? ' on' : ''}" data-tp="${id}"><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('')}</div>` +
+    TW_SLIDERS.map(([tab, list]) => `<h3 class="tab">${tab}</h3>` + list.map(([k, label, min, max, hint]) => min === 'toggle'
+      ? `<div class="tw"><div class="twTop"><span>${label}</span><button class="tog${TW[k] ? ' on' : ''}" data-tk="${k}">${TW[k] ? 'ON' : 'OFF'}</button></div><small>${hint}</small></div>`
+      : `<div class="tw"><div class="twTop"><span>${label}</span><b id="tv_${k}">${TW[k].toFixed(2)}x</b></div><input type="range" min="${min}" max="${max}" step="0.05" value="${TW[k]}" data-tk="${k}"><small>${hint}</small></div>`).join('')).join('') +
+    `<button class="pre resetTw" data-tp="roseline"><b>Reset to Rose Line</b></button>`;
+  body.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const {name, desc, ...v} = TW_PRESETS[b.dataset.tp]; Object.assign(TW, v, {preset: b.dataset.tp}); applyTweaks(); renderTweaks(); });
+  body.querySelectorAll('button[data-tk]').forEach(b => b.onclick = () => { TW[b.dataset.tk] = !TW[b.dataset.tk]; TW.preset = 'custom'; applyTweaks(); renderTweaks(); });
+  body.querySelectorAll('input[data-tk]').forEach(r => r.oninput = () => {
+    TW[r.dataset.tk] = +r.value; TW.preset = 'custom'; applyTweaks();
+    document.getElementById('tv_' + r.dataset.tk).textContent = (+r.value).toFixed(2) + 'x';
+    body.querySelectorAll('[data-tp]').forEach(b => b.classList.remove('on'));
+  });
+}
+function openTweaks(){
+  renderTweaks(); document.getElementById('tweaks').classList.add('show');
+  if (state === 'menu') document.getElementById('menu').classList.add('hidden');
+  tweaksPaused = state === 'play' && !paused; if (tweaksPaused) togglePause();
+}
+function closeTweaks(){
+  document.getElementById('tweaks').classList.remove('show');
+  if (state === 'menu') document.getElementById('menu').classList.remove('hidden');
+  if (tweaksPaused && paused) togglePause(); tweaksPaused = false;
+}
+const tweaksOpen = () => document.getElementById('tweaks').classList.contains('show');
+
+// ---------- Drone: fly over the mountain and drop a spawn marker anywhere ----------
+let drone = null, marker = null;
+let spawnMph = +(localStorage.getItem('roseline_spawn') || 25);
+const markerG = new THREE.Group(); scene.add(markerG); markerG.visible = false;
+const markerMat = new THREE.MeshBasicMaterial({color: 0x3ddc84, transparent: true, opacity: 0.85});
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.09, 8, 40), markerMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; markerG.add(ring);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 9, 8), new THREE.MeshBasicMaterial({color: 0x3ddc84, transparent: true, opacity: 0.35})); beam.position.y = 4.5; markerG.add(beam);
+const previewG = markerG.clone(); previewG.traverse(o => { if (o.material) o.material = new THREE.MeshBasicMaterial({color: 0xffd36b, transparent: true, opacity: 0.8}); }); scene.add(previewG); previewG.visible = false;
+const droneHud = document.getElementById('droneHud');
+function droneText(){
+  droneHud.innerHTML = `<b>🛸 DRONE</b> · fly with the left stick / WASD (hold Shift to go fast)<br>` +
+    `<b>A</b> / <b>Enter</b> drop your spawn here · <b>X</b> / <b>Backspace</b> back to the top · <b>B</b> / <b>Esc</b> cancel<br>` +
+    `Spawn speed <b>${spawnMph} mph</b> · D-pad ← → / <b>[ ]</b>`;
+}
+function openDrone(){
+  if (state !== 'play' || replay) return;
+  drone = {s: THREE.MathUtils.clamp(p.s, 5, L - 60), x: THREE.MathUtils.clamp(p.x, -40, 40), camS: p.s - 20, camY: p.y + 18};
+  droneText(); document.body.classList.add('droneOn'); previewG.visible = true;
+}
+function closeDrone(){ drone = null; document.body.classList.remove('droneOn'); previewG.visible = false; camInit = false; }
+function updateDrone(dt){
+  const fast = keys.ShiftLeft || keys.ShiftRight ? 3 : 1;
+  let mx = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
+  let ms = ((keys.ArrowUp || keys.KeyW) ? 1 : 0) - ((keys.ArrowDown || keys.KeyS) ? 1 : 0);
+  if (Math.abs(pad.x) > 0.2) mx = pad.x; if (Math.abs(pad.y) > 0.2) ms = -pad.y;
+  if (Math.abs(pad2.uy) > 0.5) ms = -pad2.uy * 3;   // right stick flies fast
+  drone.x = THREE.MathUtils.clamp(drone.x + mx * 22 * fast * dt, -40, 40);
+  drone.s = THREE.MathUtils.clamp(drone.s + ms * 45 * fast * dt, 5, L - 60);
+  previewG.position.set(drone.x, groundH(drone.x, drone.s), -drone.s);
+  ring.rotation.z += dt;
+}
+function droneCamera(dt){
+  const gh = groundH(drone.x, drone.s), k = 1 - Math.exp(-4 * dt);
+  drone.camS += (drone.s - 24 - drone.camS) * k; drone.camY += (gh + 20 - drone.camY) * k;
+  camera.position.set(drone.x * 0.85, drone.camY, -drone.camS);
+  camera.lookAt(drone.x, gh, -drone.s);
+  sky.position.copy(camera.position);
+  sun.position.set(drone.x + 55, gh + 50, -drone.s + 25); sun.target.position.set(drone.x, gh, -drone.s);
+}
+function setSpawnHere(){ marker = {s: drone.s, x: drone.x}; markerG.position.copy(previewG.position); markerG.visible = true; closeDrone(); respawn(); toast('Spawn set · <b>R</b> / <b>Y</b> to drop in here again', 2.5); }
+function clearSpawn(){ marker = null; markerG.visible = false; closeDrone(); startRun(); }
+function spawnSpeed(d){ spawnMph = THREE.MathUtils.clamp(spawnMph + d, 0, 60); try { localStorage.setItem('roseline_spawn', spawnMph); } catch (e) {} if (drone) droneText(); else toast(`Spawn speed <b>${spawnMph} mph</b>`, 1.2); }
+function respawn(){
+  if (state !== 'play' || !marker){ startRun(); return; }
+  Object.assign(p, {s: marker.s, x: marker.x, y: groundH(marker.x, marker.s), vy: 0, speed: spawnMph / 1.5, heading: 0, travel: 0, air: false, grind: null, press: null, bspin: 0,
+    loading: false, load: 0, crash: 0, wobble: 0, hiking: false, stuck: 0, spin: 0, flip: 0, spinV: 0, flipV: 0, L: 0, Lf: 0, wind: 0, fwind: 0,
+    hopFrom: null, railBlocked: null, steerS: 0, switch: false, omega: 0, skid: 0, rdSpin: 0, rdFlip: 0});
+  visYaw = 0; visFlip = 0; lean = 0; camInit = false; restoreSkis(); mult = 1;
+  if (paused) togglePause();
+}
+function flipStance(){
+  if (state !== 'play' || p.air || p.grind || p.press || p.crash > 0) return;
+  p.switch = !p.switch; p.speed *= 0.95;
+}
+
+// ---------- Ragdoll crashes, and yard sales where your skis fly off ----------
+let rd = null;
+const looseSki = [0, 1].map(i => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 1.75), [skiSideMat, skiSideMat, new THREE.MeshLambertMaterial({map: skiTex[i]}), skiBaseMat, skiSideMat, skiSideMat]);
+  m.visible = false; m.castShadow = true; scene.add(m);
+  return {m, v: new THREE.Vector3(), w: new THREE.Vector3(), on: false};
+});
+function startRagdoll(msg){
+  const r = TW.ragdoll, R = Math.PI / 180;
+  rd = {t: 0, ax: 0, az: 0, seed: Math.random() * 10,
+    vx: (-(p.rdFlip || 0) * R * 0.7 + (Math.random() - 0.5) * 5) * r,
+    vz: (p.crashSide * (2.5 + Math.random() * 3.5) + (p.rdSpin || 0) * R * 0.12) * r};
+  p.crash = 1.9 * (0.7 + 0.3 * r);
+  if (RIDE === 'ski' && r >= 0.5 && (Math.abs(p.rdFlip || 0) > 150 || /Yard|Flat|back/.test(msg) || Math.random() < 0.3 * r)) ejectSkis();
+  p.rdSpin = p.rdFlip = 0;
+}
+function ejectSkis(){
+  const wp = new THREE.Vector3(), wq = new THREE.Quaternion();
+  player.getWorldQuaternion(wq);
+  looseSki.forEach((ls, i) => {
+    boots[i].getWorldPosition(wp);
+    ls.m.position.copy(wp); ls.m.quaternion.copy(wq); ls.m.visible = true; ls.on = true;
+    ls.v.set(Math.sin(p.travel) * p.speed * 0.7 + (Math.random() - 0.5) * 4, 3 + Math.random() * 4 * TW.ragdoll, -Math.cos(p.travel) * p.speed * 0.7 + (Math.random() - 0.5) * 3);
+    ls.w.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 14);
+  });
+  for (const s of skiParts) s.visible = false;
+}
+function restoreSkis(){
+  for (const ls of looseSki){ ls.on = false; ls.m.visible = false; }
+  if (RIDE === 'ski') for (const s of skiParts) s.visible = true;
+  rd = null;
+}
+window.__rdReset = restoreSkis;
+function updateLooseSkis(dt){
+  for (const ls of looseSki){
+    if (!ls.on) continue;
+    const m = ls.m;
+    ls.v.y -= G * dt; m.position.addScaledVector(ls.v, dt);
+    m.rotation.x += ls.w.x * dt; m.rotation.y += ls.w.y * dt; m.rotation.z += ls.w.z * dt;
+    const gh = groundH(m.position.x, -m.position.z) + 0.03;
+    if (m.position.y < gh){
+      m.position.y = gh;
+      if (ls.v.y < -1.5){ ls.v.y *= -0.3; ls.v.x *= 0.75; ls.v.z *= 0.75; ls.w.multiplyScalar(0.55); }
+      else {   // sliding: settle flat on the snow and slow down
+        ls.v.y = 0; const f = Math.exp(-1.8 * dt); ls.v.x *= f; ls.v.z *= f; ls.w.multiplyScalar(Math.exp(-6 * dt));
+        m.rotation.x += (Math.round(m.rotation.x / Math.PI) * Math.PI - m.rotation.x) * (1 - Math.exp(-8 * dt));
+        m.rotation.z += (Math.round(m.rotation.z / Math.PI) * Math.PI - m.rotation.z) * (1 - Math.exp(-8 * dt));
+      }
+    }
+  }
+}
+function ragdollPose(dt){
+  let bump = 0;
+  if (p.crash > 0 && rd){
+    rd.t += dt;
+    const tumbleT = 0.75 * (0.6 + 0.4 * TW.ragdoll);
+    if (rd.t < tumbleT){ rd.ax += rd.vx * dt; rd.az += rd.vz * dt; rd.vx *= Math.exp(-2.2 * dt); rd.vz *= Math.exp(-2.2 * dt); }
+    else {
+      const T = 2 * Math.PI, k = 1 - Math.exp(-5 * dt);
+      rd.ax += (Math.round(rd.ax / T) * T - rd.ax) * k; rd.az += (Math.round(rd.az / T) * T - rd.az) * k;
+    }
+    trickG.rotation.x += rd.ax; trickG.rotation.z += rd.az;
+    const fl = TW.ragdoll * Math.exp(-1.6 * rd.t), w = rd.t * 17 + rd.seed;
+    bump = 0.3 * Math.min(1, Math.abs(Math.sin(rd.ax)) + Math.abs(Math.sin(rd.az))) * Math.exp(-2 * rd.t);
+    for (let i = 0; i < 2; i++){
+      hips[i].rotation.x += Math.sin(w + i * 2.1) * 0.9 * fl; hips[i].rotation.z += Math.sin(w * 0.7 + i) * 0.45 * fl;
+      knees[i].rotation.x += Math.sin(w * 1.3 + i) * 0.7 * fl;
+      arms[i].rotation.x += Math.sin(w * 1.1 + i * 1.7) * 1.6 * fl; arms[i].rotation.z += Math.cos(w * 0.9 + i * 2.5) * (i ? 1 : -1) * fl;
+    }
+    upper.rotation.x += Math.sin(w * 0.8) * 0.4 * fl;
+  }
+  trickG.position.y = 0.9 + bump;
+  updateLooseSkis(dt);
+}
+
+// ---------- Replay editor: the last 20 seconds, with slow-mo and camera angles ----------
+const REC = {frames: [], objs: [], lastT: -1};
+player.traverse(o => REC.objs.push(o));
+for (const ls of looseSki) REC.objs.push(ls.m);
+const REC_N = REC.objs.length;
+function snapshot(){
+  const d = new Float32Array(REC_N * 7 + 7), vis = new Uint8Array(REC_N);
+  let k = 0;
+  for (let i = 0; i < REC_N; i++){
+    const o = REC.objs[i]; vis[i] = o.visible ? 1 : 0;
+    d[k++] = o.position.x; d[k++] = o.position.y; d[k++] = o.position.z;
+    d[k++] = o.quaternion.x; d[k++] = o.quaternion.y; d[k++] = o.quaternion.z; d[k++] = o.quaternion.w;
+  }
+  d[k++] = camera.position.x; d[k++] = camera.position.y; d[k++] = camera.position.z;
+  d[k++] = camera.quaternion.x; d[k++] = camera.quaternion.y; d[k++] = camera.quaternion.z; d[k++] = camera.quaternion.w;
+  return {d, vis};
+}
+function recordFrame(t){
+  if (t - REC.lastT < 1 / 30) return;
+  REC.lastT = t;
+  const f = snapshot(); f.t = t; f.trick = trickEl.classList.contains('show') && !trickEl.classList.contains('bad') ? trickEl.innerHTML : (trickEl.classList.contains('show') ? '<span class="rpBad">' + trickEl.textContent + '</span>' : '');
+  REC.frames.push(f);
+  while (REC.frames.length && t - REC.frames[0].t > 20) REC.frames.shift();
+}
+const _qa = [0, 0, 0, 1], _qb = [0, 0, 0, 1];
+function applySnap(a, b, u, withCam){
+  const A = a.d, B = b ? b.d : a.d;
+  for (let i = 0, k = 0; i < REC_N; i++, k += 7){
+    const o = REC.objs[i];
+    o.visible = !!a.vis[i];
+    o.position.set(A[k] + (B[k] - A[k]) * u, A[k + 1] + (B[k + 1] - A[k + 1]) * u, A[k + 2] + (B[k + 2] - A[k + 2]) * u);
+    THREE.Quaternion.slerpFlat(_qa, 0, A, k + 3, B, k + 3, u);
+    o.quaternion.set(_qa[0], _qa[1], _qa[2], _qa[3]);
+  }
+  if (withCam){
+    const k = REC_N * 7;
+    camera.position.set(A[k] + (B[k] - A[k]) * u, A[k + 1] + (B[k + 1] - A[k + 1]) * u, A[k + 2] + (B[k + 2] - A[k + 2]) * u);
+    THREE.Quaternion.slerpFlat(_qb, 0, A, k + 3, B, k + 3, u);
+    camera.quaternion.set(_qb[0], _qb[1], _qb[2], _qb[3]);
+  }
+}
+let replay = null;
+const RP_CAMS = [['follow', 'Follow'], ['side', 'Filmer'], ['tripod', 'Tripod'], ['orbit', 'Orbit']], RP_SPEEDS = [1, 0.5, 0.25, 0.1];
+function openReplay(){
+  if (replay || drone || REC.frames.length < 15){ if (!replay) toast('Ride a bit first, then watch the replay', 1.6); return; }
+  const F = REC.frames, t0 = F[0].t, t1 = F[F.length - 1].t;
+  replay = {t0, t1, t: Math.max(t0, t1 - 8), playing: true, speed: 1, cam: 'follow', orbit: 0, tripod: null, live: snapshot(), wasPaused: paused};
+  document.body.classList.add('replayOn'); renderReplayBar();
+}
+function closeReplay(){
+  if (!replay) return;
+  applySnap(replay.live, null, 0, true);
+  replay = null; document.body.classList.remove('replayOn');
+}
+function rpFrameAt(t){
+  const F = REC.frames; let lo = 0, hi = F.length - 1;
+  while (hi - lo > 1){ const m = (lo + hi) >> 1; if (F[m].t <= t) lo = m; else hi = m; }
+  const a = F[lo], b = F[hi], u = b.t > a.t ? THREE.MathUtils.clamp((t - a.t) / (b.t - a.t), 0, 1) : 0;
+  return {a, b, u};
+}
+const _rp = new THREE.Vector3();
+function updateReplay(dt){
+  const r = replay;
+  if (Math.abs(pad.x) > 0.25){ r.t += pad.x * dt * 2.5; r.playing = false; }
+  if (r.playing){ r.t += dt * r.speed; if (r.t >= r.t1) r.t = r.t0; }
+  r.t = THREE.MathUtils.clamp(r.t, r.t0, r.t1);
+  const {a, b, u} = rpFrameAt(r.t);
+  applySnap(a, b, u, r.cam === 'follow');
+  const pp = player.position;
+  if (r.cam !== 'follow'){
+    if (r.cam === 'orbit'){ r.orbit += dt * 0.5; _rp.set(pp.x + Math.sin(r.orbit) * 7, pp.y + 2.6, pp.z + Math.cos(r.orbit) * 7); }
+    else if (r.cam === 'side') _rp.set(pp.x + 9, pp.y + 2.2, pp.z + 2);
+    else { if (!r.tripod) r.tripod = new THREE.Vector3(pp.x + 10, pp.y + 3, pp.z - 14); _rp.copy(r.tripod); }
+    _rp.y = Math.max(_rp.y, groundH(_rp.x, -_rp.z) + 1.5);
+    camera.position.copy(_rp); camera.lookAt(pp.x, pp.y + 1, pp.z);
+  }
+  sky.position.copy(camera.position);
+  const tr = document.getElementById('rpTrick'); const html = TW.names ? (a.trick || '') : '';
+  if (tr.dataset.h !== html){ tr.dataset.h = html; tr.innerHTML = html; tr.classList.toggle('show', !!html); }
+  const sl = document.getElementById('rpSlider'); sl.value = Math.round((r.t - r.t0) / Math.max(0.01, r.t1 - r.t0) * 1000);
+  document.getElementById('rpTime').textContent = (r.t - r.t1).toFixed(1) + 's';
+  document.getElementById('rpPlay').textContent = r.playing ? '❚❚' : '▶';
+}
+function renderReplayBar(){
+  const r = replay; if (!r) return;
+  document.getElementById('rpSpeeds').innerHTML = RP_SPEEDS.map(s => `<button class="rpB${r.speed === s ? ' on' : ''}" data-sp="${s}">${s === 1 ? '1x' : s === 0.5 ? '½x' : s === 0.25 ? '¼x' : '⅒x'}</button>`).join('');
+  document.getElementById('rpCams').innerHTML = RP_CAMS.map(([id, n]) => `<button class="rpB${r.cam === id ? ' on' : ''}" data-cam="${id}">${n}</button>`).join('');
+  document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { replay.speed = +b.dataset.sp; renderReplayBar(); });
+  document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { replay.cam = b.dataset.cam; replay.tripod = null; renderReplayBar(); });
+}
+function rpCycleCam(){ const i = RP_CAMS.findIndex(c => c[0] === replay.cam); replay.cam = RP_CAMS[(i + 1) % RP_CAMS.length][0]; replay.tripod = null; renderReplayBar(); }
+function rpSpeed(d){ const i = RP_SPEEDS.indexOf(replay.speed); replay.speed = RP_SPEEDS[THREE.MathUtils.clamp(i - d, 0, RP_SPEEDS.length - 1)]; renderReplayBar(); }
+document.getElementById('rpPlay').onclick = () => { replay.playing = !replay.playing; };
+document.getElementById('rpExit').onclick = closeReplay;
+document.getElementById('rpSlider').oninput = e => { replay.t = replay.t0 + (+e.target.value / 1000) * (replay.t1 - replay.t0); replay.playing = false; };
+document.getElementById('tweaksBtn').onclick = openTweaks;
+document.getElementById('tweaksClose').onclick = closeTweaks;
+document.getElementById('tweaks').addEventListener('keydown', e => e.stopPropagation());
+addEventListener('keydown', e => {
+  if (e.code === 'F4'){ e.preventDefault(); e.stopImmediatePropagation(); tweaksOpen() ? closeTweaks() : openTweaks(); return; }
+  if (e.repeat) return;
+  if (replay){
+    e.stopImmediatePropagation();
+    if (e.code === 'Space'){ replay.playing = !replay.playing; e.preventDefault(); }
+    if (e.code === 'ArrowLeft'){ replay.t -= 0.5; replay.playing = false; }
+    if (e.code === 'ArrowRight'){ replay.t += 0.5; replay.playing = false; }
+    if (e.code === 'Digit1') replay.speed = 1; if (e.code === 'Digit2') replay.speed = 0.5; if (e.code === 'Digit3') replay.speed = 0.25; if (e.code === 'Digit4') replay.speed = 0.1;
+    if (e.code === 'KeyC') rpCycleCam();
+    if (e.code === 'Escape' || e.code === 'KeyV') closeReplay();
+    renderReplayBar(); return;
+  }
+  if (drone){
+    e.stopImmediatePropagation(); keys[e.code] = true;
+    if (e.code === 'Enter' || e.code === 'Space') setSpawnHere();
+    else if (e.code === 'Escape' || e.code === 'KeyM') closeDrone();
+    else if (e.code === 'Backspace') clearSpawn();
+    else if (e.code === 'BracketLeft') spawnSpeed(-5); else if (e.code === 'BracketRight') spawnSpeed(5);
+    return;
+  }
+  if (e.code === 'KeyV' && (state === 'play' || state === 'finished')) openReplay();
+  if (state !== 'play') return;
+  if (e.code === 'KeyM') openDrone();
+  if (e.code === 'KeyG') flipStance();
+  if (e.code === 'BracketLeft') spawnSpeed(-5);
+  if (e.code === 'BracketRight') spawnSpeed(5);
+}, true);
+applyTweaks();
 setRide(RIDE);
 let clockT = 0, lastT = performance.now();
 resetRun();
 function frame(now){
   const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
   pollPad();
+  if (replay){ updateReplay(dt); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (!paused){
     clockT += dt;
-    if (state !== 'menu'){
+    if (drone) updateDrone(dt);
+    else if (state !== 'menu'){
       // sub-step physics for stability
       const n = Math.ceil(dt / 0.01);
       for (let i = 0; i < n; i++) step(dt / n);
     } else step(0.0001);
-    if (lockerOpen) lockerCamera(clockT); else updateCamera(state === 'menu' ? 1 : dt);
+    if (lockerOpen) lockerCamera(clockT); else if (drone) droneCamera(dt); else updateCamera(state === 'menu' ? 1 : dt);
     updateChairs(clockT);
     updateSnow(dt, clockT);
     updateSpray(dt);
@@ -2515,6 +2887,7 @@ function frame(now){
       chargeSpin.textContent = Math.abs(p.wind) > 0.08 ? (p.wind > 0 ? 'wind ↻' : '↺ wind') : (Math.abs(p.fwind) > 0.08 ? (p.fwind > 0 ? 'front flip' : 'back flip') : 'POP');
     }
   }
+  if ((state === 'play' || state === 'finished') && !paused && !drone) recordFrame(clockT);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -2522,7 +2895,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {pollPad, setCtrl, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
