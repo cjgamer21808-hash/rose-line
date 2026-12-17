@@ -162,6 +162,22 @@
     .overlay h1{font-size:44px;letter-spacing:4px} .overlay p{font-size:14px} .keys{font-size:12px;margin-top:8px} .overlay .btn{margin-top:12px;padding:10px 30px}
     #stats{font-size:16px}
   }
+  #menuBtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,14,34,.55);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer;display:none}
+  body.playing #menuBtn{display:block}
+  body.droneOn #menuBtn, body.replayOn #menuBtn, body.panelOpen #menuBtn, body.paused #menuBtn{display:none !important}
+  #pauseMenu{position:fixed;inset:0;z-index:28;display:none;align-items:center;justify-content:center;background:rgba(8,10,26,.55);overflow:auto;padding:12px;box-sizing:border-box}
+  body.paused #pauseMenu{display:flex}
+  body.panelOpen #pauseMenu, body.replayOn #pauseMenu, body.droneOn #pauseMenu{display:none !important}
+  .pmBox{background:rgba(14,18,42,.94);color:#fff;border-radius:22px;padding:18px 22px;width:min(560px,100%);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4);margin:auto}
+  .pmHead{display:flex;align-items:baseline;justify-content:center;gap:12px} .pmHead h2{margin:0 0 8px;font-size:30px;letter-spacing:2px}
+  .pmMap{font-size:13px;font-weight:800;color:#3ddc84}
+  .pmBig{width:100%;background:#ff4f8a;color:#fff;border:none;border-radius:999px;font-size:20px;font-weight:900;padding:12px;cursor:pointer;margin:4px 0 8px}
+  .pmRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+  .pmB{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
+  .pmLbl{font-size:11px;font-weight:900;letter-spacing:1.5px;opacity:.7;margin-top:10px}
+  .pmKeys{font-size:11px;opacity:.55;margin-top:12px}
+  body.touch .pmCtrl{display:none}
+  #pauseMenu button.padFocus{outline:3px solid #ffd36b;outline-offset:2px}
   #paused{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:42px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none}
 </style>
 </head>
@@ -203,6 +219,24 @@
   </div>
 </div>
 <div id="paused" class="hidden">PAUSED</div>
+<button id="menuBtn" title="Menu (Esc)">☰ MENU</button>
+<div id="pauseMenu">
+  <div class="pmBox">
+    <div class="pmHead"><h2>PAUSED</h2><span class="pmMap" id="pmMapName"></span></div>
+    <button class="pmBig" id="pmResume">▶ RESUME</button>
+    <div class="pmRow"><button class="pmB" id="pmRespawn">↺ RESPAWN</button><button class="pmB" id="pmTop">⇧ RESTART FROM TOP</button></div>
+    <div class="pmLbl">MAP</div>
+    <div class="pmRow"><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button></div>
+    <div class="pmLbl">RIDE ON</div>
+    <div class="pmRow"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
+    <div class="pmLbl pmCtrl">CONTROLS</div>
+    <div class="pmRow pmCtrl"><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
+    <div class="pmLbl">MORE</div>
+    <div class="pmRow"><button class="pmB" id="pmLocker">👕 LOCKER (SKINS)</button><button class="pmB" id="pmTweaks">⚙ TWEAK MENU</button><button class="pmB" id="pmBook">📖 TRICK BOOK</button></div>
+    <div class="pmRow"><button class="pmB" id="pmReplay">🎬 REPLAY</button><button class="pmB" id="pmDrone">🛸 DRONE SPAWN</button><button class="pmB" id="pmQuit">⌂ MAIN MENU</button></div>
+    <div class="pmKeys">Esc / P / Start to resume · 🎮 D-pad to move, A to pick, B to go back</div>
+  </div>
+</div>
 <div id="droneHud"></div>
 <div id="rpTrick"></div>
 <div id="replayBar">
@@ -1403,7 +1437,24 @@ function pressIn(){
   return null;
 }
 function $id(id){ return document.getElementById(id); }
-function togglePause(){ paused = !paused; document.getElementById('paused').classList.toggle('hidden', !paused); }
+function togglePause(){
+  paused = !paused;
+  document.body.classList.toggle('paused', paused && state === 'play');
+  if (paused){ pmFocus = -1; pmMark(); }
+}
+let pmFocus = -1;
+const pmButtons = () => [...document.querySelectorAll('#pauseMenu button')].filter(b => b.offsetParent);
+function pmMark(){ pmButtons().forEach((b, i) => b.classList.toggle('padFocus', i === pmFocus)); }
+function pmMove(d){ const list = pmButtons(); if (!list.length) return; pmFocus = pmFocus < 0 ? 0 : (pmFocus + d + list.length) % list.length; pmMark(); }
+const panelOpen = () => document.body.classList.contains('panelOpen');
+function closePanels(){ if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
+function quitToMenu(){
+  if (paused) togglePause();
+  document.body.classList.remove('paused', 'playing');
+  resetRun(); state = 'menu'; camInit = false;
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('finish').classList.add('hidden');
+}
 addEventListener('keydown', e => {
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -1415,8 +1466,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyH'){ document.getElementById('help').classList.toggle('hidden'); document.getElementById('helpJib').classList.toggle('hidden'); }
   if (e.code === 'KeyP') togglePause();
 });
-function openBook(){ renderBook(); document.getElementById('book').classList.add('show'); if (state === 'play' && !paused) togglePause(); }
-function closeBook(){ document.getElementById('book').classList.remove('show'); }
+function openBook(){ renderBook(); document.getElementById('book').classList.add('show'); if (state === 'play' && !paused) togglePause(); document.body.classList.add('panelOpen'); }
+function closeBook(){ document.getElementById('book').classList.remove('show'); document.body.classList.remove('panelOpen'); }
 addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat){ const b = document.getElementById('book'); b.classList.contains('show') ? closeBook() : openBook(); } if (e.code === 'Escape') closeBook(); });
 document.getElementById('bookBtn').onclick = openBook;
 for (const b of document.querySelectorAll('.rideBtn')) b.onclick = () => setRide(b.dataset.ride);
@@ -1454,6 +1505,14 @@ function pollPad(){
   const edge = k => now[k] && !padPrev[k];
   if (replay){ if (edge('a')) replay.playing = !replay.playing; if (edge('bb') || edge('back')) closeReplay(); if (edge('x')) rpCycleCam(); if (edge('lb')) rpSpeed(-1); if (edge('rb')) rpSpeed(1); padPrev = now; return; }
   if (drone){ if (edge('a')) setSpawnHere(); else if (edge('bb') || edge('du')) closeDrone(); else if (edge('x')) clearSpawn(); if (edge('dl')) spawnSpeed(-5); if (edge('dr')) spawnSpeed(5); padPrev = now; return; }
+  if (panelOpen()){ if (edge('bb') || edge('start')) closePanels(); padPrev = now; return; }
+  if (paused && state === 'play'){
+    if (edge('du') || edge('dl')) pmMove(-1);
+    if (edge('dd') || edge('dr')) pmMove(1);
+    if (edge('a')){ const list = pmButtons(); (list[pmFocus] || document.getElementById('pmResume')).click(); }
+    if (edge('bb') || edge('start')) togglePause();
+    padPrev = now; return;
+  }
   if (edge('back') && (state === 'play' || state === 'finished')) openReplay();
   if (state === 'play'){ if (edge('du')) openDrone(); if (edge('dd')) flipStance(); if (edge('dl')) spawnSpeed(-5); if (edge('dr')) spawnSpeed(5); }
   if (now.a && !padPrev.a){ if (state !== 'play') startRun(); else startLoad(); }
@@ -1471,7 +1530,7 @@ function pollPad(){
 
 function startRun(){
   resetRun();
-  state = 'play'; paused = false;
+  state = 'play'; paused = false; document.body.classList.remove('paused');
   document.body.classList.add('playing');
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('finish').classList.add('hidden');
@@ -2567,8 +2626,8 @@ function renderLocker(){
   inp.oninput = () => { skin.print = inp.value; applySkin(); };
   inp.onkeydown = e => e.stopPropagation();
 }
-function openLocker(){ lockerOpen = true; renderLocker(); document.getElementById('locker').classList.add('show'); document.getElementById('menu').classList.add('hidden'); }
-function closeLocker(){ lockerOpen = false; document.getElementById('locker').classList.remove('show'); if (state === 'menu') document.getElementById('menu').classList.remove('hidden'); }
+function openLocker(){ lockerOpen = true; renderLocker(); document.getElementById('locker').classList.add('show'); document.getElementById('menu').classList.add('hidden'); if (state === 'play' && !paused) togglePause(); document.body.classList.add('panelOpen'); }
+function closeLocker(){ lockerOpen = false; document.getElementById('locker').classList.remove('show'); if (state === 'menu') document.getElementById('menu').classList.remove('hidden'); document.body.classList.remove('panelOpen'); camInit = false; if (state === 'play' && paused) updateCamera(1); }
 document.getElementById('lockerBtn').onclick = openLocker;
 document.getElementById('lockerClose').onclick = closeLocker;
 // while the locker is open, the camera circles your rider so you can see the outfit
@@ -2622,12 +2681,12 @@ function renderTweaks(){
   });
 }
 function openTweaks(){
-  renderTweaks(); document.getElementById('tweaks').classList.add('show');
+  renderTweaks(); document.getElementById('tweaks').classList.add('show'); document.body.classList.add('panelOpen');
   if (state === 'menu') document.getElementById('menu').classList.add('hidden');
   tweaksPaused = state === 'play' && !paused; if (tweaksPaused) togglePause();
 }
 function closeTweaks(){
-  document.getElementById('tweaks').classList.remove('show');
+  document.getElementById('tweaks').classList.remove('show'); document.body.classList.remove('panelOpen');
   if (state === 'menu') document.getElementById('menu').classList.remove('hidden');
   if (tweaksPaused && paused) togglePause(); tweaksPaused = false;
 }
@@ -2890,6 +2949,22 @@ addEventListener('keydown', e => {
   if (e.code === 'BracketRight') spawnSpeed(5);
 }, true);
 applyTweaks();
+document.getElementById('pmMapName').textContent = '· ' + MAPS[MAP];
+document.getElementById('menuBtn').onclick = () => { if (state === 'play' && !paused) togglePause(); };
+document.getElementById('pmResume').onclick = () => { if (paused) togglePause(); };
+document.getElementById('pmRespawn').onclick = () => { respawn(); if (paused) togglePause(); };
+document.getElementById('pmTop').onclick = () => startRun();
+document.getElementById('pmLocker').onclick = openLocker;
+document.getElementById('pmTweaks').onclick = openTweaks;
+document.getElementById('pmBook').onclick = openBook;
+document.getElementById('pmReplay').onclick = openReplay;
+document.getElementById('pmDrone').onclick = () => { if (paused) togglePause(); openDrone(); };
+document.getElementById('pmQuit').onclick = quitToMenu;
+addEventListener('keydown', e => {
+  if (e.code !== 'Escape' || e.repeat || replay || drone) return;
+  if (panelOpen()){ closePanels(); e.stopImmediatePropagation(); return; }
+  if (state === 'play'){ togglePause(); e.stopImmediatePropagation(); }
+}, true);
 setRide(RIDE);
 let clockT = 0, lastT = performance.now();
 resetRun();
@@ -2949,6 +3024,7 @@ function frame(now){
       chargeSpin.textContent = Math.abs(p.wind) > 0.08 ? (p.wind > 0 ? 'wind ↻' : '↺ wind') : (Math.abs(p.fwind) > 0.08 ? (p.fwind > 0 ? 'front flip' : 'back flip') : 'POP');
     }
   }
+  if (paused && lockerOpen){ clockT += dt; lockerCamera(clockT); }
   if ((state === 'play' || state === 'finished') && !paused && !drone) recordFrame(clockT);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
