@@ -184,6 +184,14 @@
   .bpCredits{font-size:20px;font-weight:900;color:#7ad7ff}
   .bpClose{background:#3ddc84;color:#0c1026;border:none;border-radius:999px;font-weight:900;padding:9px 18px;font-size:15px;cursor:pointer}
   #shopBody, #passBody{overflow:auto;padding:14px 18px 20px;flex:1}
+  .pkNote{background:rgba(61,220,132,.14);border:2px solid rgba(61,220,132,.5);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
+  .pkNew{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+  .pkB{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;text-align:left;font-weight:900;font-size:15px;cursor:pointer}
+  .pkB:hover{border-color:#ffd36b} .pkB small{display:block;font-weight:600;font-size:12px;opacity:.65;margin-top:3px}
+  .pkList{display:flex;flex-direction:column;gap:8px}
+  .pkRow{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 10px;flex-wrap:wrap}
+  .pkRow.cur{border-color:#3ddc84} .pkName{flex:1;min-width:160px} .pkName small{display:block;font-size:11px;opacity:.65}
+  .pkBuild{background:#3ddc84 !important;color:#0c1026 !important;border-color:#3ddc84 !important}
   .bigPanel h3{margin:4px 0 10px;color:#ffd36b;font-size:15px} .bigPanel .note{font-size:12px;opacity:.65;margin-top:14px}
   .shFeat{background:rgba(255,79,138,.12);border-radius:16px;padding:10px 12px;margin-bottom:12px}
   .shTabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
@@ -272,9 +280,9 @@
     <button class="pmBig" id="pmResume">▶ RESUME</button>
     <div class="pmRow"><button class="pmB" id="pmRespawn">↺ RESPAWN</button><button class="pmB" id="pmTop">⇧ RESTART FROM TOP</button></div>
     <div class="pmLbl">MAP</div>
-    <div class="pmRow"><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="build">🛠 MY PARK</button></div>
+    <div class="pmRow"><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="parks">🛠 MY PARKS</button></div>
     <div class="pmLbl">RIDE ON</div>
-    <div class="pmRow"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
+    <div class="pmRow"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="board">🏂 SNOWBOARD</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
     <div class="pmLbl pmCtrl">CONTROLS</div>
     <div class="pmRow pmCtrl"><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
     <div class="pmLbl">MORE</div>
@@ -303,6 +311,7 @@
 </div>
 <div id="shop" class="bigPanel"><div class="bpHead"><h2>🛒 Shop</h2><span id="shopCredits" class="bpCredits"></span><button class="bpClose" id="shopClose">DONE ✓</button></div><div id="shopBody"></div></div>
 <div id="pass" class="bigPanel"><div class="bpHead"><h2>🎟 Season Pass <small>Season 1 · First Tracks</small></h2><button class="bpClose" id="passClose">DONE ✓</button></div><div id="passBody"></div></div>
+<div id="parks" class="bigPanel"><div class="bpHead"><h2>🛠 My Parks</h2><button class="bpClose" id="parksClose">DONE ✓</button></div><div id="parksBody"></div></div>
 <div id="tweaks">
   <div class="lockHead"><h2>Tweak Menu</h2><button id="tweaksClose">DONE ✓</button></div>
   <div id="tweaksBody"></div>
@@ -373,9 +382,9 @@
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
     <span class="clOnly">🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab</span><span class="jbOnly">🎮 <b>Left stick</b> skis · <b>right stick</b> winds your shoulders · <b>trigger</b> pops · <b>LB/RB</b> grab</span>
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
-  <div class="ridePick mapPick"><span class="ctrlLbl">MAP</span><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="build">🛠 MY PARK</button></div>
+  <div class="ridePick mapPick"><span class="ctrlLbl">MAP</span><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="parks">🛠 MY PARKS</button></div>
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
-  <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
+  <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="board">🏂 SNOWBOARD</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
   <div class="ridePick"><button class="linkBtn econBtn" id="passBtn">🎟 SEASON PASS · <span id="passBtnTxt"></span></button><button class="linkBtn econBtn" id="shopBtn">🛒 SHOP · <span id="shopBtnTxt"></span></button></div>
   <button class="linkBtn" id="buildBtn">🛠 CREATIVE MODE: BUILD YOUR OWN PARK</button>
@@ -555,10 +564,31 @@ function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
 
 // ======================= THE PARK LAYOUT =======================
 // Three maps: 'mixed' (The Mountain), 'jumps' (Jump Park), 'rails' (Rail Garden). The choice is saved and the page reloads to build it.
-const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden', build: 'My Park'};
+const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden'};
+// Your own parks: creative mode builds only ever go into these, so the real maps never change.
+// Each park starts from a base layout ('build' = an empty mountain, or a copy of one of the maps) plus your changes.
+let PARKS = [];
+try { PARKS = JSON.parse(localStorage.getItem('roseline_parks') || '[]'); } catch (e) {}
 let MAP = 'mixed';
 try { MAP = localStorage.getItem('roseline_map') || 'mixed'; } catch (e) {}
-if (!MAPS[MAP]) MAP = 'mixed';
+// older versions saved builds straight onto the maps: move each of those into its own park and put the map back the way it was
+try {
+  for (const m of ['mixed', 'jumps', 'rails', 'build']){
+    const k = 'roseline_build_' + m, d = JSON.parse(localStorage.getItem(k) || 'null');
+    if (d && ((d.added || []).length || (d.removed || []).length)){
+      const id = Date.now().toString(36) + m;
+      PARKS.push({id, name: m === 'build' ? 'My Park' : MAPS[m] + ' Remix', base: m});
+      localStorage.setItem('roseline_build_park:' + id, JSON.stringify(d));
+      if (MAP === 'build') MAP = 'park:' + id;
+    }
+    localStorage.removeItem(k);
+  }
+  localStorage.setItem('roseline_parks', JSON.stringify(PARKS));
+} catch (e) {}
+let PARK = MAP.startsWith('park:') ? PARKS.find(pk => 'park:' + pk.id === MAP) || null : null;
+if (!PARK && !MAPS[MAP]) MAP = 'mixed';
+const LAYOUT = PARK ? PARK.base : MAP;            // which layout to build the mountain from
+const MAP_NAME = PARK ? PARK.name : MAPS[MAP];
 // Conner: this is where the course lives. Add, move, or resize anything here.
 // Jump sizes: S ≈ 2.2, M ≈ 3.4, L ≈ 4.8, XL ≈ 7.5, XXL = 10 (lip height).
 // Five lines: center jumps at x = 0, jib lines at x = ±15, and outer lines at x = ±30.
@@ -605,7 +635,7 @@ const fill = (x, from, to, menu) => {
 };
 
 // ---------- MAP 1: The Mountain (jumps, rails and the Big Air zone, all mixed together) ----------
-if (MAP === 'mixed'){
+if (LAYOUT === 'mixed'){
 // center line: jumps
 addRoller(0, 70, 1.6, 14, 7);
 S(0, 140);
@@ -685,7 +715,7 @@ for (const x of [-30, 30]) fill(x, 90, FLAT_START - 110, outerMenu);
 }
 
 // ---------- MAP 2: Jump Park (jump lines only, from small to XXL) ----------
-if (MAP === 'jumps'){
+if (LAYOUT === 'jumps'){
   const lenOf = h => h * Math.PI / (2 * lipAngle(h));
   const W = {2.2: 3.5, 3.4: 4.5, 4.8: 5, 7.5: 6.5, 10: 8};
   // gap from one lip to the next: clear the landing and runout, then enough room to line up and hit the next ramp
@@ -709,7 +739,7 @@ if (MAP === 'jumps'){
 }
 
 // ---------- MAP 3: Rail Garden (rails, boxes, pipes and kinks only) ----------
-if (MAP === 'rails'){
+if (LAYOUT === 'rails'){
   const LEN = {rail: [30, 70], box: [20, 42], pipe: [30, 60], rainbow: [25, 40], kinked: [40, 60], barrels: [18, 26]};
   const railLine = (x, from, to, menu, gapMin, gapMax, seed) => {
     const r = mulberry32(seed);
@@ -728,12 +758,12 @@ if (MAP === 'rails'){
 }
 
 // ---------- MAP 4: My Park (an empty mountain to build on in creative mode) ----------
-if (MAP === 'build') addRoller(0, 70, 1.4, 14, 7);
+if (LAYOUT === 'build') addRoller(0, 70, 1.4, 14, 7);
 
 // ---------- creative mode builds, saved per map ----------
 const BUILD_KEY = 'roseline_build_' + MAP;
 let BUILD = {added: [], removed: []};
-try { BUILD = {added: [], removed: [], ...JSON.parse(localStorage.getItem(BUILD_KEY) || '{}')}; } catch (e) {}
+if (PARK) try { BUILD = {added: [], removed: [], ...JSON.parse(localStorage.getItem(BUILD_KEY) || '{}')}; } catch (e) {}
 const JUMP_W = {2.2: 3.5, 3.4: 4.5, 4.8: 5, 7.5: 6.5, 10: 8};
 function featKey(f){
   if (f.kind === 'jump') return 'k:' + f.cx + ':' + f.s1.toFixed(2);
@@ -1101,7 +1131,7 @@ for (const b of buckets) bucketMeshes.push(buildBucketMesh(b));
 // ======================= TREES =======================
 const trees = [];
 const BUCKET = 20, treeBuckets = new Map();
-const LANES = {mixed: [0, -15, 15, -30, 30], jumps: [0, -23, 23, -35, 35], rails: [0, -12, 12, -26, 26], build: []}[MAP];
+const LANES = {mixed: [0, -15, 15, -30, 30], jumps: [0, -23, 23, -35, 35], rails: [0, -12, 12, -26, 26], build: []}[LAYOUT];
 function nearFeature(x, s){
   for (const lx of LANES) if (Math.abs(x - lx) < 6) return true;   // keep every riding lane clear of trees
   for (const k of kickers) if (Math.abs(x - k.cx) < k.w + 4 && s > k.s0 - 15 && s < (k.sE || k.s1) + 25) return true;
@@ -1127,7 +1157,7 @@ for (let i = 0; i < 2800; i++){
   addTree(x, s, 0.8 + rand() * 0.9);
 }
 // tree islands inside the run
-for (let i = 0; i < (MAP === 'build' ? 0 : 520); i++){
+for (let i = 0; i < (LAYOUT === 'build' ? 0 : 520); i++){
   const s = 60 + rand() * (FLAT_START - 120);
   const x = (rand() < 0.5 ? -1 : 1) * (rand() < 0.55 ? 21 + rand() * 2.5 : 35.5 + rand() * 2);   // tree islands between the lines
   if (nearFeature(x, s)) continue;
@@ -1535,19 +1565,48 @@ const blackMat = lam(0x15171f), alloy = lam(0xc3cad6), redMat = lam(0xe8353f);
   const brake = box(0.1, 0.02, 0.08, 0x15171f); brake.position.set(0, 0.08, 0.95); deckG.add(brake);
   scoot.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
+// ======================= SNOWBOARD =======================
+// a twin-tip board with an upturned nose and tail; the rider stands sideways on it (regular stance, left foot forward)
+const boardCanvas = document.createElement('canvas'); boardCanvas.width = 64; boardCanvas.height = 512;
+const boardTex = new THREE.CanvasTexture(boardCanvas); boardTex.colorSpace = THREE.SRGBColorSpace; boardTex.anisotropy = 4;
+const BW = 0.29, BL = 1.56;
+boardTex.repeat.set(1 / BW, 1 / BL); boardTex.offset.set(0.5, 0.5);
+const boardG = new THREE.Group(); boardG.visible = false; boardG.position.y = 0.035; boardG.rotation.y = Math.PI / 2; lower.add(boardG);
+{
+  const sh = new THREE.Shape(), hw = BW / 2, hl = BL / 2, rr = 0.13;
+  sh.moveTo(-hw, -hl + rr); sh.lineTo(-hw, hl - rr); sh.quadraticCurveTo(-hw, hl, -hw + rr, hl); sh.lineTo(hw - rr, hl); sh.quadraticCurveTo(hw, hl, hw, hl - rr);
+  sh.lineTo(hw, -hl + rr); sh.quadraticCurveTo(hw, -hl, hw - rr, -hl); sh.lineTo(-hw + rr, -hl); sh.quadraticCurveTo(-hw, -hl, -hw, -hl + rr);
+  const geo = new THREE.ExtrudeGeometry(sh, {depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 8, steps: 1});
+  geo.rotateX(-Math.PI / 2);
+  const pp = geo.attributes.position;
+  for (let i = 0; i < pp.count; i++){ const z = Math.abs(pp.getZ(i)); if (z > 0.6) pp.setY(i, pp.getY(i) + Math.pow((z - 0.6) / 0.18, 2) * 0.07); }   // kick up the nose and tail
+  geo.computeVertexNormals();
+  const board = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({map: boardTex}), lam(0x2a2d38)]); board.castShadow = true; boardG.add(board);
+  for (const z of [-0.27, 0.27]){   // bindings: baseplate, heel cup and highback (on the heel side)
+    const plate = rbox(0.24, 0.035, 0.15, 0.015, 0x2a2d38); plate.position.set(0, 0.04, z); boardG.add(plate);
+    const hb = rbox(0.035, 0.24, 0.15, 0.015, 0x2a2d38); hb.position.set(-0.12, 0.16, z); hb.rotation.z = 0.15; boardG.add(hb);
+    for (const dz of [-0.06, 0.06]){ const strap = rbox(0.2, 0.03, 0.035, 0.012, 0xffe14d); strap.position.set(0.01, 0.15 + (dz > 0 ? 0.05 : 0), z + dz); boardG.add(strap); }
+  }
+}
+// snowboard trick names: spins are Frontside / Backside, and some grabs have their own names
+function boardName(n){
+  return n.replace(/\bLeft\b/g, 'Frontside').replace(/\bRight\b/g, 'Backside').replace(/\bJapan\b/g, 'Method').replace(/\bSafety\b/g, 'Stalefish').replace(/\bBlunt\b/g, 'Melon');
+}
 let RIDE = 'ski';
 try { RIDE = localStorage.getItem('roseline_ride') || 'ski'; } catch (e) {}
+if (!['ski', 'scooter', 'board'].includes(RIDE)) RIDE = 'ski';
 function setRide(mode){
   RIDE = mode;
   try { localStorage.setItem('roseline_ride', mode); } catch (e) {}
-  const sc = mode === 'scooter';
-  scoot.visible = sc;
-  for (const m of skiParts) m.visible = !sc;
-  for (const pl of poles) pl.visible = !sc;
-  skiSides.forEach((sk, i) => sk.position.x = sc ? (i ? 0.07 : -0.07) : (i ? 0.15 : -0.15));
-  document.body.classList.toggle('scooter', sc);
+  const sc = mode === 'scooter', bd = mode === 'board';
+  scoot.visible = sc; boardG.visible = bd;
+  for (const m of skiParts) m.visible = mode === 'ski';
+  for (const pl of poles) pl.visible = mode === 'ski';
+  skiSides.forEach((sk, i) => sk.position.x = sc ? (i ? 0.07 : -0.07) : bd ? (i ? 0.27 : -0.27) : (i ? 0.15 : -0.15));
+  rig.rotation.y = bd ? -Math.PI / 2 : 0;   // snowboarders ride sideways
+  document.body.classList.toggle('scooter', sc); document.body.classList.toggle('board', bd);
   for (const b of document.querySelectorAll('.rideBtn')) b.classList.toggle('on', b.dataset.ride === mode);
-  const lbl = sc ? {gMute: 'BAR<br>SPIN', gJapan: 'WHIP', gIndy: 'NO<br>HAND', gTail: 'CAN<br>CAN'} : {gMute: 'MUTE', gJapan: 'JAPAN', gIndy: 'INDY', gTail: 'TAIL'};
+  const lbl = sc ? {gMute: 'BAR<br>SPIN', gJapan: 'WHIP', gIndy: 'NO<br>HAND', gTail: 'CAN<br>CAN'} : bd ? {gMute: 'MUTE', gJapan: 'METHOD', gIndy: 'INDY', gTail: 'TAIL'} : {gMute: 'MUTE', gJapan: 'JAPAN', gIndy: 'INDY', gTail: 'TAIL'};
   for (const id in lbl){ const el = document.getElementById(id); if (el) el.innerHTML = lbl[id]; }
 }
 
@@ -1708,7 +1767,7 @@ const pmButtons = () => [...document.querySelectorAll('#pauseMenu button')].filt
 function pmMark(){ pmButtons().forEach((b, i) => b.classList.toggle('padFocus', i === pmFocus)); }
 function pmMove(d){ const list = pmButtons(); if (!list.length) return; pmFocus = pmFocus < 0 ? 0 : (pmFocus + d + list.length) % list.length; pmMark(); }
 const panelOpen = () => document.body.classList.contains('panelOpen');
-function closePanels(){ for (const id of ['shop', 'pass']) if (document.getElementById(id).classList.contains('show')) closePanel(id); if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
+function closePanels(){ for (const id of ['shop', 'pass', 'parks']) if (document.getElementById(id).classList.contains('show')) closePanel(id); if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
 function quitToMenu(){
   if (paused) togglePause();
   document.body.classList.remove('paused', 'playing');
@@ -1734,7 +1793,8 @@ document.getElementById('bookBtn').onclick = openBook;
 for (const b of document.querySelectorAll('.rideBtn')) b.onclick = () => setRide(b.dataset.ride);
 for (const b of document.querySelectorAll('.ctrlBtn')) b.onclick = () => setCtrl(b.dataset.ctrl);
 for (const b of document.querySelectorAll('.mapBtn')){
-  b.classList.toggle('on', b.dataset.map === MAP);
+  b.classList.toggle('on', b.dataset.map === MAP || (b.dataset.map === 'parks' && !!PARK));
+  if (b.dataset.map === 'parks'){ b.onclick = () => openParks(false); continue; }
   b.onclick = () => { if (b.dataset.map === MAP) return; try { localStorage.setItem('roseline_map', b.dataset.map); } catch (e) {} document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30); };
 }
 setCtrl(CTRL);
@@ -1884,6 +1944,7 @@ function popup(name, pts, bad, m, note){
   popT = bad ? 1.4 : 2.0;
 }
 function award(name, pts, note, keepMult){
+  if (RIDE === 'board') name = boardName(name);
   // judges reward variety: the same trick again in one run is worth less each time
   const key = name.replace(' (tweaked)', '');
   const seen = runTricks.get(key) || 0;
@@ -2248,7 +2309,7 @@ function step(dt){
     if (pr && !p.press){ p.press = pr; p.pressT = 0; p.bspin = 0; }
     if (p.press){
       p.pressT += dt;
-      if (pr) p.bspin += -(JIB() ? ux : steer) * 320 / TW.stiff * dt;   // butter: turn the shoulders to swing the skis round
+      if (pr) p.bspin += -(JIB() ? ux : steer) * 320 / TW.stiff * (RIDE === 'board' ? 1.35 : 1) * dt;   // butter: turn the shoulders to swing the skis round
       else finishPress();
     }
   } else if (!p.air && p.press && !p.grind) finishPress();
@@ -2507,7 +2568,7 @@ function step(dt){
   upper.rotation.z = lean * 0.5;
   upper.rotation.y = (onSnow ? p.heading * 0.45 : 0) - lower.rotation.y * 0.85 + (p.air ? p.spinV * DEG * 0.03 : 0)
                    + (onSnow && (p.loading || JIB()) ? p.wind * 0.8 : 0)   // twist the shoulders against the spin to wind it up
-                   + shiftyVis * 0.9;
+                   + shiftyVis * 0.9 + (RIDE === 'board' ? 0.45 : 0);
 
   // skis flex: they bend under load, spring back on the pop, and shudder on a hard landing
   const flexT = onSnow ? (p.loading ? p.load * 0.14 : 0) + p.absorb * 0.4 : 0;
@@ -2930,6 +2991,7 @@ function applySkin(){
     t.needsUpdate = true;
     for (const cl of skiTexClones[si]) cl.needsUpdate = true;
   });
+  { const bg = boardCanvas.getContext('2d'); bg.clearRect(0, 0, 64, 512); drawSki(bg, 64, 512, skin.skis, 0); boardTex.needsUpdate = true; }
   try { localStorage.setItem('roseline_skin', JSON.stringify(skin)); } catch (e) {}
 }
 const thumbCache = {};
@@ -3072,6 +3134,52 @@ function closePanel(id){
   if (state === 'menu') document.getElementById('menu').classList.remove('hidden');
 }
 const openShop = () => openPanel('shop', renderShop), openPass = () => openPanel('pass', renderPass);
+// ---------- My Parks ----------
+let parksFromBuild = false;
+const BASE_NAME = {build: 'Empty mountain', mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden'};
+function saveParks(){ try { localStorage.setItem('roseline_parks', JSON.stringify(PARKS)); } catch (e) {} }
+function parkInfo(pk){ try { const d = JSON.parse(localStorage.getItem('roseline_build_park:' + pk.id) || '{}'); return `${(d.added || []).length} built · ${(d.removed || []).length} removed`; } catch (e) { return ''; } }
+function goPark(id, andBuild){
+  try { localStorage.setItem('roseline_map', 'park:' + id); if (andBuild) sessionStorage.setItem('roseline_openBuild', '1'); } catch (e) {}
+  document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30);
+}
+function newPark(base){
+  if (PARKS.length >= 12){ toast('You have 12 parks. Delete one to make room.', 2); return; }
+  const n = PARKS.filter(pk => pk.base === base).length + 1;
+  const name = (prompt('Name your park:', base === 'build' ? 'My Park ' + (PARKS.length + 1) : BASE_NAME[base] + ' Remix' + (n > 1 ? ' ' + n : '')) || '').trim().slice(0, 28);
+  if (!name) return;
+  const id = Date.now().toString(36);
+  PARKS.push({id, name, base}); saveParks(); goPark(id, true);
+}
+function renderParks(){
+  const cur = PARK ? PARK.id : null;
+  document.getElementById('parksBody').innerHTML =
+    (parksFromBuild ? `<div class="pkNote">🛠 Creative mode builds in <b>your own park</b>, so ${MAP_NAME} and the other maps never change. Start a new park, or pick one of yours.</div>` : '') +
+    `<h3>Start a new park</h3><div class="pkNew">
+      <button class="pkB" data-new="build">⬜ Empty mountain<small>build everything yourself</small></button>
+      <button class="pkB" data-new="mixed">🏔 Remix The Mountain<small>a copy you can change</small></button>
+      <button class="pkB" data-new="jumps">🚀 Remix Jump Park<small>a copy you can change</small></button>
+      <button class="pkB" data-new="rails">🛤 Remix Rail Garden<small>a copy you can change</small></button></div>` +
+    `<h3>Your parks</h3>` + (PARKS.length ? `<div class="pkList">${PARKS.map(pk => `<div class="pkRow${pk.id === cur ? ' cur' : ''}">
+      <div class="pkName"><b>${pk.name.replace(/</g, '')}</b><small>from ${BASE_NAME[pk.base]} · ${parkInfo(pk)}${pk.id === cur ? ' · riding now' : ''}</small></div>
+      <button class="pmB" data-ride="${pk.id}">⛷ RIDE</button><button class="pmB pkBuild" data-build="${pk.id}">🛠 BUILD</button>
+      <button class="pmB" data-ren="${pk.id}">✏</button><button class="pmB" data-del="${pk.id}">🗑</button></div>`).join('')}</div>`
+      : `<p class="note">No parks yet. Start one above!</p>`) +
+    `<p class="note">Parks save automatically on this device. The Mountain, Jump Park and Rail Garden always stay the same.</p>`;
+  const body = document.getElementById('parksBody');
+  body.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newPark(b.dataset.new));
+  body.querySelectorAll('[data-ride]').forEach(b => b.onclick = () => { if (b.dataset.ride === cur){ closePanel('parks'); if (state !== 'play') startRun(); else if (paused) togglePause(); } else goPark(b.dataset.ride, false); });
+  body.querySelectorAll('[data-build]').forEach(b => b.onclick = () => { if (b.dataset.build === cur){ closePanel('parks'); openBuild(); } else goPark(b.dataset.build, true); });
+  body.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const pk = PARKS.find(x => x.id === b.dataset.ren); const n = (prompt('Rename your park:', pk.name) || '').trim().slice(0, 28); if (n){ pk.name = n; saveParks(); renderParks(); } });
+  body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const pk = PARKS.find(x => x.id === b.dataset.del);
+    if (!confirm(`Delete "${pk.name}"? Everything you built there will be gone.`)) return;
+    PARKS = PARKS.filter(x => x !== pk); saveParks();
+    try { localStorage.removeItem('roseline_build_park:' + pk.id); localStorage.removeItem('roseline_best_park:' + pk.id); } catch (e) {}
+    if (pk.id === cur){ try { localStorage.setItem('roseline_map', 'mixed'); } catch (e) {} location.reload(); } else renderParks();
+  });
+}
+function openParks(fromBuild){ parksFromBuild = !!fromBuild; openPanel('parks', renderParks); }
 const isLocked = item => item.unlock && doneChallenges.size < item.unlock;
 const lockedFor = (key, it) => isLocked(it) || !owns(KEY_SLOT[key], it.id);
 const lockText = (key, it) => isLocked(it) ? '🔒 ' + it.unlock : lockLabel(KEY_SLOT[key], it.id);
@@ -3096,7 +3204,7 @@ function renderLocker(){
     `<h3>Back print</h3><input id="printText" maxlength="12" value="${(skin.print || '').replace(/"/g, '')}" placeholder="Your name">` +
     sw('printColor', 'Graphic and print color') + sw('pants', 'Pants') + tiles('pant', 'pantsPattern', PANT_PATTERNS, 'Pants pattern') + sw('beanie', 'Beanie') + sw('lens', 'Goggle lens') +
     sw('gloves', 'Gloves and gaiter') + sw('boots', 'Boots') + sw('skin', 'Skin tone') +
-    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${lockedFor('skis', d) ? ' locked' : ''}" data-ski="${d.id}"><img src="${thumb('ski', d.id)}" alt=""><b>${d.name}</b>${lockedFor('skis', d) ? `<small>${lockText('skis', d)}</small>` : ''}</button>`).join('')}</div>` +
+    `<h3>Ski and snowboard graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${lockedFor('skis', d) ? ' locked' : ''}" data-ski="${d.id}"><img src="${thumb('ski', d.id)}" alt=""><b>${d.name}</b>${lockedFor('skis', d) ? `<small>${lockText('skis', d)}</small>` : ''}</button>`).join('')}</div>` +
     sw('bar', 'Scooter bar') +
     `<p class="note">🔒 items: 💎 = buy in the Shop · 🎟 = Season Pass reward · numbers = finish that many challenges (${doneChallenges.size}/${CHALLENGES.length} done).</p>` +
     `<div class="lkLinks"><button class="pmB" id="lkShop">🛒 SHOP · 💎 ${econ.credits.toLocaleString()}</button><button class="pmB" id="lkPass">🎟 SEASON PASS · Tier ${econ.tiers}</button></div>`;
@@ -3592,6 +3700,7 @@ function undo(){
   saveBuild(); toast('↶ Undone', 0.9); drawGhost();
 }
 function openBuild(){
+  if (!PARK){ openParks(true); return; }   // the real maps stay as they are: building happens in your own park
   if (state !== 'play'){ startRun(); }
   if (paused) togglePause();
   if (drone) closeDrone();
@@ -3663,12 +3772,14 @@ document.getElementById('bdExit').onclick = closeBuild;
 document.getElementById('bdShorter').onclick = () => { build.len = Math.max(12, build.len - 4); build.dirty = true; };
 document.getElementById('bdLonger').onclick = () => { build.len = Math.min(90, build.len + 4); build.dirty = true; };
 document.getElementById('bdReset').onclick = () => {
-  if (!confirm(`Undo every change you made to ${MAPS[MAP]}? This can't be undone.`)) return;
+  if (!confirm(`Undo every change you made to ${MAP_NAME}? This can't be undone.`)) return;
   try { localStorage.removeItem(BUILD_KEY); } catch (e) {} location.reload();
 };
 document.getElementById('pmBuild').onclick = openBuild;
 document.getElementById('shopBtn').onclick = openShop; document.getElementById('passBtn').onclick = openPass;
 document.getElementById('pmShop').onclick = openShop; document.getElementById('pmPass').onclick = openPass;
+document.getElementById('parksClose').onclick = () => closePanel('parks');
+try { if (sessionStorage.getItem('roseline_openBuild') && PARK){ sessionStorage.removeItem('roseline_openBuild'); setTimeout(() => openBuild(), 400); } } catch (e) {}
 document.getElementById('shopClose').onclick = () => closePanel('shop'); document.getElementById('passClose').onclick = () => closePanel('pass');
 updateEconUI();
 document.getElementById('buildBtn').onclick = () => { openBuild(); };
@@ -3691,7 +3802,7 @@ addEventListener('keydown', e => {
   else if (/^Digit[1-9]$/.test(e.code)) selectPiece(+e.code.slice(5) - 1);
 }, true);
 applyTweaks();
-document.getElementById('pmMapName').textContent = '· ' + MAPS[MAP];
+document.getElementById('pmMapName').textContent = '· ' + MAP_NAME;
 document.getElementById('menuBtn').onclick = () => { if (state === 'play' && !paused) togglePause(); };
 document.getElementById('pmResume').onclick = () => { if (paused) togglePause(); };
 document.getElementById('pmRespawn').onclick = () => { respawn(); if (paused) togglePause(); };
@@ -3758,6 +3869,7 @@ function frame(now){
       const r = Math.floor(Math.abs(p.bspin) / 180) * 180;
       live = p.press + (r ? ' butter ↻ ' + r : ' press ' + p.pressT.toFixed(1) + 's');
     } else if (state === 'play' && p.grind) live = p.grind.seq[p.grind.seq.length - 1] + (p.grind.pressT > 0.3 ? ' · ' + p.grind.press + ' press' : '');
+    if (RIDE === 'board') live = boardName(live);
     if (live !== liveText){ liveText = live; liveEl.textContent = live; liveEl.classList.toggle('show', !!live); }
     const showCharge = state === 'play' && p.loading && !p.air;
     chargeEl.classList.toggle('show', showCharge);
@@ -3776,7 +3888,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
