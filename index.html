@@ -74,6 +74,10 @@
   body.touch #helpJib, body:not(.playing) #helpJib{display:none !important}
   body.jib .clOnly, body:not(.jib) .jbOnly{display:none}
   .ctrlLbl{align-self:center;font-weight:900;font-size:12px;letter-spacing:1px;opacity:.8}
+  .mapPick{flex-wrap:wrap}
+  .mapBtn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}
+  .mapBtn.on{background:#3ddc84;color:#0c1026;border-color:#3ddc84}
+  body.loadingMap .mapBtn{opacity:.5;pointer-events:none}
   .ctrlBtn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-weight:900;cursor:pointer}
   .ctrlBtn.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b}
   body.noScore #score, body.noScore #trick, body.noScore #live{display:none !important}
@@ -276,6 +280,7 @@
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
     <span class="clOnly">🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab</span><span class="jbOnly">🎮 <b>Left stick</b> skis · <b>right stick</b> winds your shoulders · <b>trigger</b> pops · <b>LB/RB</b> grab</span>
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
+  <div class="ridePick mapPick"><span class="ctrlLbl">MAP</span><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button></div>
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
@@ -447,6 +452,11 @@ function rampsAt(x, s){
 function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
 
 // ======================= THE PARK LAYOUT =======================
+// Three maps: 'mixed' (The Mountain), 'jumps' (Jump Park), 'rails' (Rail Garden). The choice is saved and the page reloads to build it.
+const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden'};
+let MAP = 'mixed';
+try { MAP = localStorage.getItem('roseline_map') || 'mixed'; } catch (e) {}
+if (!MAPS[MAP]) MAP = 'mixed';
 // Conner: this is where the course lives. Add, move, or resize anything here.
 // Jump sizes: S ≈ 2.2, M ≈ 3.4, L ≈ 4.8, XL ≈ 7.5, XXL = 10 (lip height).
 // Five lines: center jumps at x = 0, jib lines at x = ±15, and outer lines at x = ±30.
@@ -456,6 +466,44 @@ const Lg = (x, s) => addKicker(x, s, 4.8, 0, 5);
 const XL = (x, s) => addKicker(x, s, 7.5, 0, 6.5);
 const XXL = (x, s) => addKicker(x, s, 10, 0, 8);   // big air: the biggest jumps on the mountain
 
+// ---------- automatic placement helpers (used by every map) ----------
+const r3 = mulberry32(3600);
+const busy = (x, a, b) => {
+  for (const k of kickers){
+    if (k.feeder) continue;
+    const reach = k.lw + 0.4 + k.h * 1.15 + 3;
+    if (Math.abs(x - k.cx) < reach + 4 && b > k.s0 - 12 && a < k.sZ + 8) return true;
+  }
+  for (const r of rails) if (Math.abs(x - r.cx) < 5 && b > r.s0 - 22 && a < r.s1 + 15) return true;
+  for (const o of rollers) if (Math.abs(x - o.cx) < o.w + 5 && b > o.s0 - 10 && a < o.s1 + 10) return true;
+  for (const bk of buckets) if (Math.abs(x - bk.x) < 5 && b > bk.s - 15 && a < bk.s + 15) return true;
+  return false;
+};
+const plan = {   // how much room each feature needs (from where it starts)
+  rail: 40, box: 28, rainbow: 32, pipe: 40, barrels: 22, kinked: 46, bucket: 4, roller: 16,
+  S: 80, M: 100,
+};
+const place = (type, x, s0) => {
+  const len = plan[type];
+  if (type === 'S'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 10, 2.2, 0, 3.5); return true; }
+  if (type === 'M'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 15, 3.4, 0, 4.5); return true; }
+  if (busy(x, s0, s0 + len)) return false;
+  if (type === 'bucket') addBucket(x, s0);
+  else if (type === 'roller') addRoller(x, s0 + 8, 1.9, 15, 6);
+  else addJib(type, x, s0, s0 + len);
+  return true;
+};
+const fill = (x, from, to, menu) => {
+  let s = from, i = Math.floor(r3() * menu.length);
+  while (s < to){
+    const type = menu[i++ % menu.length];
+    if (s + plan[type] < to && place(type, x, s)) s += plan[type] + 22 + r3() * 26;
+    else s += 12;
+  }
+};
+
+// ---------- MAP 1: The Mountain (jumps, rails and the Big Air zone, all mixed together) ----------
+if (MAP === 'mixed'){
 // center line: jumps
 addRoller(0, 70, 1.6, 14, 7);
 S(0, 140);
@@ -526,47 +574,55 @@ addBucket(-3, 3186); addBucket(3, 3190);
 Lg(0, 3260);
 M(0, 3400);
 
-// ---------- fill the side lines (lower mountain) and the outer lines (whole mountain) ----------
-// placed automatically, skipping anything that would land on a big jump's landing or another feature
-{
-  const r3 = mulberry32(3600);
-  const busy = (x, a, b) => {
-    for (const k of kickers){
-      if (k.feeder) continue;
-      const reach = k.lw + 0.4 + k.h * 1.15 + 3;
-      if (Math.abs(x - k.cx) < reach + 4 && b > k.s0 - 12 && a < k.sZ + 8) return true;
+// fill the side lines (lower mountain) and the outer lines (whole mountain)
+const sideMenu = ['rail', 'S', 'box', 'bucket', 'rainbow', 'pipe', 'S', 'barrels', 'kinked'];
+const outerMenu = ['box', 'M', 'rail', 'roller', 'pipe', 'S', 'rainbow', 'bucket', 'kinked', 'M', 'barrels'];
+for (const x of [-15, 15]) fill(x, 1700, FLAT_START - 90, sideMenu);
+for (const x of [-30, 30]) fill(x, 90, FLAT_START - 110, outerMenu);
+
+}
+
+// ---------- MAP 2: Jump Park (jump lines only, from small to XXL) ----------
+if (MAP === 'jumps'){
+  const lenOf = h => h * Math.PI / (2 * lipAngle(h));
+  const W = {2.2: 3.5, 3.4: 4.5, 4.8: 5, 7.5: 6.5, 10: 8};
+  // gap from one lip to the next: clear the landing and runout, then enough room to line up and hit the next ramp
+  const gap = (h, hn) => 58 + 8 * h + 20 + lenOf(hn);
+  const line = (x, s, seq) => {
+    for (let i = 0; ; i++){
+      const h = seq[i % seq.length], hn = seq[(i + 1) % seq.length];
+      if (s + 58 + 8 * h > FLAT_START - 40) break;
+      addKicker(x, s, h, 0, W[h]);
+      s += gap(h, hn);
     }
-    for (const r of rails) if (Math.abs(x - r.cx) < 5 && b > r.s0 - 22 && a < r.s1 + 15) return true;
-    for (const o of rollers) if (Math.abs(x - o.cx) < o.w + 5 && b > o.s0 - 10 && a < o.s1 + 10) return true;
-    for (const bk of buckets) if (Math.abs(x - bk.x) < 5 && b > bk.s - 15 && a < bk.s + 15) return true;
-    return false;
   };
-  const plan = {   // how much room each feature needs (from where it starts)
-    rail: 40, box: 28, rainbow: 32, pipe: 40, barrels: 22, kinked: 46, bucket: 4, roller: 16,
-    S: 80, M: 100,
-  };
-  const place = (type, x, s0) => {
-    const len = plan[type];
-    if (type === 'S'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 10, 2.2, 0, 3.5); return true; }
-    if (type === 'M'){ if (busy(x, s0 - 2, s0 + len)) return false; addKicker(x, s0 + 15, 3.4, 0, 4.5); return true; }
-    if (busy(x, s0, s0 + len)) return false;
-    if (type === 'bucket') addBucket(x, s0);
-    else if (type === 'roller') addRoller(x, s0 + 8, 1.9, 15, 6);
-    else addJib(type, x, s0, s0 + len);
-    return true;
-  };
-  const fill = (x, from, to, menu) => {
-    let s = from, i = Math.floor(r3() * menu.length);
+  addRoller(0, 60, 1.6, 14, 7);
+  // big line down the middle: warm up, then XL and XXL all the way down
+  line(0, 130, [2.2, 3.4, 4.8, 7.5, 4.8, 7.5, 10, 7.5, 10, 4.8, 10, 7.5, 10]);
+  // medium lines on each side: small, medium and large jumps (left and right start at different spots)
+  line(-23, 110, [2.2, 3.4, 4.8, 3.4, 4.8, 2.2, 4.8]);
+  line(23, 175, [3.4, 2.2, 4.8, 3.4, 2.2, 4.8, 4.8]);
+  // a few rollers on the outer edges to pop off between runs
+  for (const x of [-35, 35]) for (let s = 140 + (x > 0 ? 70 : 0); s < FLAT_START - 120; s += 160) if (!busy(x, s - 10, s + 10)) addRoller(x, s, 1.8, 15, 4);
+}
+
+// ---------- MAP 3: Rail Garden (rails, boxes, pipes and kinks only) ----------
+if (MAP === 'rails'){
+  const LEN = {rail: [30, 70], box: [20, 42], pipe: [30, 60], rainbow: [25, 40], kinked: [40, 60], barrels: [18, 26]};
+  const railLine = (x, from, to, menu, gapMin, gapMax, seed) => {
+    const r = mulberry32(seed);
+    let s = from, i = Math.floor(r() * menu.length);
     while (s < to){
-      const type = menu[i++ % menu.length];
-      if (s + plan[type] < to && place(type, x, s)) s += plan[type] + 22 + r3() * 26;
-      else s += 12;
+      const type = menu[i++ % menu.length], [lo, hi] = LEN[type], len = Math.round(lo + r() * (hi - lo));
+      if (s + len < to && !busy(x, s, s + len)){ addJib(type, x, s, s + len); s += len + gapMin + r() * (gapMax - gapMin); }
+      else s += 10;
     }
   };
-  const sideMenu = ['rail', 'S', 'box', 'bucket', 'rainbow', 'pipe', 'S', 'barrels', 'kinked'];
-  const outerMenu = ['box', 'M', 'rail', 'roller', 'pipe', 'S', 'rainbow', 'bucket', 'kinked', 'M', 'barrels'];
-  for (const x of [-15, 15]) fill(x, 1700, FLAT_START - 90, sideMenu);
-  for (const x of [-30, 30]) fill(x, 90, FLAT_START - 110, outerMenu);
+  railLine(0,   80, FLAT_START - 90, ['rail', 'kinked', 'box', 'rainbow', 'pipe', 'rail', 'barrels', 'kinked'], 26, 40, 11);
+  railLine(-12, 110, FLAT_START - 90, ['box', 'rail', 'pipe', 'rainbow', 'barrels', 'kinked'], 30, 50, 22);
+  railLine(12,  140, FLAT_START - 90, ['pipe', 'rainbow', 'rail', 'box', 'kinked', 'barrels'], 30, 50, 33);
+  railLine(-26, 100, FLAT_START - 110, ['rail', 'box', 'pipe', 'kinked', 'rainbow'], 45, 75, 44);
+  railLine(26,  130, FLAT_START - 110, ['box', 'kinked', 'rail', 'rainbow', 'pipe'], 45, 75, 55);
 }
 
 // ======================= RENDERER / SCENE =======================
@@ -850,7 +906,9 @@ for (const b of buckets){
 // ======================= TREES =======================
 const trees = [];
 const BUCKET = 20, treeBuckets = new Map();
+const LANES = {mixed: [0, -15, 15, -30, 30], jumps: [0, -23, 23, -35, 35], rails: [0, -12, 12, -26, 26]}[MAP];
 function nearFeature(x, s){
+  for (const lx of LANES) if (Math.abs(x - lx) < 6) return true;   // keep every riding lane clear of trees
   for (const k of kickers) if (Math.abs(x - k.cx) < k.w + 4 && s > k.s0 - 15 && s < (k.sE || k.s1) + 25) return true;
   for (const r of rails) if (Math.abs(x - r.cx) < 5 && s > r.s0 - 15 && s < r.s1 + 20) return true;
   for (const o of rollers) if (Math.abs(x - o.cx) < o.w + 3 && s > o.s0 - 10 && s < o.s1 + 10) return true;
@@ -1233,7 +1291,7 @@ let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
 let shiftyVis = 0, visYaw = 0, visFlip = 0, lean = 0, stanceH = 0.6, brakeVis = 0, skiPitch = 0, pressVis = 0, scXup = 0, scLift = 0;
 const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
-try { best = +localStorage.getItem('roseline_best') || 0; } catch (e) {}
+try { best = +localStorage.getItem((MAP === 'mixed' ? 'roseline_best' : 'roseline_best_' + MAP)) || 0; } catch (e) {}
 
 function resetRun(){
   if (window.__rdReset) window.__rdReset();
@@ -1363,6 +1421,10 @@ addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat){ const b 
 document.getElementById('bookBtn').onclick = openBook;
 for (const b of document.querySelectorAll('.rideBtn')) b.onclick = () => setRide(b.dataset.ride);
 for (const b of document.querySelectorAll('.ctrlBtn')) b.onclick = () => setCtrl(b.dataset.ctrl);
+for (const b of document.querySelectorAll('.mapBtn')){
+  b.classList.toggle('on', b.dataset.map === MAP);
+  b.onclick = () => { if (b.dataset.map === MAP) return; try { localStorage.setItem('roseline_map', b.dataset.map); } catch (e) {} document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30); };
+}
 setCtrl(CTRL);
 document.getElementById('bookClose').onclick = closeBook;
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' || ((e.code === 'ControlLeft' || e.code === 'ControlRight') && JIB())) releasePop(); });
@@ -2031,7 +2093,7 @@ function step(dt){
   // crossing the finish line
   if (state === 'play' && p.s >= FINISH_S){
     state = 'finished';
-    if (score > best){ best = score; try { localStorage.setItem('roseline_best', best); } catch (e) {} }
+    if (score > best){ best = score; try { localStorage.setItem((MAP === 'mixed' ? 'roseline_best' : 'roseline_best_' + MAP), best); } catch (e) {} }
   }
   if (state === 'finished'){
     finishTimer += dt;
@@ -2895,7 +2957,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
