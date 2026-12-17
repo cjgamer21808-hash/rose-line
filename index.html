@@ -162,6 +162,18 @@
     .overlay h1{font-size:44px;letter-spacing:4px} .overlay p{font-size:14px} .keys{font-size:12px;margin-top:8px} .overlay .btn{margin-top:12px;padding:10px 30px}
     #stats{font-size:16px}
   }
+  #buildHud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,14,34,.82);color:#fff;padding:9px 16px;border-radius:14px;font-size:14px;text-align:center;display:none;z-index:22;width:min(900px,94%);box-sizing:border-box}
+  #buildHud b{color:#ffd36b} #buildHud small{opacity:.7;font-size:11px} #buildHud .ok{color:#3ddc84;font-weight:900} #buildHud .bad{color:#ff6b78;font-weight:900}
+  #buildBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(10,14,34,.88);color:#fff;border-radius:16px;padding:10px 12px;display:none;z-index:22;width:min(980px,97%);box-sizing:border-box}
+  body.buildOn #buildHud, body.buildOn #buildBar{display:block}
+  body.buildOn #hud, body.buildOn #touch, body.buildOn #menuBtn, body.buildOn #pauseMenu, body.buildOn #help, body.buildOn #helpJib{display:none !important}
+  #bdPieces{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .bdGroup{display:flex;gap:5px;align-items:center;flex-wrap:wrap} .bdLbl{font-size:11px;font-weight:900;opacity:.6;letter-spacing:1px;text-transform:uppercase;margin-right:2px}
+  .bdB{background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer}
+  .bdB.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b} .bdB.go{background:#3ddc84;color:#0c1026;border-color:#3ddc84} .bdB.ride{background:#ff4f8a;border-color:#ff4f8a}
+  .bdRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;align-items:center} .bdRow.small{font-size:11px;opacity:.7;margin-top:6px}
+  .bdLink{background:none;border:none;color:#ff9aa5;text-decoration:underline;cursor:pointer;font-size:11px}
+  .pmBuild{background:#3ddc84 !important;color:#0c1026 !important;border-color:#3ddc84 !important;width:100%}
   #menuBtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,14,34,.55);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer;display:none}
   body.playing #menuBtn{display:block}
   body.droneOn #menuBtn, body.replayOn #menuBtn, body.panelOpen #menuBtn, body.paused #menuBtn{display:none !important}
@@ -226,18 +238,28 @@
     <button class="pmBig" id="pmResume">▶ RESUME</button>
     <div class="pmRow"><button class="pmB" id="pmRespawn">↺ RESPAWN</button><button class="pmB" id="pmTop">⇧ RESTART FROM TOP</button></div>
     <div class="pmLbl">MAP</div>
-    <div class="pmRow"><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button></div>
+    <div class="pmRow"><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="build">🛠 MY PARK</button></div>
     <div class="pmLbl">RIDE ON</div>
     <div class="pmRow"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
     <div class="pmLbl pmCtrl">CONTROLS</div>
     <div class="pmRow pmCtrl"><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
     <div class="pmLbl">MORE</div>
     <div class="pmRow"><button class="pmB" id="pmLocker">👕 LOCKER (SKINS)</button><button class="pmB" id="pmTweaks">⚙ TWEAK MENU</button><button class="pmB" id="pmBook">📖 TRICK BOOK</button></div>
+    <div class="pmRow"><button class="pmB pmBuild" id="pmBuild">🛠 CREATIVE MODE: BUILD YOUR PARK</button></div>
     <div class="pmRow"><button class="pmB" id="pmReplay">🎬 REPLAY</button><button class="pmB" id="pmDrone">🛸 DRONE SPAWN</button><button class="pmB" id="pmQuit">⌂ MAIN MENU</button></div>
     <div class="pmKeys">Esc / P / Start to resume · 🎮 D-pad to move, A to pick, B to go back</div>
   </div>
 </div>
 <div id="droneHud"></div>
+<div id="buildHud"><b>🛠 CREATIVE MODE</b> · <span id="bdPiece"></span> · <span id="bdStatus"></span><br>
+  <small>Move: WASD / left stick / tap the snow · <b>Enter</b> / <b>A</b> build · <b>X</b> delete · <b>Z</b> / <b>Y</b> undo · <b>Q E</b> / <b>LB RB</b> pick · <b>[ ]</b> length · <b>− =</b> / wheel zoom · <b>R</b> / <b>Start</b> ride from here · <b>Esc</b> / <b>B</b> done</small></div>
+<div id="buildBar">
+  <div id="bdPieces"></div>
+  <div class="bdRow"><span id="bdLen"><button class="bdB" id="bdShorter">− shorter</button><button class="bdB" id="bdLonger">+ longer</button></span>
+    <button class="bdB go" id="bdPlace">✔ BUILD HERE</button><button class="bdB" id="bdDelete">🗑 DELETE</button><button class="bdB" id="bdUndo">↶ UNDO</button>
+    <button class="bdB ride" id="bdRide">⛷ RIDE FROM HERE</button><button class="bdB" id="bdExit">DONE</button></div>
+  <div class="bdRow small"><span id="bdCount"></span> · saved automatically for this map · <button class="bdLink" id="bdReset">reset this map</button></div>
+</div>
 <div id="rpTrick"></div>
 <div id="replayBar">
   <div class="rpRow"><b class="rpTitle">🎬 REPLAY</b><button id="rpPlay" class="rpB big">❚❚</button><input id="rpSlider" type="range" min="0" max="1000" value="1000"><span id="rpTime">0.0s</span><button id="rpExit" class="rpB">EXIT ✕</button></div>
@@ -314,10 +336,11 @@
     Grab to spin faster · land on the steep part of the landing · stomp it clean<br>
     <span class="clOnly">🎮 Gamepad: stick steers, <b>A</b> pops, bumpers &amp; triggers grab</span><span class="jbOnly">🎮 <b>Left stick</b> skis · <b>right stick</b> winds your shoulders · <b>trigger</b> pops · <b>LB/RB</b> grab</span>
   </span><span class="touchOnly">Like real skiing, you set your trick <b>before</b> you leave the snow.<br><b>Left thumb</b> steers · push up to tuck, down to brake<br><b>Hold POP</b> to load · steer to <b>wind up a spin</b> · lean to <b>set a flip</b> · <b>let go at the lip</b><br>Hold a <b>grab</b> button in the air to spin faster</span></div>
-  <div class="ridePick mapPick"><span class="ctrlLbl">MAP</span><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button></div>
+  <div class="ridePick mapPick"><span class="ctrlLbl">MAP</span><button class="mapBtn" data-map="mixed">🏔 THE MOUNTAIN</button><button class="mapBtn" data-map="jumps">🚀 JUMP PARK</button><button class="mapBtn" data-map="rails">🛤 RAIL GARDEN</button><button class="mapBtn" data-map="build">🛠 MY PARK</button></div>
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <button class="linkBtn" id="buildBtn">🛠 CREATIVE MODE: BUILD YOUR OWN PARK</button>
   <button class="linkBtn" id="tweaksBtn">⚙ TWEAK MENU: PHYSICS PRESETS</button>
   <button class="linkBtn" id="lockerBtn">👕 LOCKER: CHANGE YOUR LOOK</button>
   <button class="linkBtn" id="bookBtn">TRICK BOOK · <span id="menuCh">challenges</span></button>
@@ -377,7 +400,7 @@ const rails = [];
 // Land on the steep part and it's smooth. Come up short on the deck or overshoot into the bottom and it hurts.
 const lipAngle = h => 0.30 + h * 0.03;   // how much steeper than the slope the lip kicks you up: bigger jumps kick steeper
 const sstep = t => t * t * (3 - 2 * t);
-function addKicker(cx, sLip, h, len, w, feeder=false){
+function addKicker(cx, sLip, h, len, w, feeder=false, push=true){
   if (!feeder) len = Math.max(len, h * Math.PI / (2 * lipAngle(h)));
   const k = {cx, s0:sLip-len, s1:sLip, len, w, h, feeder};
   if (!feeder){
@@ -391,7 +414,8 @@ function addKicker(cx, sLip, h, len, w, feeder=false){
     for (let i = 0; i < 30; i++){ const m = (lo + hi) / 2; if (sstep(m) < k.hd / (k.hd + k.hb)) lo = m; else hi = m; }
     k.sZ = k.sD + (k.sL - k.sD) * lo;
   }
-  kickers.push(k);
+  if (push) kickers.push(k);
+  return k;
 }
 function addRail(cx, s0, s1){ addJib('rail', cx, s0, s1); }
 function jumpProfile(k, s){   // the whole jump shape after the lip, relative to the original slope
@@ -429,6 +453,11 @@ const JIB_TYPES = {
   barrels: {name: 'Barrels',      catchW: 1.45, feederW: 1.4},
 };
 function addJib(type, cx, s0, s1){
+  const j = makeJib(type, cx, s0, s1);
+  rails.push(j); kickers.push(j.feeder);
+  return j;
+}
+function makeJib(type, cx, s0, s1){
   const T = JIB_TYPES[type], Ln = s1 - s0;
   let off;
   if (type === 'rail') off = () => 1.1;
@@ -441,14 +470,15 @@ function addJib(type, cx, s0, s1){
     const a = s0 + Math.min(8, Ln * 0.3), top = 0.95 + SLOPE * 0.6 * (a - s0);
     off = s => s < a ? 0.95 + SLOPE * 0.6 * (s - s0) : top - (top - 0.8) * Math.min(1, (s - a) / (s1 - a));
   }
-  rails.push({type, cx, s0, s1, off, name: T.name, catchW: T.catchW});
-  addKicker(cx, s0 - 0.6, off(s0) + 0.35, 5, T.feederW, true);
+  const r = {type, cx, s0, s1, off, name: T.name, catchW: T.catchW};
+  r.feeder = addKicker(cx, s0 - 0.6, off(s0) + 0.35, 5, T.feederW, true, false);
+  return r;
 }
 function railTop(r, s){ return base(r.cx, s) + r.off(THREE.MathUtils.clamp(s, r.s0, r.s1)); }
 
 // ---------- rollers (whales): rounded snow humps you can pop off ----------
 const rollers = [];
-function addRoller(cx, s, h, len, w){ rollers.push({cx, s0: s - len / 2, s1: s + len / 2, h, len, w}); }
+function addRoller(cx, s, h, len, w){ const o = {cx, s0: s - len / 2, s1: s + len / 2, h, len, w}; rollers.push(o); return o; }
 function rollerAt(x, s){
   let r = 0;
   for (const o of rollers){
@@ -463,7 +493,7 @@ function rollerAt(x, s){
 
 // ---------- bonk buckets: tap them in the air to bounce off; hit them on the snow and you go down ----------
 const buckets = [];
-function addBucket(x, s){ buckets.push({x, s, r: 0.55, h: 1.05, wob: 0}); }
+function addBucket(x, s){ const b = {x, s, r: 0.55, h: 1.05, wob: 0}; buckets.push(b); return b; }
 
 // height of a jump at distance ax from its center line: flat across the top, then the sloped snow sides
 // (the same shape the graphics draw, so there are no hidden walls to bump into)
@@ -487,7 +517,7 @@ function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
 
 // ======================= THE PARK LAYOUT =======================
 // Three maps: 'mixed' (The Mountain), 'jumps' (Jump Park), 'rails' (Rail Garden). The choice is saved and the page reloads to build it.
-const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden'};
+const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden', build: 'My Park'};
 let MAP = 'mixed';
 try { MAP = localStorage.getItem('roseline_map') || 'mixed'; } catch (e) {}
 if (!MAPS[MAP]) MAP = 'mixed';
@@ -659,6 +689,40 @@ if (MAP === 'rails'){
   railLine(26,  130, FLAT_START - 110, ['box', 'kinked', 'rail', 'rainbow', 'pipe'], 45, 75, 55);
 }
 
+// ---------- MAP 4: My Park (an empty mountain to build on in creative mode) ----------
+if (MAP === 'build') addRoller(0, 70, 1.4, 14, 7);
+
+// ---------- creative mode builds, saved per map ----------
+const BUILD_KEY = 'roseline_build_' + MAP;
+let BUILD = {added: [], removed: []};
+try { BUILD = {added: [], removed: [], ...JSON.parse(localStorage.getItem(BUILD_KEY) || '{}')}; } catch (e) {}
+const JUMP_W = {2.2: 3.5, 3.4: 4.5, 4.8: 5, 7.5: 6.5, 10: 8};
+function featKey(f){
+  if (f.kind === 'jump') return 'k:' + f.cx + ':' + f.s1.toFixed(2);
+  if (f.kind === 'jib') return 'j:' + f.type + ':' + f.cx + ':' + f.s0.toFixed(2);
+  if (f.kind === 'bucket') return 'b:' + f.x + ':' + f.s.toFixed(2);
+  return 'r:' + f.cx + ':' + f.s0.toFixed(2);
+}
+for (const k of kickers) if (!k.feeder) k.kind = 'jump';
+for (const r of rails) r.kind = 'jib';
+for (const b of buckets) b.kind = 'bucket';
+for (const o of rollers) o.kind = 'roller';
+{
+  const gone = new Set(BUILD.removed);
+  const drop = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i].kind && gone.has(featKey(arr[i]))){ if (arr[i].feeder) kickers.splice(kickers.indexOf(arr[i].feeder), 1); arr.splice(i, 1); } };
+  drop(rails); drop(kickers); drop(buckets); drop(rollers);
+}
+function createFeature(a){
+  let f;
+  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, JUMP_W[a.h] || 5);
+  else if (a.kind === 'jib') f = addJib(a.type, a.x, a.s0, a.s1);
+  else if (a.kind === 'bucket') f = addBucket(a.x, a.s);
+  else f = addRoller(a.x, a.s, 1.9, 15, 6);
+  f.kind = a.kind; f.user = a.id;
+  return f;
+}
+for (const a of BUILD.added) createFeature(a);
+
 // ======================= RENDERER / SCENE =======================
 const renderer = new THREE.WebGLRenderer({antialias:true});
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches;
@@ -719,10 +783,45 @@ function corduroyTexture(strength){
 }
 const corduroy = corduroyTexture(1);
 const parkSnow = corduroyTexture(0.7);
+// fine bumps for the snow surface: wind-packed ripples and little clumps
+const snowBump = (() => {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), img = g.createImageData(N, N), r = mulberry32(5150);
+  const grid = (n) => { const a = []; for (let i = 0; i < n * n; i++) a.push(r()); return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const at = (i, j) => a[((j % n + n) % n) * n + ((i % n + n) % n)];
+    return at(xi, yi) * (1 - u) * (1 - v) + at(xi + 1, yi) * u * (1 - v) + at(xi, yi + 1) * (1 - u) * v + at(xi + 1, yi + 1) * u * v; }; };
+  const o1 = grid(8), o2 = grid(32), o3 = grid(128);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+    const v = o1(x / 32, y / 32) * 0.5 + o2(x / 8, y / 8) * 0.3 + o3(x / 2, y / 2) * 0.2;
+    const i = (y * N + x) * 4, b = Math.round(v * 255); img.data[i] = img.data[i + 1] = img.data[i + 2] = b; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+// sparkle: tiny ice crystals that glint as the camera moves, like real sunlit snow
+function addSparkle(mat, strength){
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpW;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSpW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpW;\nfloat spH(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }')
+      .replace('#include <opaque_fragment>', `{
+        vec3 q = vSpW * 7.0, cell = floor(q), f = fract(q) - 0.5;
+        float h = spH(cell), dist = length(cameraPosition - vSpW);
+        vec3 V = normalize(cameraPosition - vSpW);
+        float tw = spH(cell + floor(V * 9.0) * 3.1);
+        float dot0 = 1.0 - smoothstep(0.06, 0.16, length(f.xz + (vec2(spH(cell + 1.7), spH(cell + 4.2)) - 0.5) * 0.5));
+        float sp = step(0.975, h) * step(0.55, tw) * dot0 * (1.0 - smoothstep(18.0, 70.0, dist));
+        outgoingLight += vec3(1.0, 0.97, 0.92) * sp * ${strength.toFixed(2)};
+      }
+      #include <opaque_fragment>`);
+  };
+}
 
 const postMat = lam(0x44495a);
 
 // ======================= TERRAIN MESH =======================
+let terrainMesh = null;
 {
   const W = 420, LEN = L + 300;
   const geo = new THREE.PlaneGeometry(W, LEN, IS_TOUCH ? 170 : 220, Math.round(LEN / (IS_TOUCH ? 3.2 : 2.4)));   // a lighter mesh on phones
@@ -730,21 +829,33 @@ const postMat = lam(0x44495a);
   geo.translate(0, 0, -LEN / 2 + 150);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cSnow = new THREE.Color(0xf4f8ff), cShade = new THREE.Color(0xcbdaf0), cWild = new THREE.Color(0xe6eef9), c = new THREE.Color();
+  const cSnow = new THREE.Color(0xf6f9ff), cShade = new THREE.Color(0xc4d4ee), cWild = new THREE.Color(0xfbfdff), cPack = new THREE.Color(0xe3ebf7), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++){
     const x = pos.getX(i), s = -pos.getZ(i);
     pos.setY(i, base(x, s));
-    const t = THREE.MathUtils.clamp(0.45 - bumps(x, s) * 0.2, 0, 1);
-    c.copy(cSnow).lerp(cShade, t * 0.5);
-    if (Math.abs(x) > 26) c.lerp(cWild, 0.5);
+  }
+  geo.computeVertexNormals();
+  // color the snow: blue in the shade (slopes facing away from the sun), wind-packed patches, fresh powder off the groomer
+  const nrm = geo.attributes.normal, sunDir = new THREE.Vector3(55, 50, 25).normalize();
+  for (let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), s = -pos.getZ(i);
+    const lit = THREE.MathUtils.clamp(nrm.getX(i) * sunDir.x + nrm.getY(i) * sunDir.y + nrm.getZ(i) * sunDir.z, 0, 1);
+    const t = THREE.MathUtils.clamp(0.4 - bumps(x, s) * 0.2, 0, 1);
+    c.copy(cSnow).lerp(cShade, t * 0.35 + (1 - lit) * 0.9);
+    const patch = 0.5 + 0.5 * Math.sin(x * 0.11 + s * 0.037) * Math.sin(s * 0.061 - x * 0.043 + 1.3);
+    c.lerp(cPack, patch * 0.25);
+    if (Math.abs(x) > 26) c.lerp(cWild, THREE.MathUtils.clamp((Math.abs(x) - 26) / 10, 0, 1) * 0.55);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
   corduroy.repeat.set(W / 1.6, LEN / 1.6);
-  const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true, map: corduroy}));
+  snowBump.repeat.set(W / 7, LEN / 7);
+  const tMat = new THREE.MeshLambertMaterial({vertexColors: true, map: corduroy, bumpMap: snowBump, bumpScale: 1.6});
+  addSparkle(tMat, 2.2);
+  const terrain = new THREE.Mesh(geo, tMat);
   terrain.receiveShadow = true;
   scene.add(terrain);
+  terrainMesh = terrain;
 }
 
 // ======================= JUMPS =======================
@@ -819,33 +930,37 @@ function sampleRange(a, b, n, extra){
   for (const e of extra) if (e > a && e < b) out.push(e);
   return [...new Set(out.map(v => +v.toFixed(4)))].sort((x, y) => x - y);
 }
-const jumpTopMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow});
-const jumpSideMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow, side: THREE.DoubleSide});
+const jumpTopMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow, bumpMap: snowBump, bumpScale: 0.8});
+const jumpSideMat = new THREE.MeshLambertMaterial({vertexColors: true, map: parkSnow, side: THREE.DoubleSide, bumpMap: snowBump, bumpScale: 1.2});
+addSparkle(jumpTopMat, 2); addSparkle(jumpSideMat, 2);
 const jumpFaceMat = new THREE.MeshLambertMaterial({color: 0xd7e2f3, side: THREE.DoubleSide});
 const coneMat = lam(0xff8a2a), poleBlack = lam(0x1f2230);
-function bambooPole(x, s, h){
+function bambooPole(x, s, h, parent){
   const y0 = groundH(x, s);
   for (let i = 0; i < 4; i++){
     const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h / 4, 6), i % 2 ? poleBlack : coneMat);
-    seg.position.set(x, y0 + h / 8 + i * h / 4, -s); seg.castShadow = true; scene.add(seg);
+    seg.position.set(x, y0 + h / 8 + i * h / 4, -s); seg.castShadow = true; (parent || scene).add(seg);
   }
 }
-for (const k of kickers){
+function buildKickerMesh(k, parent){
+  const g = new THREE.Group();
   if (k.feeder){   // small entry ramps for the jibs
-    scene.add(featureMesh(k.cx, () => k.w, sampleRange(k.s0, k.s1, 10, []), s => rampProfile(k, s), [], true, true));
-    continue;
+    g.add(featureMesh(k.cx, () => k.w, sampleRange(k.s0, k.s1, 10, []), s => rampProfile(k, s), [], true, true));
+    (parent || scene).add(g); k.mesh = g; return g;
   }
   // one continuous piece of snow: takeoff → lip (dye line on the edge) → rolled-over deck → knuckle (dye line) → landing
   const dye = [[k.s1 - Math.min(0.35, k.len * 0.03), k.s1], [k.sD - 0.18, k.sD + 0.18]];
   const prof = s => s <= k.s1 ? rampProfile(k, s) : landProfile(k, s);
   const width = s => s <= k.s1 ? k.w : landWidth(k, s);
   const samples = [...new Set([...sampleRange(k.s0, k.s1, 34, [dye[0][0]]), ...sampleRange(k.s1, k.sZ, 60, [k.s1 + 0.5, k.s1 + 1, k.s1 + 1.6, k.s1 + 2.2, ...dye[1]])])].sort((x, y) => x - y);
-  scene.add(featureMesh(k.cx, width, samples, prof, dye, false, false));
-  for (const sx of [-1, 1]) bambooPole(k.cx + sx * (k.lw + 0.3), k.sD, 1.6);
+  g.add(featureMesh(k.cx, width, samples, prof, dye, false, false));
+  for (const sx of [-1, 1]) bambooPole(k.cx + sx * (k.lw + 0.3), k.sD, 1.6, g);
+  (parent || scene).add(g); k.mesh = g; return g;
 }
+for (const k of kickers) buildKickerMesh(k);
 
 // ======================= ROLLERS =======================
-for (const o of rollers){
+function buildRollerMesh(o, parent){
   const nx = 18, ns = 24, pos = [], uv = [], idx = [];
   for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++){
     const x = o.cx - o.w + 2 * o.w * i / nx, s = o.s0 + o.len * j / ns;
@@ -857,8 +972,12 @@ for (const o of rollers){
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow})); m.receiveShadow = true; m.castShadow = true; scene.add(m);
+  const m = new THREE.Mesh(g, rollerMat); m.receiveShadow = true; m.castShadow = true; (parent || scene).add(m);
+  o.mesh = m; return m;
 }
+const rollerMat = new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow, bumpMap: snowBump, bumpScale: 0.8});
+addSparkle(rollerMat, 2);
+for (const o of rollers) buildRollerMesh(o);
 
 // ======================= JIBS =======================
 const jibColors = {rail: 0xe8466f, kinked: 0xffc23d, rainbow: 0x9b5cff};
@@ -867,29 +986,30 @@ function jibCurve(r, step){
   for (let s = r.s0; s <= r.s1 + 0.001; s += step) pts.push(new THREE.Vector3(r.cx, railTop(r, s), -s));
   return pts;
 }
-function addPost(x, s, yTop, rad){
+function addPost(x, s, yTop, rad, parent){
   const y0 = base(x, s) - 0.3;
   const post = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, yTop - y0, 6), postMat);
-  post.position.set(x, (y0 + yTop) / 2, -s); post.castShadow = true; scene.add(post);
+  post.position.set(x, (y0 + yTop) / 2, -s); post.castShadow = true; (parent || scene).add(post);
 }
-for (const r of rails){
+function buildJibMesh(r, parent){
+  const G = new THREE.Group();
   if (r.type === 'rail' || r.type === 'kinked' || r.type === 'rainbow'){
     const pts = jibCurve(r, 0.5);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.1, 10, false), lam(jibColors[r.type]));
-    tube.castShadow = true; scene.add(tube);
-    for (let s = r.s0 + 0.8; s <= r.s1; s += (r.type === 'rainbow' ? 3 : 4.5)) addPost(r.cx, s, railTop(r, s) - 0.08, 0.06);
-    addPost(r.cx, r.s1 - 0.3, railTop(r, r.s1 - 0.3) - 0.08, 0.06);
+    tube.castShadow = true; G.add(tube);
+    for (let s = r.s0 + 0.8; s <= r.s1; s += (r.type === 'rainbow' ? 3 : 4.5)) addPost(r.cx, s, railTop(r, s) - 0.08, 0.06, G);
+    addPost(r.cx, r.s1 - 0.3, railTop(r, r.s1 - 0.3) - 0.08, 0.06, G);
   } else if (r.type === 'pipe'){
     const pts = jibCurve(r, 1).map(v => v.setY(v.y - 0.38));
     const pipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.38, 18, false), lam(0x3a8f7a));
-    pipe.castShadow = true; scene.add(pipe);
+    pipe.castShadow = true; G.add(pipe);
     for (const end of [r.s0, r.s1]){
       const cap = new THREE.Mesh(new THREE.CircleGeometry(0.38, 18), lam(0x2a6a5a, {side: THREE.DoubleSide}));
-      cap.position.set(r.cx, railTop(r, end) - 0.38, -end); scene.add(cap);
+      cap.position.set(r.cx, railTop(r, end) - 0.38, -end); G.add(cap);
     }
     for (let s = r.s0 + 1.5; s <= r.s1; s += 5){
       const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.9, railTop(r, s) - 0.6 - base(r.cx, s) + 0.3, 0.3), postMat);
-      saddle.position.set(r.cx, (railTop(r, s) - 0.6 + base(r.cx, s) - 0.3) / 2, -s); scene.add(saddle);
+      saddle.position.set(r.cx, (railTop(r, s) - 0.6 + base(r.cx, s) - 0.3) / 2, -s); G.add(saddle);
     }
   } else if (r.type === 'box'){
     // wide box: steel top plate over colored side panels, built in short segments that follow the slope
@@ -898,9 +1018,9 @@ for (const r of rails){
       const s2 = Math.min(r.s1, s + 1), sm = (s + s2) / 2, y1 = railTop(r, s), y2 = railTop(r, s2);
       const ang = Math.atan((y2 - y1) / (s2 - s)), len = Math.hypot(s2 - s, y2 - y1) + 0.02;
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, len), plate);
-      top.rotation.x = ang; top.position.set(r.cx, railTop(r, sm) - 0.03, -sm); top.castShadow = true; scene.add(top);
+      top.rotation.x = ang; top.position.set(r.cx, railTop(r, sm) - 0.03, -sm); top.castShadow = true; G.add(top);
       const sk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.62, len), side);
-      sk.rotation.x = ang; sk.position.set(r.cx, railTop(r, sm) - 0.37, -sm); sk.castShadow = true; scene.add(sk);
+      sk.rotation.x = ang; sk.position.set(r.cx, railTop(r, sm) - 0.37, -sm); sk.castShadow = true; G.add(sk);
     }
   } else if (r.type === 'barrels'){
     const cols = [0xe8466f, 0x2f6fe0, 0xffc23d];
@@ -908,22 +1028,25 @@ for (const r of rails){
     for (let s = r.s0 + 0.5; s <= r.s1; s += 1.02, i++){
       const ang = Math.atan((railTop(r, s + 0.3) - railTop(r, s - 0.3)) / 0.6);
       const b = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.98, 16), lam(cols[i % 3]));
-      b.rotation.x = Math.PI / 2 + ang; b.position.set(r.cx, railTop(r, s) - 0.45, -s); b.castShadow = true; scene.add(b);
+      b.rotation.x = Math.PI / 2 + ang; b.position.set(r.cx, railTop(r, s) - 0.45, -s); b.castShadow = true; G.add(b);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.03, 6, 18), postMat);
-      ring.rotation.x = ang; ring.position.copy(b.position); scene.add(ring);
+      ring.rotation.x = ang; ring.position.copy(b.position); G.add(ring);
     }
   }
+  (parent || scene).add(G); r.mesh = G; return G;
 }
+for (const r of rails) buildJibMesh(r);
 
 // ======================= BONK BUCKETS =======================
 const bucketMeshes = [];
-for (const b of buckets){
+function buildBucketMesh(b, parent){
   const g = new THREE.Group(); g.position.set(b.x, base(b.x, b.s), -b.s);
   const body = new THREE.Mesh(new THREE.CylinderGeometry(b.r, b.r * 0.9, b.h, 16), lam(0xff7a2a)); body.position.y = b.h / 2; body.castShadow = true; g.add(body);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(b.r + 0.01, b.r + 0.01, 0.14, 16), lam(0xffffff)); band.position.y = b.h * 0.62; g.add(band);
   const lid = new THREE.Mesh(new THREE.CylinderGeometry(b.r + 0.03, b.r + 0.03, 0.05, 16), postMat); lid.position.y = b.h; g.add(lid);
-  scene.add(g); bucketMeshes.push(g);
+  (parent || scene).add(g); b.mesh = g; return g;
 }
+for (const b of buckets) bucketMeshes.push(buildBucketMesh(b));
 
 // ======================= PARK BOUNDARY POLES =======================
 {
@@ -940,7 +1063,7 @@ for (const b of buckets){
 // ======================= TREES =======================
 const trees = [];
 const BUCKET = 20, treeBuckets = new Map();
-const LANES = {mixed: [0, -15, 15, -30, 30], jumps: [0, -23, 23, -35, 35], rails: [0, -12, 12, -26, 26]}[MAP];
+const LANES = {mixed: [0, -15, 15, -30, 30], jumps: [0, -23, 23, -35, 35], rails: [0, -12, 12, -26, 26], build: []}[MAP];
 function nearFeature(x, s){
   for (const lx of LANES) if (Math.abs(x - lx) < 6) return true;   // keep every riding lane clear of trees
   for (const k of kickers) if (Math.abs(x - k.cx) < k.w + 4 && s > k.s0 - 15 && s < (k.sE || k.s1) + 25) return true;
@@ -966,27 +1089,79 @@ for (let i = 0; i < 2800; i++){
   addTree(x, s, 0.8 + rand() * 0.9);
 }
 // tree islands inside the run
-for (let i = 0; i < 520; i++){
+for (let i = 0; i < (MAP === 'build' ? 0 : 520); i++){
   const s = 60 + rand() * (FLAT_START - 120);
   const x = (rand() < 0.5 ? -1 : 1) * (rand() < 0.55 ? 21 + rand() * 2.5 : 35.5 + rand() * 2);   // tree islands between the lines
   if (nearFeature(x, s)) continue;
   addTree(x, s, 0.7 + rand() * 0.6);
 }
+// realistic conifers: layered droopy branch tiers with snow resting on top, in three shapes
+const treeIMs = [];
 {
-  const n = trees.length, d = new THREE.Object3D();
-  const parts = [
-    {geo: new THREE.CylinderGeometry(0.2, 0.26, 1.6, 6), mat: lam(0x6b4a33), y: 0.8},
-    {geo: new THREE.ConeGeometry(1.7, 3.6, 7), mat: lam(0x2f6b4f, {flatShading:true}), y: 3.0},
-    {geo: new THREE.ConeGeometry(1.2, 2.8, 7), mat: lam(0x3b7d5c, {flatShading:true}), y: 4.7},
-    {geo: new THREE.ConeGeometry(0.62, 1.2, 7), mat: lam(0xf4f8ff, {flatShading:true}), y: 6.0},
-  ];
-  for (const p of parts){
-    const im = new THREE.InstancedMesh(p.geo, p.mat, n);
-    trees.forEach((t, i) => { d.position.set(t.x, t.y + p.y * t.sc, -t.s); d.scale.setScalar(t.sc); d.rotation.y = t.x * 13.1 % 6.28; d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
-    im.castShadow = true; im.receiveShadow = true;
-    scene.add(im);
+  const merge = (list) => {
+    const P = [], Nn = [], C = [];
+    for (const {geo, color, m, jitter} of list){
+      const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(m); g.computeVertexNormals();
+      const p = g.attributes.position, n = g.attributes.normal, cc = new THREE.Color(), r = mulberry32(p.count + 7);
+      for (let i = 0; i < p.count; i++){
+        P.push(p.getX(i), p.getY(i), p.getZ(i)); Nn.push(n.getX(i), n.getY(i), n.getZ(i));
+        cc.copy(color); if (jitter) cc.offsetHSL(0, 0, (r() - 0.5) * jitter); C.push(cc.r, cc.g, cc.b);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    return g;
+  };
+  // one ring of branches: an open cone whose bottom edge is a droopy star (branch tips hang down)
+  const tier = (rad, h, seg, droop) => {
+    const g = new THREE.ConeGeometry(rad, h, seg, 2, true), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const y = p.getY(i);
+      if (y < -h / 2 + 1e-4){
+        const ang = Math.atan2(p.getX(i), p.getZ(i)), k = Math.round(ang / (Math.PI * 2 / seg));
+        const tip = (k & 1) === 0, f = tip ? 1.08 : 0.74;
+        p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); p.setY(i, y - (tip ? droop : droop * 0.25));
+      } else if (y < h / 2 - 1e-4){ p.setX(i, p.getX(i) * 1.06); p.setZ(i, p.getZ(i) * 1.06); }   // fuller mid-branch
+    }
+    return g;
+  };
+  const M4 = (x, y, z, sx, sy, sz, ry) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry || 0), new THREE.Vector3(sx, sy || sx, sz || sx));
+  const NEEDLE = [new THREE.Color(0x1c4632), new THREE.Color(0x24553d), new THREE.Color(0x173b2b)], SNOWC = new THREE.Color(0xf1f5fd), BARK = new THREE.Color(0x4d3424);
+  const few = IS_TOUCH ? 1 : 0;
+  const makeTree = (tiers, H, R, snowAmt, seed) => {
+    const r = mulberry32(seed), parts = [];
+    const trunkH = H * 0.16;
+    parts.push({geo: new THREE.CylinderGeometry(0.1, 0.2, trunkH + 0.6, 6), color: BARK, m: M4(0, (trunkH + 0.6) / 2, 0, 1), jitter: 0.04});
+    const n = tiers - few;
+    for (let i = 0; i < n; i++){
+      const t = i / Math.max(1, n - 1), rad = R * (1 - t * 0.8) * (0.92 + r() * 0.16), th = rad * 1.25 + 0.45;
+      const y = trunkH + i * (H - trunkH - 0.6) / n + th / 2, rot = r() * 6.28, seg = 10;
+      parts.push({geo: tier(rad, th, seg, th * 0.22), color: NEEDLE[Math.floor(r() * 3)], m: M4(0, y, 0, 1, 1, 1, rot), jitter: 0.05});
+      // snow sitting on the branches (a slightly smaller cone just above, so green branch tips peek out underneath)
+      parts.push({geo: tier(rad * snowAmt, th * 0.8, seg, th * 0.1), color: SNOWC, m: M4(0, y + th * 0.16, 0, 1, 1, 1, rot), jitter: 0.03});
+    }
+    parts.push({geo: new THREE.ConeGeometry(0.16, 0.9, 6), color: NEEDLE[0], m: M4(0, H + 0.1, 0, 1), jitter: 0});   // leader at the top
+    return merge(parts);
+  };
+  const variants = [makeTree(7, 7.6, 1.9, 0.86, 11), makeTree(5, 6.0, 2.35, 0.9, 22), makeTree(4, 4.4, 1.5, 0.94, 33)];
+  const treeMat = new THREE.MeshLambertMaterial({vertexColors: true});
+  const counts = [0, 0, 0];
+  trees.forEach((t, i) => { t.v = (Math.floor(Math.abs(t.x * 7.3 + t.s * 3.1)) % 10) < 5 ? 0 : (Math.floor(Math.abs(t.s * 1.7)) % 3 === 0 ? 2 : 1); t.idx = counts[t.v]++; });
+  const d = new THREE.Object3D(), tint = new THREE.Color();
+  variants.forEach((geo, v) => {
+    const im = new THREE.InstancedMesh(geo, treeMat, Math.max(1, counts[v]));
+    im.castShadow = true; im.receiveShadow = true; treeIMs.push(im); scene.add(im);
+  });
+  for (const t of trees){
+    d.position.set(t.x, t.y, -t.s); d.scale.setScalar(t.sc * (t.v === 2 ? 1.1 : 0.95)); d.rotation.set(0, t.x * 13.1 % 6.28, 0); d.updateMatrix();
+    t.m = d.matrix.clone(); treeIMs[t.v].setMatrixAt(t.idx, t.m);
+    tint.setScalar(0.86 + (Math.abs(Math.sin(t.x * 91.7 + t.s * 13.3)) * 0.28)); treeIMs[t.v].setColorAt(t.idx, tint);
   }
 }
+const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+function setTreeVisible(t, vis){ t.hidden = !vis; treeIMs[t.v].setMatrixAt(t.idx, vis ? t.m : ZERO_M); treeIMs[t.v].instanceMatrix.needsUpdate = true; }
 
 // ======================= DISTANT MOUNTAINS =======================
 {
@@ -1130,6 +1305,32 @@ function updateSnow(dt, t){
 // Street style: oversized hoodie, baggy cargo pants, beanie, big goggles, and mismatched graphic twin-tips.
 function box(w, h, d, color){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(color)); m.castShadow = true; return m; }
 function cyl(rt, rb, h, color, seg = 12){ const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), lam(color)); m.castShadow = true; return m; }
+// rounded box: a box whose edges are rounded off (keeps the six faces, so printed graphics still work)
+function roundGeo(w, h, d, r, seg = 3){
+  const g = new THREE.BoxGeometry(w, h, d, seg * 2, seg * 2, seg * 2), p = g.attributes.position, n = g.attributes.normal;
+  const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r, v = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++){
+    v.fromBufferAttribute(p, i);
+    c.set(THREE.MathUtils.clamp(v.x, -hx, hx), THREE.MathUtils.clamp(v.y, -hy, hy), THREE.MathUtils.clamp(v.z, -hz, hz));
+    v.sub(c); if (v.lengthSq() > 0) v.setLength(r);
+    n.setXYZ(i, ...v.clone().normalize().toArray());
+    v.add(c); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+function rbox(w, h, d, r, color){ const m = new THREE.Mesh(roundGeo(w, h, d, r), lam(color)); m.castShadow = true; return m; }
+// fabric tube: a cylinder that bulges in the middle with soft wrinkles, for baggy pants and sleeves
+function cloth(rt, rb, h, color, bulge = 0.12, wr = 0.02, seed = 1){
+  const g = new THREE.CylinderGeometry(rt, rb, h, 18, 8), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = y / h + 0.5, a = Math.atan2(x, z);
+    const f = 1 + bulge * Math.sin(Math.PI * t) + wr * Math.sin(a * 5 + y * 26 + seed) * Math.sin(Math.PI * t);
+    p.setX(i, x * f); p.setZ(i, z * f);
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, lam(color)); m.castShadow = true; return m;
+}
+function ball(r, color, sx = 1, sy = 1, sz = 1){ const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), lam(color)); m.scale.set(sx, sy, sz); m.castShadow = true; return m; }
 function canvasTex(w, h, draw){
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
@@ -1192,45 +1393,66 @@ const SL = [0, 0.128, 0.308, 0.692, 0.872, 1];
   const tailB = skiPiece(0.3, tex, SL[4], SL[5]); tailB.position.set(0, 0.05, 0.5); tailB.rotation.x = -0.5; tailG.add(tailB);
   skiBends.push([tipG, tailG]); skiParts.push(mid, tipG, tailG);
   // binding + boot
-  const binding = box(0.17, 0.05, 0.42, 0x2a2d38); binding.position.y = 0.07; sk.add(binding);
-  const heel = box(0.12, 0.08, 0.08, 0xffe14d); heel.position.set(0, 0.1, 0.19); sk.add(heel); skiParts.push(binding, heel);
-  const boot = box(0.2, 0.2, 0.33, 0xf0f0f0); boot.position.y = 0.17; sk.add(boot); boots.push(boot);
+  const binding = rbox(0.17, 0.05, 0.44, 0.02, 0x2a2d38); binding.position.y = 0.07; sk.add(binding);
+  const heel = rbox(0.13, 0.09, 0.1, 0.03, 0xffe14d); heel.position.set(0, 0.11, 0.2); sk.add(heel);
+  const toe = rbox(0.13, 0.07, 0.07, 0.025, 0xffe14d); toe.position.set(0, 0.1, -0.2); sk.add(toe); skiParts.push(binding, heel, toe);
+  // a real ski boot: shell with a sole, cuff and buckles
+  const boot = new THREE.Group(); boot.position.y = 0.17; sk.add(boot); boots.push(boot);
+  const shell = rbox(0.2, 0.19, 0.33, 0.06, 0xf0f0f0); boot.add(shell);
+  const sole = rbox(0.21, 0.035, 0.34, 0.015, 0x2a2d38); sole.position.y = -0.1; boot.add(sole);
+  const bcuff = cloth(0.11, 0.115, 0.16, 0xf0f0f0, 0.02, 0); bcuff.position.set(0, 0.16, 0.03); boot.add(bcuff);
+  for (const [bz, by] of [[-0.07, 0.07], [0.02, 0.1], [0.05, 0.2]]){ const bk = rbox(0.215, 0.025, 0.035, 0.01, 0x2a2d38); bk.position.set(0, by, bz); boot.add(bk); }
   // baggy jointed leg: hip → thigh → knee → shin, with wide pant legs that drape over the boots
   const hip = new THREE.Group(); hip.position.y = ANKLE + 0.6; sk.add(hip); hips.push(hip);
-  const thigh = cyl(0.135, 0.125, LEG + 0.06, PANTS); thigh.position.y = -LEG / 2; hip.add(thigh);
-  const pocket = box(0.05, 0.16, 0.17, POCKET); pocket.position.set(sx > 0 ? 0.135 : -0.135, -LEG * 0.55, 0); hip.add(pocket);
+  const hipBall = ball(0.145, PANTS); hip.add(hipBall);
+  const thigh = cloth(0.14, 0.125, LEG + 0.08, PANTS, 0.14, 0.03, si * 3); thigh.position.y = -LEG / 2; hip.add(thigh);
+  const pocket = rbox(0.05, 0.17, 0.18, 0.02, POCKET); pocket.position.set(sx > 0 ? 0.14 : -0.14, -LEG * 0.55, 0); hip.add(pocket);
+  const flap = rbox(0.055, 0.04, 0.19, 0.015, POCKET); flap.position.set(sx > 0 ? 0.142 : -0.142, -LEG * 0.55 + 0.09, 0); hip.add(flap);
   const knee = new THREE.Group(); knee.position.y = -LEG; hip.add(knee); knees.push(knee);
-  const shin = cyl(0.125, 0.165, LEG + 0.14, PANTS); shin.position.y = -LEG / 2 - 0.06; knee.add(shin);
-  const cuff = cyl(0.168, 0.17, 0.05, POCKET); cuff.position.y = -LEG - 0.11; knee.add(cuff);
+  const kneeBall = ball(0.13, PANTS, 1, 1, 1.05); knee.add(kneeBall);
+  const shin = cloth(0.125, 0.17, LEG + 0.14, PANTS, 0.1, 0.035, si * 5 + 2); shin.position.y = -LEG / 2 - 0.06; knee.add(shin);
+  // pant legs stack up in folds over the boots
+  for (const [ry, rr] of [[-LEG - 0.02, 0.172], [-LEG - 0.075, 0.178]]){ const fold = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.03, 8, 20), lam(PANTS)); fold.rotation.x = Math.PI / 2; fold.position.y = ry; fold.castShadow = true; knee.add(fold); }
+  const cuff = cloth(0.172, 0.175, 0.05, POCKET, 0, 0); cuff.position.y = -LEG - 0.12; knee.add(cuff);
 });
 const upper = new THREE.Group(); upper.rotation.order = 'YXZ'; upper.position.y = ANKLE + 0.6; rig.add(upper);
-const pelvis = cyl(0.2, 0.2, 0.2, PANTS); pelvis.scale.z = 0.85; pelvis.position.y = -0.02; upper.add(pelvis);
+const pelvis = ball(0.22, PANTS, 1, 0.62, 0.82); pelvis.position.y = -0.02; upper.add(pelvis);
 // oversized hoodie: long hem past the hips, big back print, front pocket, hood, drawstrings
-const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.8, 0.42), [hoodieMat, hoodieMat, hoodieMat, hoodieMat, hoodieBack, hoodieMat]);
+const torso = new THREE.Mesh(roundGeo(0.64, 0.8, 0.42, 0.13), [hoodieMat, hoodieMat, hoodieMat, hoodieMat, hoodieBack, hoodieMat]);
 torso.position.y = 0.28; torso.castShadow = true; upper.add(torso);
-const hem = box(0.66, 0.07, 0.44, 0x6630e0); hem.position.y = -0.1; upper.add(hem);
-const pouch = box(0.38, 0.17, 0.02, 0x6a32ea); pouch.position.set(0, 0.1, -0.215); upper.add(pouch);
-const hood = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10), hoodieMat); hood.scale.set(1.15, 0.75, 0.7); hood.position.set(0, 0.68, 0.17); hood.castShadow = true; upper.add(hood);
-for (const dx of [-0.06, 0.06]){ const str = cyl(0.008, 0.008, 0.16, 0xffffff, 5); str.position.set(dx, 0.56, -0.22); upper.add(str); }
-const gaiter = cyl(0.14, 0.15, 0.12, DARK); gaiter.position.y = 0.74; upper.add(gaiter);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 10), lam(0xe9bd98)); head.position.y = 0.86; head.castShadow = true; upper.add(head);
+const hem = rbox(0.665, 0.08, 0.445, 0.035, 0x6630e0); hem.position.y = -0.1; upper.add(hem);
+const pouch = rbox(0.4, 0.18, 0.03, 0.012, 0x6a32ea); pouch.position.set(0, 0.1, -0.21); upper.add(pouch);
+for (const sx of [-1, 1]){ const sh = ball(0.14, HOODIE, 1, 0.9, 1); sh.position.set(sx * 0.33, 0.6, 0); upper.add(sh); }   // rounded shoulders
+const hood = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), hoodieMat); hood.scale.set(1.15, 0.78, 0.72); hood.position.set(0, 0.68, 0.16); hood.castShadow = true; upper.add(hood);
+const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 22), lam(0x6630e0)); hoodRim.rotation.x = Math.PI / 2 - 0.25; hoodRim.position.set(0, 0.7, 0.02); upper.add(hoodRim);
+for (const dx of [-0.06, 0.06]){ const str = cyl(0.008, 0.008, 0.16, 0xffffff, 5); str.position.set(dx, 0.56, -0.225); upper.add(str); const ag = cyl(0.012, 0.012, 0.03, 0x15171f, 6); ag.position.set(dx, 0.47, -0.225); upper.add(ag); }
+const gaiter = cloth(0.135, 0.15, 0.14, DARK, 0.06, 0.03, 4); gaiter.position.y = 0.75; upper.add(gaiter);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 16), lam(0xe9bd98)); head.scale.set(0.95, 1.08, 1); head.position.y = 0.86; head.castShadow = true; upper.add(head);
+const nose = ball(0.028, 0xe9bd98, 0.8, 1, 1.25); nose.position.set(0, 0.8, -0.155); upper.add(nose);
+for (const ex of [-1, 1]){ const ear = ball(0.035, 0xe9bd98, 0.5, 1, 0.8); ear.position.set(ex * 0.148, 0.84, 0.01); upper.add(ear); }
 // beanie with a folded cuff and a pom
-const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), lam(0xff6a2b));
+const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), lam(0xff6a2b));
+{ const bp = beanie.geometry.attributes.position; for (let i = 0; i < bp.count; i++){ const x = bp.getX(i), z = bp.getZ(i), f = 1 + 0.025 * Math.sin(Math.atan2(x, z) * 24); bp.setX(i, x * f); bp.setZ(i, z * f); } beanie.geometry.computeVertexNormals(); }   // knit ribs
 beanie.scale.set(1, 1.3, 1); beanie.position.y = 0.88; beanie.castShadow = true; upper.add(beanie);
-const beanieCuff = cyl(0.172, 0.172, 0.07, 0xff8a4d, 16); beanieCuff.position.y = 0.885; upper.add(beanieCuff);
-const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), lam(0xffffff)); pom.position.y = 1.12; upper.add(pom);
+const beanieCuff = cloth(0.176, 0.176, 0.075, 0xff8a4d, 0.04, 0.03, 9); beanieCuff.position.y = 0.885; upper.add(beanieCuff);
+const pom = ball(0.065, 0xffffff); pom.position.y = 1.12; upper.add(pom);
+{ const pp = pom.geometry.attributes.position; for (let i = 0; i < pp.count; i++){ const f = 1 + 0.12 * Math.sin(i * 12.9898) * Math.sin(i * 78.233); pp.setXYZ(i, pp.getX(i) * f, pp.getY(i) * f, pp.getZ(i) * f); } pom.geometry.computeVertexNormals(); }   // fluffy pom
 // oversized goggles: white frame, iridescent lens, strap
-const gFrame = box(0.34, 0.13, 0.06, 0xffffff); gFrame.position.set(0, 0.86, -0.15); upper.add(gFrame);
-const gLens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.02), new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5}));
-gLens.position.set(0, 0.86, -0.185); upper.add(gLens);
-const strap = cyl(0.165, 0.165, 0.045, DARK, 16); strap.position.y = 0.86; upper.add(strap);
+// curved goggles that wrap around the face
+const gFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.13, 28, 1, true, Math.PI - 1.15, 2.3), lam(0xffffff, {side: THREE.DoubleSide}));
+gFrame.position.set(0, 0.875, 0); upper.add(gFrame);
+const gLens = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.1, 28, 1, true, Math.PI - 1.0, 2.0), new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5, side: THREE.DoubleSide}));
+gLens.position.set(0, 0.875, 0); upper.add(gLens);
+const strap = cloth(0.168, 0.168, 0.045, DARK, 0, 0); strap.position.y = 0.875; upper.add(strap);
 const arms = [], poles = [];
 const poleMat = lam(0xffe14d), basketMat = lam(DARK);
 for (const sx of [-1, 1]){
   const pivot = new THREE.Group(); pivot.position.set(sx * 0.37, 0.6, 0); upper.add(pivot);
-  const arm = cyl(0.1, 0.115, 0.56, HOODIE); arm.position.y = -0.26; pivot.add(arm);   // baggy sleeves
-  const cuffA = cyl(0.105, 0.105, 0.05, 0x6630e0); cuffA.position.y = -0.52; pivot.add(cuffA);
-  const glove = box(0.16, 0.14, 0.17, DARK); glove.position.y = -0.58; pivot.add(glove);
+  const arm = cloth(0.105, 0.11, 0.56, HOODIE, 0.16, 0.035, sx * 4 + 1); arm.position.y = -0.26; pivot.add(arm);   // baggy sleeves
+  const cuffA = cloth(0.108, 0.106, 0.05, 0x6630e0, 0, 0); cuffA.position.y = -0.52; pivot.add(cuffA);
+  const glove = rbox(0.15, 0.15, 0.17, 0.06, DARK); glove.position.y = -0.58; pivot.add(glove);
+  const thumb = rbox(0.05, 0.08, 0.05, 0.022, DARK); thumb.position.set(-sx * 0.07, -0.56, -0.06); thumb.rotation.z = sx * 0.4; pivot.add(thumb);
+  const gCuff = cloth(0.085, 0.09, 0.06, DARK, 0.02, 0.02); gCuff.position.y = -0.5; pivot.add(gCuff);
   // ski pole held in the mitt
   const pole = new THREE.Group(); pole.position.y = -0.58; pivot.add(pole);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.012, 1.15, 6), poleMat); shaft.position.y = -0.55; shaft.castShadow = true; pole.add(shaft);
@@ -1505,6 +1727,14 @@ function pollPad(){
   const edge = k => now[k] && !padPrev[k];
   if (replay){ if (edge('a')) replay.playing = !replay.playing; if (edge('bb') || edge('back')) closeReplay(); if (edge('x')) rpCycleCam(); if (edge('lb')) rpSpeed(-1); if (edge('rb')) rpSpeed(1); padPrev = now; return; }
   if (drone){ if (edge('a')) setSpawnHere(); else if (edge('bb') || edge('du')) closeDrone(); else if (edge('x')) clearSpawn(); if (edge('dl')) spawnSpeed(-5); if (edge('dr')) spawnSpeed(5); padPrev = now; return; }
+  if (build){
+    if (edge('a')) placePiece(); if (edge('x')) deletePiece(); if (edge('y')) undo(); if (edge('bb')) closeBuild();
+    if (edge('lb')) selectPiece(build.piece - 1); if (edge('rb')) selectPiece(build.piece + 1);
+    if (edge('dl')) document.getElementById('bdShorter').click(); if (edge('dr')) document.getElementById('bdLonger').click();
+    if (edge('du')) build.zoom = Math.max(10, build.zoom - 6); if (edge('dd')) build.zoom = Math.min(70, build.zoom + 6);
+    if (edge('start') || edge('back')) rideFromHere();
+    padPrev = now; return;
+  }
   if (panelOpen()){ if (edge('bb') || edge('start')) closePanels(); padPrev = now; return; }
   if (paused && state === 'play'){
     if (edge('du') || edge('dl')) pmMove(-1);
@@ -1915,6 +2145,7 @@ function checkTrees(){
   for (let k = b - 1; k <= b + 1; k++){
     const list = treeBuckets.get(k); if (!list) continue;
     for (const t of list){
+      if (t.hidden) continue;
       const dx = p.x - t.x, ds = p.s - t.s, rr = 0.95 * t.sc;
       if (dx * dx + ds * ds < rr * rr && p.y - t.y < 5 * t.sc){
         p.speed = Math.min(p.speed, 4); p.x = t.x + Math.sign(dx || 1) * (rr + 0.4);   // bounce clear of the trunk
@@ -2922,6 +3153,7 @@ document.getElementById('tweaksClose').onclick = closeTweaks;
 document.getElementById('tweaks').addEventListener('keydown', e => e.stopPropagation());
 addEventListener('keydown', e => {
   if (e.code === 'F4'){ e.preventDefault(); e.stopImmediatePropagation(); tweaksOpen() ? closeTweaks() : openTweaks(); return; }
+  if (build) return;
   if (e.repeat) return;
   if (replay){
     e.stopImmediatePropagation();
@@ -2947,6 +3179,253 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyG') flipStance();
   if (e.code === 'BracketLeft') spawnSpeed(-5);
   if (e.code === 'BracketRight') spawnSpeed(5);
+}, true);
+// ======================= CREATIVE MODE: build your own park =======================
+const PIECES = [
+  {id: 'S', name: 'Small jump', icon: '🟢', kind: 'jump', h: 2.2}, {id: 'M', name: 'Medium jump', icon: '🔵', kind: 'jump', h: 3.4},
+  {id: 'L', name: 'Large jump', icon: '🟠', kind: 'jump', h: 4.8}, {id: 'XL', name: 'XL jump', icon: '🔴', kind: 'jump', h: 7.5},
+  {id: 'XXL', name: 'XXL jump', icon: '⚫', kind: 'jump', h: 10},
+  {id: 'rail', name: 'Rail', icon: '➖', kind: 'jib', type: 'rail', len: 40}, {id: 'box', name: 'Box', icon: '▭', kind: 'jib', type: 'box', len: 28},
+  {id: 'pipe', name: 'Pipe', icon: '⬭', kind: 'jib', type: 'pipe', len: 40}, {id: 'rainbow', name: 'Rainbow', icon: '🌈', kind: 'jib', type: 'rainbow', len: 32},
+  {id: 'kinked', name: 'Kinked rail', icon: '⤵', kind: 'jib', type: 'kinked', len: 46}, {id: 'barrels', name: 'Barrels', icon: '🛢', kind: 'jib', type: 'barrels', len: 22},
+  {id: 'bucket', name: 'Bonk bucket', icon: '🪣', kind: 'bucket'}, {id: 'roller', name: 'Roller', icon: '〰', kind: 'roller'},
+];
+let build = null;
+const undoStack = [];
+const ghostG = new THREE.Group(); scene.add(ghostG);
+const ghostOK = new THREE.MeshBasicMaterial({color: 0x3ddc84, transparent: true, opacity: 0.32, depthWrite: false});
+const ghostBad = new THREE.MeshBasicMaterial({color: 0xff4f5e, transparent: true, opacity: 0.38, depthWrite: false});
+const ghostBody = new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false});
+const cursorG = previewG.clone(); scene.add(cursorG); cursorG.visible = false;
+cursorG.traverse(o => { if (o.material) o.material = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.85}); });
+const SHARED_MATS = new Set([jumpTopMat, jumpSideMat, jumpFaceMat, coneMat, poleBlack, postMat, rollerMat, ghostOK, ghostBad, ghostBody]);
+function disposeTree(o){ o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && !SHARED_MATS.has(m.material) && !Array.isArray(m.material)) m.material.dispose(); }); }
+// the patch of snow a feature takes up (so pieces can't be stacked on top of each other)
+function footprint(f){
+  if (f.kind === 'jump'){ const sw = f.lw + 0.4 + f.h * 1.15; return {x0: f.cx - sw, x1: f.cx + sw, s0: f.s0, s1: f.sE}; }
+  if (f.kind === 'jib') return {x0: f.cx - 1.6, x1: f.cx + 1.6, s0: f.s0 - 7, s1: f.s1 + 2};
+  if (f.kind === 'bucket') return {x0: f.x - 1, x1: f.x + 1, s0: f.s - 1, s1: f.s + 1};
+  return {x0: f.cx - f.w, x1: f.cx + f.w, s0: f.s0, s1: f.s1};
+}
+const allFeatures = () => [...kickers.filter(k => !k.feeder), ...rails, ...buckets, ...rollers];
+const overlaps = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.s0 < b.s1 + m && a.s1 > b.s0 - m;
+function candidate(){
+  const pc = PIECES[build.piece], x = Math.round(build.x * 2) / 2, s = Math.round(build.s * 2) / 2;
+  let f;
+  if (pc.kind === 'jump'){ f = addKicker(x, s, pc.h, 0, JUMP_W[pc.h], false, false); f.kind = 'jump'; }
+  else if (pc.kind === 'jib'){ f = makeJib(pc.type, x, s, s + build.len); f.kind = 'jib'; }
+  else if (pc.kind === 'bucket') f = {kind: 'bucket', x, s, r: 0.55, h: 1.05, wob: 0};
+  else f = {kind: 'roller', cx: x, s0: s - 7.5, s1: s + 7.5, h: 1.9, len: 15, w: 6};
+  const fp = footprint(f);
+  let why = '';
+  if (fp.x0 < -43 || fp.x1 > 43) why = 'Too close to the trees';
+  else if (fp.s0 < 8 || fp.s1 > FLAT_START - 5) why = 'Off the end of the run';
+  else if (allFeatures().some(o => overlaps(fp, footprint(o), 1.5))) why = 'Something is already here';
+  return {f, fp, why, pc, x, s};
+}
+function drawGhost(){
+  ghostG.children.slice().forEach(c => { ghostG.remove(c); disposeTree(c); });
+  const c = build.cand = candidate();
+  // shaded area on the snow
+  const {fp} = c, nx = 10, ns = Math.max(2, Math.ceil((fp.s1 - fp.s0) / 2)), pos = [], idx = [];
+  for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++){
+    const x = fp.x0 + (fp.x1 - fp.x0) * i / nx, s = fp.s0 + (fp.s1 - fp.s0) * j / ns;
+    pos.push(x, groundH(x, s) + 0.12, -s);
+  }
+  for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++){ const a = j * (nx + 1) + i, b = a + 1, cc = a + nx + 1, d = cc + 1; idx.push(a, b, cc, b, d, cc); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  ghostG.add(new THREE.Mesh(g, c.why ? ghostBad : ghostOK));
+  // see-through preview of the piece itself
+  let pv;
+  if (c.f.kind === 'jump') pv = buildKickerMesh(c.f, ghostG);
+  else if (c.f.kind === 'jib'){ pv = buildJibMesh(c.f, ghostG); buildKickerMesh(c.f.feeder, pv); }
+  else if (c.f.kind === 'bucket') pv = buildBucketMesh(c.f, ghostG);
+  else pv = buildRollerMesh(c.f, ghostG);
+  pv.traverse(o => { if (o.isMesh) o.material = ghostBody; });
+  buildText();
+}
+function buildText(){
+  const c = build.cand, pc = PIECES[build.piece];
+  document.getElementById('bdStatus').innerHTML = c.why ? `<span class="bad">✕ ${c.why}</span>` : '<span class="ok">✓ Room to build</span>';
+  document.getElementById('bdPiece').textContent = pc.icon + ' ' + pc.name + (pc.kind === 'jib' ? ` · ${build.len} m long` : '');
+  document.querySelectorAll('[data-pc]').forEach(b => b.classList.toggle('on', +b.dataset.pc === build.piece));
+  document.getElementById('bdLen').style.visibility = pc.kind === 'jib' ? 'visible' : 'hidden';
+  document.getElementById('bdCount').textContent = `${BUILD.added.length} built · ${BUILD.removed.length} removed`;
+}
+function saveBuild(){ try { localStorage.setItem(BUILD_KEY, JSON.stringify(BUILD)); } catch (e) {} }
+// carve or fill the hill under a jump's landing, and move trees out of the way
+function refreshTerrain(fp){
+  const geo = terrainMesh.geometry, pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), s = -pos.getZ(i);
+    if (x > fp.x0 - 10 && x < fp.x1 + 10 && s > fp.s0 - 4 && s < fp.s1 + 4) pos.setY(i, base(x, s));
+  }
+  pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+}
+function treesAround(fp, pad){ return trees.filter(t => t.x > fp.x0 - pad && t.x < fp.x1 + pad && t.s > fp.s0 - pad && t.s < fp.s1 + pad); }
+function showFeature(f){
+  if (f.kind === 'jump'){ kickers.push(f); buildKickerMesh(f); refreshTerrain(footprint(f)); }
+  else if (f.kind === 'jib'){ rails.push(f); kickers.push(f.feeder); buildJibMesh(f); buildKickerMesh(f.feeder); }
+  else if (f.kind === 'bucket'){ buckets.push(f); buildBucketMesh(f); }
+  else { rollers.push(f); buildRollerMesh(f); }
+  for (const t of treesAround(footprint(f), 2.5)) if (!t.hidden) setTreeVisible(t, false);
+}
+function hideFeature(f){
+  const out = (arr, o) => { const i = arr.indexOf(o); if (i >= 0) arr.splice(i, 1); };
+  const fp = footprint(f);
+  if (f.kind === 'jump') out(kickers, f);
+  else if (f.kind === 'jib'){ out(rails, f); out(kickers, f.feeder); if (f.feeder.mesh){ scene.remove(f.feeder.mesh); disposeTree(f.feeder.mesh); } }
+  else if (f.kind === 'bucket') out(buckets, f);
+  else out(rollers, f);
+  if (f.mesh){ scene.remove(f.mesh); disposeTree(f.mesh); f.mesh = null; }
+  if (f.kind === 'jump') refreshTerrain(fp);
+  // trees that were moved for this piece can come back if nothing else is there now
+  for (const t of treesAround(fp, 2.5)) if (t.hidden && !allFeatures().some(o => overlaps(footprint(o), {x0: t.x, x1: t.x, s0: t.s, s1: t.s}, 2.5))) setTreeVisible(t, true);
+}
+function placePiece(){
+  const c = build.cand || candidate();
+  if (c.why){ toast('✕ ' + c.why, 1.4); return; }
+  const pc = c.pc, a = {id: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), kind: pc.kind};
+  if (pc.kind === 'jump') Object.assign(a, {h: pc.h, x: c.x, s: c.s});
+  else if (pc.kind === 'jib') Object.assign(a, {type: pc.type, x: c.x, s0: c.s, s1: c.s + build.len});
+  else Object.assign(a, {x: c.x, s: c.s});
+  BUILD.added.push(a); saveBuild();
+  const f = createFeatureLive(a);
+  undoStack.push({op: 'add', a, f});
+  toast(`${pc.icon} ${pc.name} built!`, 1.1); drawGhost();
+}
+function createFeatureLive(a){
+  // build the data without adding it, then show it (so arrays, meshes and terrain all update together)
+  const pc = PIECES.find(p => p.kind === a.kind && (a.kind !== 'jib' || p.type === a.type) && (a.kind !== 'jump' || p.h === a.h));
+  let f;
+  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, JUMP_W[a.h], false, false);
+  else if (a.kind === 'jib') f = makeJib(a.type, a.x, a.s0, a.s1);
+  else if (a.kind === 'bucket') f = {x: a.x, s: a.s, r: 0.55, h: 1.05, wob: 0};
+  else f = {cx: a.x, s0: a.s - 7.5, s1: a.s + 7.5, h: 1.9, len: 15, w: 6};
+  f.kind = a.kind; f.user = a.id;
+  showFeature(f); return f;
+}
+function pieceAtCursor(){
+  const pt = {x0: build.x, x1: build.x, s0: build.s, s1: build.s};
+  let best = null, area = 1e9;
+  for (const f of allFeatures()){
+    const fp = footprint(f);
+    if (!overlaps(fp, pt, 0.8)) continue;
+    const ar = (fp.x1 - fp.x0) * (fp.s1 - fp.s0);
+    if (ar < area){ area = ar; best = f; }
+  }
+  return best;
+}
+function deletePiece(){
+  const f = pieceAtCursor();
+  if (!f){ toast('Move the cursor onto something to delete it', 1.4); return; }
+  let rec;
+  if (f.user){ const i = BUILD.added.findIndex(a => a.id === f.user); rec = {op: 'del', f, a: BUILD.added[i]}; if (i >= 0) BUILD.added.splice(i, 1); }
+  else { const key = featKey(f); BUILD.removed.push(key); rec = {op: 'del', f, key}; }
+  saveBuild(); hideFeature(f); undoStack.push(rec);
+  toast('🗑 Removed', 1); drawGhost();
+}
+function undo(){
+  const u = undoStack.pop();
+  if (!u){ toast('Nothing to undo', 1); return; }
+  if (u.op === 'add'){ hideFeature(u.f); const i = BUILD.added.findIndex(a => a.id === u.a.id); if (i >= 0) BUILD.added.splice(i, 1); }
+  else { if (u.a) BUILD.added.push(u.a); else { const i = BUILD.removed.indexOf(u.key); if (i >= 0) BUILD.removed.splice(i, 1); } showFeature(u.f); }
+  saveBuild(); toast('↶ Undone', 0.9); drawGhost();
+}
+function openBuild(){
+  if (state !== 'play'){ startRun(); }
+  if (paused) togglePause();
+  if (drone) closeDrone();
+  build = {x: THREE.MathUtils.clamp(p.x, -38, 38), s: THREE.MathUtils.clamp(p.s + 40, 20, FLAT_START - 80), piece: build ? build.piece : 0, len: 40, zoom: 30, camS: p.s, camY: p.y + 20, dirty: true, lastDraw: 0};
+  const pc = PIECES[build.piece]; if (pc.len) build.len = pc.len;
+  document.body.classList.add('buildOn'); cursorG.visible = true; ghostG.visible = true;
+  renderBuildBar(); drawGhost();
+}
+function closeBuild(){
+  build = null; document.body.classList.remove('buildOn'); cursorG.visible = false; ghostG.visible = false;
+  ghostG.children.slice().forEach(c => { ghostG.remove(c); disposeTree(c); });
+  camInit = false;
+}
+function rideFromHere(){
+  const s = THREE.MathUtils.clamp(build.s - 35, 5, FLAT_START - 60), x = build.x;
+  marker = {s, x}; markerG.position.set(x, groundH(x, s), -s); markerG.visible = true;
+  closeBuild(); respawn(); toast('Riding from your spot · <b>R</b> / <b>Y</b> to come back here', 2.2);
+}
+function selectPiece(i){
+  build.piece = (i + PIECES.length) % PIECES.length;
+  const pc = PIECES[build.piece]; if (pc.len) build.len = pc.len;
+  build.dirty = true;
+}
+function renderBuildBar(){
+  const groups = [['Jumps', 'jump'], ['Rails & boxes', 'jib'], ['Extras', 'other']];
+  document.getElementById('bdPieces').innerHTML = groups.map(([label, k]) => `<div class="bdGroup"><span class="bdLbl">${label}</span>` +
+    PIECES.map((pc, i) => ((k === 'other' ? (pc.kind === 'bucket' || pc.kind === 'roller') : pc.kind === k) ? `<button class="bdB" data-pc="${i}">${pc.icon} ${pc.kind === 'jump' ? pc.id : pc.name}</button>` : '')).join('') + '</div>').join('');
+  document.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => selectPiece(+b.dataset.pc));
+}
+function updateBuild(dt){
+  const fast = keys.ShiftLeft || keys.ShiftRight ? 3 : 1;
+  let mx = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
+  let ms = ((keys.ArrowUp || keys.KeyW) ? 1 : 0) - ((keys.ArrowDown || keys.KeyS) ? 1 : 0);
+  if (Math.abs(pad.x) > 0.2) mx = pad.x; if (Math.abs(pad.y) > 0.2) ms = -pad.y;
+  if (Math.abs(touch.x) > 0.2) mx = touch.x; if (Math.abs(touch.y) > 0.2) ms = -touch.y;
+  if (Math.abs(pad2.uy) > 0.3) build.zoom = THREE.MathUtils.clamp(build.zoom + pad2.uy * 30 * dt, 10, 70);
+  const ox = build.x, os = build.s;
+  build.x = THREE.MathUtils.clamp(build.x + mx * 16 * fast * dt * (build.zoom / 30), -42, 42);
+  build.s = THREE.MathUtils.clamp(build.s + ms * 26 * fast * dt * (build.zoom / 30), 10, FLAT_START - 10);
+  if (Math.abs(build.x - ox) + Math.abs(build.s - os) > 0) build.dirty = true;
+  cursorG.position.set(build.x, groundH(build.x, build.s), -build.s);
+  build.lastDraw += dt;
+  if (build.dirty && build.lastDraw > 0.09){ build.dirty = false; build.lastDraw = 0; drawGhost(); }
+}
+function buildCamera(dt){
+  const gh = groundH(build.x, build.s), k = 1 - Math.exp(-5 * dt);
+  build.camS += (build.s - build.zoom * 0.9 - build.camS) * k; build.camY += (gh + build.zoom * 0.75 - build.camY) * k;
+  camera.position.set(build.x * 0.9, build.camY, -build.camS); camera.lookAt(build.x, gh, -build.s);
+  sky.position.copy(camera.position);
+  sun.position.set(build.x + 55, gh + 50, -build.s + 25); sun.target.position.set(build.x, gh, -build.s);
+}
+// tap or click the snow to move the cursor there (walk along the view ray until it hits the ground)
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!build) return;
+  const ndc = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera);
+  const o = rc.ray.origin.clone(), d = rc.ray.direction;
+  for (let t = 0; t < 400; t += 0.5){
+    o.addScaledVector(d, 0.5);
+    if (o.y < groundH(o.x, -o.z)){ build.x = THREE.MathUtils.clamp(o.x, -42, 42); build.s = THREE.MathUtils.clamp(-o.z, 10, FLAT_START - 10); build.dirty = true; break; }
+  }
+});
+renderer.domElement.addEventListener('wheel', e => { if (build){ build.zoom = THREE.MathUtils.clamp(build.zoom + e.deltaY * 0.03, 10, 70); e.preventDefault(); } }, {passive: false});
+document.getElementById('bdPlace').onclick = placePiece;
+document.getElementById('bdDelete').onclick = deletePiece;
+document.getElementById('bdUndo').onclick = undo;
+document.getElementById('bdRide').onclick = rideFromHere;
+document.getElementById('bdExit').onclick = closeBuild;
+document.getElementById('bdShorter').onclick = () => { build.len = Math.max(12, build.len - 4); build.dirty = true; };
+document.getElementById('bdLonger').onclick = () => { build.len = Math.min(90, build.len + 4); build.dirty = true; };
+document.getElementById('bdReset').onclick = () => {
+  if (!confirm(`Undo every change you made to ${MAPS[MAP]}? This can't be undone.`)) return;
+  try { localStorage.removeItem(BUILD_KEY); } catch (e) {} location.reload();
+};
+document.getElementById('pmBuild').onclick = openBuild;
+document.getElementById('buildBtn').onclick = () => { openBuild(); };
+addEventListener('keydown', e => {
+  if (!build) return;
+  e.stopImmediatePropagation(); keys[e.code] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'Enter' || e.code === 'Space') placePiece();
+  else if (e.code === 'KeyX' || e.code === 'Delete' || e.code === 'Backspace') deletePiece();
+  else if (e.code === 'KeyZ') undo();
+  else if (e.code === 'KeyQ') selectPiece(build.piece - 1);
+  else if (e.code === 'KeyE') selectPiece(build.piece + 1);
+  else if (e.code === 'BracketLeft') document.getElementById('bdShorter').click();
+  else if (e.code === 'BracketRight') document.getElementById('bdLonger').click();
+  else if (e.code === 'Minus') build.zoom = Math.min(70, build.zoom + 6);
+  else if (e.code === 'Equal') build.zoom = Math.max(10, build.zoom - 6);
+  else if (e.code === 'KeyR') rideFromHere();
+  else if (e.code === 'Escape' || e.code === 'KeyB') closeBuild();
+  else if (/^Digit[1-9]$/.test(e.code)) selectPiece(+e.code.slice(5) - 1);
 }, true);
 applyTweaks();
 document.getElementById('pmMapName').textContent = '· ' + MAPS[MAP];
@@ -2974,19 +3453,20 @@ function frame(now){
   if (replay){ updateReplay(dt); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (!paused){
     clockT += dt;
-    if (drone) updateDrone(dt);
+    if (build) updateBuild(dt);
+    else if (drone) updateDrone(dt);
     else if (state !== 'menu'){
       // sub-step physics for stability
       const n = Math.ceil(dt / 0.01);
       for (let i = 0; i < n; i++) step(dt / n);
     } else step(0.0001);
-    if (lockerOpen) lockerCamera(clockT); else if (drone) droneCamera(dt); else updateCamera(state === 'menu' ? 1 : dt);
+    if (lockerOpen) lockerCamera(clockT); else if (build) buildCamera(dt); else if (drone) droneCamera(dt); else updateCamera(state === 'menu' ? 1 : dt);
     updateChairs(clockT);
     updateSnow(dt, clockT);
     updateSpray(dt);
     for (let i = 0; i < buckets.length; i++){
       const b = buckets[i];
-      if (b.wob > 0){ b.wob = Math.max(0, b.wob - dt * 1.5); bucketMeshes[i].rotation.z = Math.sin(clockT * 30) * 0.12 * b.wob; }
+      if (b.wob > 0){ b.wob = Math.max(0, b.wob - dt * 1.5); if (b.mesh) b.mesh.rotation.z = Math.sin(clockT * 30) * 0.12 * b.wob; }
     }
     for (const f of flames) f.scale.y = 1 + Math.sin(clockT * 13 + f.position.y) * 0.15;
     if (fireLight) fireLight.intensity = 55 + Math.sin(clockT * 17) * 10;
@@ -3025,7 +3505,7 @@ function frame(now){
     }
   }
   if (paused && lockerOpen){ clockT += dt; lockerCamera(clockT); }
-  if ((state === 'play' || state === 'finished') && !paused && !drone) recordFrame(clockT);
+  if ((state === 'play' || state === 'finished') && !paused && !drone && !build) recordFrame(clockT);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -3033,7 +3513,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
