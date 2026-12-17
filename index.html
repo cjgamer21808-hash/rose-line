@@ -174,6 +174,40 @@
   .bdRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;align-items:center} .bdRow.small{font-size:11px;opacity:.7;margin-top:6px}
   .bdLink{background:none;border:none;color:#ff9aa5;text-decoration:underline;cursor:pointer;font-size:11px}
   .pmBuild{background:#3ddc84 !important;color:#0c1026 !important;border-color:#3ddc84 !important;width:100%}
+  #creditsHud{font-size:15px;font-weight:900;color:#7ad7ff;margin-top:2px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .econBtn{border-color:#7ad7ff !important;color:#cdeeff !important} .pmEcon{border-color:#7ad7ff !important}
+  .lkLinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .bigPanel{position:fixed;inset:4% 4%;max-width:980px;margin:auto;background:rgba(12,16,38,.96);color:#fff;border-radius:22px;z-index:31;display:none;flex-direction:column;box-shadow:0 12px 50px rgba(0,0,0,.5);overflow:hidden}
+  .bigPanel.show{display:flex}
+  .bpHead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .bpHead h2{margin:0;font-size:24px;flex:1} .bpHead h2 small{font-size:13px;opacity:.65;font-weight:700;margin-left:6px}
+  .bpCredits{font-size:20px;font-weight:900;color:#7ad7ff}
+  .bpClose{background:#3ddc84;color:#0c1026;border:none;border-radius:999px;font-weight:900;padding:9px 18px;font-size:15px;cursor:pointer}
+  #shopBody, #passBody{overflow:auto;padding:14px 18px 20px;flex:1}
+  .bigPanel h3{margin:4px 0 10px;color:#ffd36b;font-size:15px} .bigPanel .note{font-size:12px;opacity:.65;margin-top:14px}
+  .shFeat{background:rgba(255,79,138,.12);border-radius:16px;padding:10px 12px;margin-bottom:12px}
+  .shTabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+  .shTab{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 15px;font-weight:900;cursor:pointer}
+  .shTab.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b}
+  .scGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .scCard{position:relative;background:rgba(255,255,255,.07);border:2px solid;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .scCard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px} .scCard img.wide{aspect-ratio:4/1}
+  .scCard b{font-size:14px} .scCard small{font-size:11px;font-weight:800}
+  .scTag{position:absolute;top:6px;left:6px;background:#ff4f8a;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px}
+  .scBtn{margin-top:2px;width:100%;background:#7ad7ff;color:#0c1026;border:none;border-radius:999px;padding:7px;font-weight:900;cursor:pointer;font-size:13px}
+  .scBtn s{opacity:.6;font-size:11px} .scBtn.poor{background:rgba(255,255,255,.18);color:#fff} .scBtn.eq{background:#3ddc84}
+  .scOwned{color:#3ddc84;font-weight:900;font-size:12px;padding:6px} .scPass{color:#ffd36b;font-weight:900;font-size:12px;padding:6px}
+  .psTop{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px} .psTier{font-size:30px;color:#ffd36b} .psXp{font-size:13px;opacity:.8}
+  .psBar{height:14px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin:8px 0 14px} .psBar div{height:100%;background:linear-gradient(90deg,#ff4f8a,#ffd36b);border-radius:999px}
+  .psTrack{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px}
+  .psT{position:relative;flex:0 0 96px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 6px;text-align:center;opacity:.75}
+  .psT.item{border-color:rgba(192,124,255,.6)} .psT.got{opacity:1;border-color:#3ddc84;background:rgba(61,220,132,.12)} .psT.next{opacity:1;border-color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.35)}
+  .psT img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px} .psT img.wide{aspect-ratio:4/1;margin:18px 0}
+  .psT small{display:block;font-size:11px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .psN{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#0c1026;border:2px solid rgba(255,255,255,.35);border-radius:999px;font-size:11px;font-weight:900;padding:0 7px}
+  .psChk{position:absolute;top:4px;right:6px;color:#3ddc84;font-weight:900}
+  .psCoin{aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:15px;font-weight:900;color:#7ad7ff;background:rgba(122,215,255,.1);border-radius:9px}
+  body.panelOpen #menuBtn{display:none}
   #menuBtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,14,34,.55);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer;display:none}
   body.playing #menuBtn{display:block}
   body.droneOn #menuBtn, body.replayOn #menuBtn, body.panelOpen #menuBtn, body.paused #menuBtn{display:none !important}
@@ -195,7 +229,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="score"><span id="scoreVal">0</span><span id="mult"></span><div id="best">BEST 0</div></div>
+  <div id="score"><span id="scoreVal">0</span><span id="mult"></span><div id="best">BEST 0</div><div id="creditsHud">💎 0</div></div>
   <div id="speed"><div id="timer">0:00.0</div></div>
   <div id="gauge">
     <div class="gNum"><span id="speedVal">0</span><small>MPH</small></div>
@@ -245,6 +279,7 @@
     <div class="pmRow pmCtrl"><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
     <div class="pmLbl">MORE</div>
     <div class="pmRow"><button class="pmB" id="pmLocker">👕 LOCKER (SKINS)</button><button class="pmB" id="pmTweaks">⚙ TWEAK MENU</button><button class="pmB" id="pmBook">📖 TRICK BOOK</button></div>
+    <div class="pmRow"><button class="pmB pmEcon" id="pmPass">🎟 SEASON PASS · <span id="pmPassTxt"></span></button><button class="pmB pmEcon" id="pmShop">🛒 SHOP · <span id="pmShopTxt"></span></button></div>
     <div class="pmRow"><button class="pmB pmBuild" id="pmBuild">🛠 CREATIVE MODE: BUILD YOUR PARK</button></div>
     <div class="pmRow"><button class="pmB" id="pmReplay">🎬 REPLAY</button><button class="pmB" id="pmDrone">🛸 DRONE SPAWN</button><button class="pmB" id="pmQuit">⌂ MAIN MENU</button></div>
     <div class="pmKeys">Esc / P / Start to resume · 🎮 D-pad to move, A to pick, B to go back</div>
@@ -266,6 +301,8 @@
   <div class="rpRow"><span class="rpLbl">Speed</span><span id="rpSpeeds"></span><span class="rpLbl">Camera</span><span id="rpCams"></span></div>
   <div class="rpKeys">Space play/pause · ← → scrub · 1–4 speed · C camera · V / Esc exit &nbsp;|&nbsp; 🎮 A play · left stick scrub · LB/RB speed · X camera · B exit</div>
 </div>
+<div id="shop" class="bigPanel"><div class="bpHead"><h2>🛒 Shop</h2><span id="shopCredits" class="bpCredits"></span><button class="bpClose" id="shopClose">DONE ✓</button></div><div id="shopBody"></div></div>
+<div id="pass" class="bigPanel"><div class="bpHead"><h2>🎟 Season Pass <small>Season 1 · First Tracks</small></h2><button class="bpClose" id="passClose">DONE ✓</button></div><div id="passBody"></div></div>
 <div id="tweaks">
   <div class="lockHead"><h2>Tweak Menu</h2><button id="tweaksClose">DONE ✓</button></div>
   <div id="tweaksBody"></div>
@@ -340,6 +377,7 @@
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <div class="ridePick"><button class="linkBtn econBtn" id="passBtn">🎟 SEASON PASS · <span id="passBtnTxt"></span></button><button class="linkBtn econBtn" id="shopBtn">🛒 SHOP · <span id="shopBtnTxt"></span></button></div>
   <button class="linkBtn" id="buildBtn">🛠 CREATIVE MODE: BUILD YOUR OWN PARK</button>
   <button class="linkBtn" id="tweaksBtn">⚙ TWEAK MENU: PHYSICS PRESETS</button>
   <button class="linkBtn" id="lockerBtn">👕 LOCKER: CHANGE YOUR LOOK</button>
@@ -1551,6 +1589,7 @@ try { best = +localStorage.getItem((MAP === 'mixed' ? 'roseline_best' : 'roselin
 
 function resetRun(){
   if (window.__rdReset) window.__rdReset();
+  if (window.__runEconReset) window.__runEconReset();
   Object.assign(p, {x: 0, s: -6, y: groundH(0, -6), vy: 0, speed: 9, heading: 0, air: false, grind: null,
     spin: 0, flip: 0, grabName: null, grabTime: 0, airTime: 0, switch: false, takeoffSwitch: false,
     flipLock: false, railBlocked: null, wobble: 0,
@@ -1669,7 +1708,7 @@ const pmButtons = () => [...document.querySelectorAll('#pauseMenu button')].filt
 function pmMark(){ pmButtons().forEach((b, i) => b.classList.toggle('padFocus', i === pmFocus)); }
 function pmMove(d){ const list = pmButtons(); if (!list.length) return; pmFocus = pmFocus < 0 ? 0 : (pmFocus + d + list.length) % list.length; pmMark(); }
 const panelOpen = () => document.body.classList.contains('panelOpen');
-function closePanels(){ if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
+function closePanels(){ for (const id of ['shop', 'pass']) if (document.getElementById(id).classList.contains('show')) closePanel(id); if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
 function quitToMenu(){
   if (paused) togglePause();
   document.body.classList.remove('paused', 'playing');
@@ -1852,7 +1891,9 @@ function award(name, pts, note, keepMult){
   if (seen > 0){ pts /= 1 + 0.6 * seen; note = (note ? note + ' · ' : '') + 'repeat'; }
   const m = mult, total = Math.round(pts * m);
   score += total; tricksLanded++;
-  popup(name, total, false, m, note);
+  const cr = Math.max(1, Math.round(total / 50));
+  earn(cr, total);
+  popup(name, total, false, m, (note ? note + ' · ' : '') + '+' + cr + ' 💎');
   if (!keepMult) mult = Math.min(mult + 1, 5);
   lastTrickT = runTime;
   checkChallenges({type: 'score', score});
@@ -1946,7 +1987,7 @@ function checkChallenges(e){
     if (doneChallenges.has(id)) continue;
     let ok = false; try { ok = test(e); } catch (_) {}
     if (!ok) continue;
-    doneChallenges.add(id); newChallenges.push(text);
+    doneChallenges.add(id); newChallenges.push(text); earn(150, 2000);
     try { localStorage.setItem('roseline_challenges', JSON.stringify([...doneChallenges])); } catch (_) {}
     const t = document.getElementById('toast'); t.innerHTML = '✓ Challenge: ' + text; t.classList.add('show'); toastT = 2.8;
     renderBook();
@@ -2577,7 +2618,8 @@ function updateHUD(force){
   $('timer').textContent = fmtTime(runTime);
 }
 function showFinish(){
-  $('stats').innerHTML = `Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b><br>Top speed <b>${topMph} mph</b>`;
+  earn(100, 0);
+  $('stats').innerHTML = `💎 Credits earned <b>+${runCredits.toLocaleString()}</b> · Pass XP <b>+${runXp.toLocaleString()}</b> (tier ${econ.tiers})<br>Score <b>${score.toLocaleString()}</b><br>Best <b>${best.toLocaleString()}</b>${score >= best && score > 0 ? ' 🏆 NEW BEST' : ''}<br>Tricks landed <b>${tricksLanded}</b><br>Time <b>${fmtTime(runTime)}</b><br>Top speed <b>${topMph} mph</b>`;
   if (newChallenges.length) $('stats').innerHTML += `<div class="newch">New challenges: ${newChallenges.map(t => '✓ ' + t).join('<br>')}</div>`;
   $('finish').classList.remove('hidden');
   document.body.classList.remove('playing');
@@ -2612,7 +2654,9 @@ const SWATCH = {
 };
 const SKI_DESIGNS = [
   {id: 'bolt', name: 'Bolt'}, {id: 'flames', name: 'Flames'}, {id: 'stripes', name: 'Stripes'}, {id: 'galaxy', name: 'Galaxy'},
-  {id: 'camo', name: 'Camo'}, {id: 'ice', name: 'Ice'}, {id: 'checker', name: 'Checker'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'wave', name: 'Neon Wave'}, {id: 'pixel', name: 'Pixel'}, {id: 'gold', name: 'Gold', unlock: 10}, {id: 'legend', name: 'Legend', unlock: 20},
+  {id: 'camo', name: 'Camo'}, {id: 'ice', name: 'Ice'}, {id: 'checker', name: 'Checker'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'wave', name: 'Neon Wave'}, {id: 'pixel', name: 'Pixel'},
+  {id: 'zebra', name: 'Zebra'}, {id: 'candy', name: 'Candy Cane'}, {id: 'sakura', name: 'Sakura'}, {id: 'tiger', name: 'Tiger'}, {id: 'circuit', name: 'Circuit'},
+  {id: 'lava', name: 'Lava'}, {id: 'aurora', name: 'Aurora'}, {id: 'neongrid', name: 'Neon Grid'}, {id: 'gold', name: 'Gold', unlock: 10}, {id: 'legend', name: 'Legend', unlock: 20},
 ];
 // draws a ski top sheet; si = 0 left ski, 1 right ski (some designs are a mismatched pair)
 function drawSki(g, w, h, design, si){
@@ -2669,6 +2713,41 @@ function drawSki(g, w, h, design, si){
     g.fillStyle = '#15171f';
     for (let y = 70; y < h - 60; y += 48){ g.beginPath(); g.moveTo(w / 2, y - 18); g.lineTo(w / 2 + 14, y); g.lineTo(w / 2, y + 18); g.lineTo(w / 2 - 14, y); g.fill(); }
     tips('#15171f', '#ffcf3a');
+  } else if (design === 'zebra'){
+    g.fillStyle = '#f5f5f5'; g.fillRect(0, 0, w, h); g.fillStyle = '#15171f';
+    for (let y = 10; y < h; y += 26){ g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * 0.12 + y + si) * 6); for (let x = w; x >= 0; x -= 8) g.lineTo(x, y + 9 + Math.sin(x * 0.1 + y * 1.3) * 5); g.fill(); }
+  } else if (design === 'candy'){
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = si ? '#3ddc84' : '#e8353f'; for (let y = -64; y < h + 64; y += 36){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - 30); g.lineTo(w, y - 14); g.lineTo(0, y + 16); g.fill(); }
+  } else if (design === 'sakura'){
+    g.fillStyle = grad('#ffd1e3', '#ff8fbf'); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++){ const cx = r() * w, cy = r() * h, rr = 4 + r() * 6; g.fillStyle = r() < 0.5 ? '#ffffff' : '#ff4f8a';
+      for (let k = 0; k < 5; k++){ const a = k * 1.2566 + i; g.beginPath(); g.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, rr * 0.7, 0, 7); g.fill(); }
+      g.fillStyle = '#ffd36b'; g.beginPath(); g.arc(cx, cy, rr * 0.4, 0, 7); g.fill(); }
+  } else if (design === 'tiger'){
+    g.fillStyle = grad('#ff7a1a', '#ffb347'); g.fillRect(0, 0, w, h); g.fillStyle = '#15171f';
+    for (let y = 20; y < h; y += 30){ const side = (y / 30 + si) % 2 ? 0 : w; g.beginPath(); g.moveTo(side, y); g.quadraticCurveTo(w / 2, y + 6 + r() * 8, Math.abs(side - w * 0.75), y + 4); g.quadraticCurveTo(w / 2, y + 14, side, y + 16); g.fill(); }
+  } else if (design === 'circuit'){
+    g.fillStyle = '#0b1f17'; g.fillRect(0, 0, w, h); g.strokeStyle = si ? '#4fd2ff' : '#3ddc84'; g.fillStyle = g.strokeStyle; g.lineWidth = 2;
+    for (let i = 0; i < 18; i++){ let x = 8 + Math.floor(r() * 6) * 9, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++){ if (k % 2) x = 8 + Math.floor(r() * 6) * 9; else y += 20 + r() * 40; g.lineTo(x, y); } g.stroke(); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
+  } else if (design === 'lava'){
+    g.fillStyle = '#1a0d0a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++){ g.strokeStyle = r() < 0.5 ? '#ff4f1a' : '#ffb020'; g.lineWidth = 2 + r() * 3; g.shadowColor = '#ff6a2b'; g.shadowBlur = 8;
+      let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++){ x += (r() - 0.5) * 30; y += 10 + r() * 30; g.lineTo(x, y); } g.stroke(); }
+    g.shadowBlur = 0;
+  } else if (design === 'aurora'){
+    g.fillStyle = '#071233'; g.fillRect(0, 0, w, h);
+    ['#3ddc84', '#18c7c0', '#b06cff'].forEach((c, k) => { g.strokeStyle = c; g.globalAlpha = 0.55; g.lineWidth = 14; g.shadowColor = c; g.shadowBlur = 14; g.beginPath();
+      for (let y = 0; y <= h; y += 6) g.lineTo(w / 2 + Math.sin(y * 0.02 + k * 1.7 + si) * w * 0.35, y); g.stroke(); });
+    g.globalAlpha = 1; g.shadowBlur = 0; g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) g.fillRect(r() * w, r() * h, 1.5, 1.5);
+  } else if (design === 'neongrid'){
+    g.fillStyle = '#0a0418'; g.fillRect(0, 0, w, h);
+    const sun = g.createLinearGradient(0, h * 0.25, 0, h * 0.45); sun.addColorStop(0, '#ffd36b'); sun.addColorStop(1, '#ff2d8a');
+    g.fillStyle = sun; g.beginPath(); g.arc(w / 2, h * 0.38, w * 0.38, Math.PI, 0); g.fill();
+    g.strokeStyle = si ? '#4fd2ff' : '#ff2d8a'; g.lineWidth = 2; g.shadowColor = g.strokeStyle; g.shadowBlur = 6;
+    for (let y = h * 0.42; y < h - 40; y += 14 + (y - h * 0.42) * 0.08){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let x = -w; x <= 2 * w; x += 16){ g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * 0.15, h * 0.42); g.lineTo(x, h - 40); g.stroke(); }
+    g.shadowBlur = 0; tips('#ff2d8a', '#0a0418');
   } else if (design === 'legend'){
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
     const cols = ['#e8353f', '#ff8a2a', '#ffd36b', '#3ddc84', '#2f6fe0', '#7a3cff'];
@@ -2689,10 +2768,12 @@ rig.traverse(o => {
 });
 // ---------- clothing patterns and graphics ----------
 const PATTERNS = [{id: 'solid', name: 'Solid'}, {id: 'camo', name: 'Camo'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'checker', name: 'Checker'},
-  {id: 'stripes', name: 'Stripes'}, {id: 'flames', name: 'Flames'}, {id: 'stars', name: 'Stars'}, {id: 'bolts', name: 'Bolts'}, {id: 'splatter', name: 'Splatter'}];
-const PANT_PATTERNS = PATTERNS.filter(x => ['solid', 'camo', 'checker', 'stripes', 'tiedye', 'splatter'].includes(x.id));
+  {id: 'stripes', name: 'Stripes'}, {id: 'flames', name: 'Flames'}, {id: 'stars', name: 'Stars'}, {id: 'bolts', name: 'Bolts'}, {id: 'splatter', name: 'Splatter'},
+  {id: 'plaid', name: 'Flannel'}, {id: 'zigzag', name: 'Zigzag'}, {id: 'hearts', name: 'Hearts'}, {id: 'leopard', name: 'Leopard'}, {id: 'digicamo', name: 'Digi Camo'}, {id: 'puffer', name: 'Puffer'}, {id: 'galaxy', name: 'Galaxy'}];
+const PANT_PATTERNS = PATTERNS.filter(x => ['solid', 'camo', 'checker', 'stripes', 'tiedye', 'splatter', 'plaid', 'zigzag', 'leopard', 'digicamo', 'galaxy'].includes(x.id));
 const GRAPHICS = [{id: 'none', name: 'None'}, {id: 'mountain', name: 'Mountain'}, {id: 'bolt', name: 'Bolt'}, {id: 'star', name: 'Star'},
-  {id: 'smiley', name: 'Smiley'}, {id: 'flame', name: 'Flame'}, {id: 'snowflake', name: 'Snowflake'}, {id: 'crown', name: 'Crown', unlock: 15}];
+  {id: 'smiley', name: 'Smiley'}, {id: 'flame', name: 'Flame'}, {id: 'snowflake', name: 'Snowflake'},
+  {id: 'heart', name: 'Heart'}, {id: 'paw', name: 'Paw'}, {id: 'rocket', name: 'Rocket'}, {id: 'alien', name: 'Alien'}, {id: 'diamond', name: 'Diamond'}, {id: 'crown', name: 'Crown', unlock: 15}];
 function hsl(hex, dh, s, l){ const c = new THREE.Color(hex), o = {}; c.getHSL(o); return '#' + new THREE.Color().setHSL((o.h + dh + 1) % 1, s ?? o.s, l ?? o.l).getHexString(); }
 function drawPattern(g, w, h, base, pat, accent, seed){
   const r = mulberry32(seed || 7);
@@ -2719,6 +2800,29 @@ function drawPattern(g, w, h, base, pat, accent, seed){
     for (let i = 0; i < 14; i++) drawGraphic(g, 'star', r() * w, r() * h, 14 + r() * 18, accent);
   } else if (pat === 'bolts'){
     for (let i = 0; i < 10; i++){ g.save(); g.translate(r() * w, r() * h); g.rotate((r() - 0.5) * 0.8); drawGraphic(g, 'bolt', 0, 0, 26 + r() * 16, accent); g.restore(); }
+  } else if (pat === 'plaid'){
+    for (const [c, a, step, wd] of [[dk, 0.55, 64, 26], [accent, 0.5, 64, 4], [lt, 0.35, 32, 6]]){ g.globalAlpha = a; g.fillStyle = c;
+      for (let x = 8; x < w; x += step) g.fillRect(x, 0, wd, h); for (let y = 8; y < h; y += step) g.fillRect(0, y, w, wd); }
+    g.globalAlpha = 1;
+  } else if (pat === 'zigzag'){
+    g.strokeStyle = accent; g.lineWidth = h / 22; g.lineJoin = 'miter';
+    for (let y = 10; y < h + 20; y += h / 5){ g.beginPath(); for (let x = 0; x <= w; x += w / 8) g.lineTo(x, y + ((x / (w / 8)) % 2 ? 14 : -14)); g.stroke(); }
+  } else if (pat === 'hearts'){
+    for (let y = 16; y < h; y += 42) for (let x = ((y / 42) % 2) * 21 + 16; x < w; x += 42) drawGraphic(g, 'heart', x, y, 22, accent);
+  } else if (pat === 'leopard'){
+    for (let i = 0; i < 28; i++){ const x = r() * w, y = r() * h, rr = 7 + r() * 8;
+      g.fillStyle = dk; for (let k = 0; k < 5; k++){ const a = k * 1.25 + r(); g.beginPath(); g.ellipse(x + Math.cos(a) * rr, y + Math.sin(a) * rr, rr * 0.45, rr * 0.3, a, 0, 7); g.fill(); }
+      g.fillStyle = accent; g.globalAlpha = 0.5; g.beginPath(); g.arc(x, y, rr * 0.55, 0, 7); g.fill(); g.globalAlpha = 1; }
+  } else if (pat === 'digicamo'){
+    const cs = [dk, lt, '#' + shade(base, 0.5).getHexString(), base], px = w / 24;
+    for (let y = 0; y < h; y += px) for (let x = 0; x < w; x += px){ const n = Math.sin(x * 0.05 + seed) + Math.sin(y * 0.07) + Math.sin((x + y) * 0.03) + r() * 0.9; g.fillStyle = cs[Math.floor(Math.abs(n * 1.3)) % 4]; g.fillRect(x, y, px + 0.5, px + 0.5); }
+  } else if (pat === 'puffer'){
+    const band = h / 6;
+    for (let y = 0; y < h; y += band){ const gr = g.createLinearGradient(0, y, 0, y + band); gr.addColorStop(0, dk); gr.addColorStop(0.18, base); gr.addColorStop(0.5, lt); gr.addColorStop(0.82, base); gr.addColorStop(1, dk); g.fillStyle = gr; g.fillRect(0, y, w, band); }
+  } else if (pat === 'galaxy'){
+    g.fillStyle = '#100827'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++){ const x = r() * w, y = r() * h, gr = g.createRadialGradient(x, y, 2, x, y, w * 0.4); gr.addColorStop(0, i % 2 ? base : accent); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.55; g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    g.globalAlpha = 1; g.fillStyle = '#ffffff'; for (let i = 0; i < 70; i++) g.fillRect(r() * w, r() * h, 1.6, 1.6);
   } else if (pat === 'splatter'){
     for (const c of [accent, '#ffffff', '#ff2d8a', '#4fd2ff', '#1b1d24']) for (let i = 0; i < 5; i++){
       g.fillStyle = c; const x = r() * w, y = r() * h, rr = 6 + r() * 12;
@@ -2749,6 +2853,24 @@ function drawGraphic(g, kind, cx, cy, s, col, accent){
     g.lineWidth = s * 0.07; g.lineCap = 'round';
     for (let i = 0; i < 6; i++){ g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * 0.48);
       g.moveTo(0, -s * 0.3); g.lineTo(-s * 0.1, -s * 0.4); g.moveTo(0, -s * 0.3); g.lineTo(s * 0.1, -s * 0.4); g.stroke(); g.restore(); }
+  } else if (kind === 'heart'){
+    g.beginPath(); g.moveTo(0, s * 0.4); g.bezierCurveTo(-s * 0.6, 0, -s * 0.45, -s * 0.45, 0, -s * 0.18); g.bezierCurveTo(s * 0.45, -s * 0.45, s * 0.6, 0, 0, s * 0.4); g.fill();
+  } else if (kind === 'paw'){
+    g.beginPath(); g.ellipse(0, s * 0.12, s * 0.26, s * 0.22, 0, 0, 7); g.fill();
+    for (const [x, y, rr] of [[-0.3, -0.12, 0.1], [-0.11, -0.3, 0.11], [0.11, -0.3, 0.11], [0.3, -0.12, 0.1]]){ g.beginPath(); g.ellipse(x * s, y * s, rr * s, rr * s * 1.25, 0, 0, 7); g.fill(); }
+  } else if (kind === 'rocket'){
+    g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(-s * 0.1, s * 0.3); g.lineTo(0, s * 0.55); g.lineTo(s * 0.1, s * 0.3); g.fill();
+    g.fillStyle = '#e8353f'; g.beginPath(); g.moveTo(-s * 0.14, s * 0.1); g.lineTo(-s * 0.3, s * 0.32); g.lineTo(-s * 0.12, s * 0.28); g.fill(); g.beginPath(); g.moveTo(s * 0.14, s * 0.1); g.lineTo(s * 0.3, s * 0.32); g.lineTo(s * 0.12, s * 0.28); g.fill();
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, -s * 0.05, s * 0.15, s * 0.38, 0, 0, 7); g.fill();
+    g.fillStyle = accent || '#ffffff'; g.beginPath(); g.arc(0, -s * 0.12, s * 0.07, 0, 7); g.fill();
+  } else if (kind === 'alien'){
+    g.beginPath(); g.ellipse(0, 0, s * 0.36, s * 0.45, 0, 0, 7); g.fill();
+    g.fillStyle = '#15171f'; for (const sx of [-1, 1]){ g.beginPath(); g.ellipse(sx * s * 0.15, -s * 0.04, s * 0.1, s * 0.17, sx * -0.5, 0, 7); g.fill(); }
+    g.beginPath(); g.ellipse(0, s * 0.25, s * 0.06, s * 0.025, 0, 0, 7); g.fill();
+  } else if (kind === 'diamond'){
+    g.beginPath(); g.moveTo(-s * 0.45, -s * 0.12); g.lineTo(-s * 0.22, -s * 0.38); g.lineTo(s * 0.22, -s * 0.38); g.lineTo(s * 0.45, -s * 0.12); g.lineTo(0, s * 0.45); g.closePath(); g.fill();
+    g.strokeStyle = accent || '#ffffff'; g.lineWidth = s * 0.03; g.globalAlpha = 0.8; g.beginPath();
+    g.moveTo(-s * 0.45, -s * 0.12); g.lineTo(s * 0.45, -s * 0.12); g.moveTo(-s * 0.22, -s * 0.38); g.lineTo(-s * 0.1, -s * 0.12); g.lineTo(0, s * 0.45); g.lineTo(s * 0.1, -s * 0.12); g.lineTo(s * 0.22, -s * 0.38); g.stroke(); g.globalAlpha = 1;
   } else if (kind === 'crown'){
     g.beginPath(); g.moveTo(-s * 0.45, s * 0.3); g.lineTo(-s * 0.45, -s * 0.25); g.lineTo(-s * 0.22, s * 0.0); g.lineTo(0, -s * 0.38); g.lineTo(s * 0.22, s * 0.0); g.lineTo(s * 0.45, -s * 0.25); g.lineTo(s * 0.45, s * 0.3); g.closePath(); g.fill();
     g.fillStyle = '#e8353f'; for (const x of [-0.25, 0, 0.25]){ g.beginPath(); g.arc(x * s, s * 0.17, s * 0.06, 0, 7); g.fill(); }
@@ -2824,14 +2946,148 @@ function thumb(kind, id){
   else { drawPattern(g, 96, 96, skin.hoodie, 'solid', skin.printColor, 11); if (id !== 'none') drawGraphic(g, id, 48, 48, 70, skin.printColor, '#ffffff'); }
   return thumbCache[key] = c.toDataURL();
 }
+// ======================= CREDITS, SEASON PASS AND SHOP =======================
+// Everything is earned by riding: tricks give XP and 💎 credits, challenges give bonuses, and the pass unlocks gear as you level up.
+const ECON_KEY = 'roseline_econ';
+const SLOT_KEY = {skis: 'skis', top: 'pattern', pants: 'pantsPattern', graphic: 'graphic'};
+const KEY_SLOT = {skis: 'skis', pattern: 'top', pantsPattern: 'pants', graphic: 'graphic'};
+const SLOT_THUMB = {skis: 'ski', top: 'pat', pants: 'pant', graphic: 'gfx'};
+const SLOT_NAME = {skis: 'Skis', top: 'Top', pants: 'Pants', graphic: 'Graphic'};
+const FREE = {skis: ['bolt', 'stripes', 'galaxy', 'ice', 'flames', 'camo'], top: ['solid', 'bolts', 'tiedye', 'flames', 'camo'], pants: ['solid', 'camo'], graphic: ['none', 'mountain', 'bolt', 'smiley', 'snowflake', 'flame']};
+const RARITY = {common: {price: 300, color: '#9fb5d6', label: 'Common'}, rare: {price: 800, color: '#4fd2ff', label: 'Rare'}, epic: {price: 1800, color: '#c07cff', label: 'Epic'}, legendary: {price: 4000, color: '#ffcf3a', label: 'Legendary'}};
+const CATALOG = [
+  ['skis', 'checker', 'common'], ['skis', 'zebra', 'common'], ['skis', 'candy', 'common'], ['skis', 'tiedye', 'rare'], ['skis', 'wave', 'rare'], ['skis', 'pixel', 'rare'],
+  ['skis', 'sakura', 'rare'], ['skis', 'tiger', 'epic'], ['skis', 'circuit', 'epic'], ['skis', 'lava', 'epic', 'pass'], ['skis', 'aurora', 'epic', 'pass'], ['skis', 'neongrid', 'legendary', 'pass'],
+  ['top', 'checker', 'common'], ['top', 'stripes', 'common'], ['top', 'stars', 'common'], ['top', 'plaid', 'common'], ['top', 'zigzag', 'common'], ['top', 'hearts', 'common'],
+  ['top', 'splatter', 'rare'], ['top', 'leopard', 'rare'], ['top', 'digicamo', 'rare'], ['top', 'puffer', 'rare', 'pass'], ['top', 'galaxy', 'epic', 'pass'],
+  ['pants', 'checker', 'common'], ['pants', 'stripes', 'common'], ['pants', 'plaid', 'common'], ['pants', 'zigzag', 'common'], ['pants', 'tiedye', 'rare'], ['pants', 'splatter', 'rare'],
+  ['pants', 'leopard', 'rare'], ['pants', 'digicamo', 'rare', 'pass'], ['pants', 'galaxy', 'epic', 'pass'],
+  ['graphic', 'star', 'common'], ['graphic', 'heart', 'common'], ['graphic', 'paw', 'common'], ['graphic', 'rocket', 'rare'], ['graphic', 'alien', 'rare'], ['graphic', 'diamond', 'epic', 'pass'],
+].map(([slot, id, rarity, pass]) => ({slot, id, rarity, pass: !!pass, price: RARITY[rarity].price}));
+const itemName = (slot, id) => ((slot === 'skis' ? SKI_DESIGNS : slot === 'graphic' ? GRAPHICS : PATTERNS).find(x => x.id === id) || {name: id}).name;
+// the pass: 40 tiers, every tier gives something
+const XP_PER_TIER = 6000, PASS_TIERS = 40;
+const PASS = (() => {
+  const items = {3: ['top', 'hearts'], 5: ['top', 'puffer'], 8: ['skis', 'zebra'], 10: ['skis', 'aurora'], 13: ['graphic', 'paw'], 15: ['skis', 'lava'], 18: ['pants', 'plaid'],
+    20: ['top', 'galaxy'], 23: ['graphic', 'rocket'], 25: ['pants', 'digicamo'], 28: ['skis', 'sakura'], 30: ['pants', 'galaxy'], 33: ['top', 'leopard'], 35: ['graphic', 'diamond'], 38: ['skis', 'tiger'], 40: ['skis', 'neongrid']};
+  const out = [];
+  for (let t = 1; t <= PASS_TIERS; t++) out.push(items[t] ? {tier: t, slot: items[t][0], id: items[t][1]} : {tier: t, credits: t % 5 === 4 ? 500 : t % 2 ? 150 : 250});
+  return out;
+})();
+let econ = {credits: 500, xp: 0, owned: [], tiers: 0};
+{
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(ECON_KEY) || 'null'); } catch (e) {}
+  if (saved) econ = {...econ, ...saved};
+  else for (const [k, slot] of Object.entries(KEY_SLOT)) if (skin[k]) econ.owned.push(slot + ':' + skin[k]);   // keep whatever you're already wearing
+}
+function saveEcon(){ try { localStorage.setItem(ECON_KEY, JSON.stringify(econ)); } catch (e) {} updateEconUI(); }
+const catItem = (slot, id) => CATALOG.find(c => c.slot === slot && c.id === id);
+function owns(slot, id){ if (FREE[slot].includes(id) || econ.owned.includes(slot + ':' + id)) return true; return !catItem(slot, id) && !PASS.some(t => t.slot === slot && t.id === id); }
+function lockLabel(slot, id){
+  if (owns(slot, id)) return '';
+  const c = catItem(slot, id);
+  if (c && !c.pass) return '💎 ' + salePrice(c).toLocaleString();
+  const t = PASS.find(t => t.slot === slot && t.id === id); return t ? '🎟 Tier ' + t.tier : '🔒';
+}
+// three featured items each day at 25% off
+function featured(){
+  const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(), r = mulberry32(seed), shop = CATALOG.filter(c => !c.pass), out = [];
+  while (out.length < 3){ const c = shop[Math.floor(r() * shop.length)]; if (!out.includes(c)) out.push(c); }
+  return out;
+}
+const salePrice = c => featured().includes(c) ? Math.round(c.price * 0.75 / 10) * 10 : c.price;
+let runCredits = 0, runXp = 0;
+window.__runEconReset = () => { runCredits = 0; runXp = 0; };
+function earn(credits, xp){
+  econ.credits += credits; econ.xp += xp; runCredits += credits; runXp += xp;
+  const tierNow = Math.min(PASS_TIERS, Math.floor(econ.xp / XP_PER_TIER));
+  while (econ.tiers < tierNow){
+    const t = PASS[econ.tiers]; econ.tiers++;
+    if (t.credits){ econ.credits += t.credits; toast(`🎟 Pass tier ${t.tier}! <b>+${t.credits} 💎</b>`, 2.4); }
+    else { if (!econ.owned.includes(t.slot + ':' + t.id)) econ.owned.push(t.slot + ':' + t.id); toast(`🎟 Pass tier ${t.tier}! New ${SLOT_NAME[t.slot].toLowerCase()}: <b>${itemName(t.slot, t.id)}</b>`, 3); }
+  }
+  saveEcon();
+}
+function updateEconUI(){
+  const c = econ.credits.toLocaleString(), tier = econ.tiers;
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set('creditsHud', '💎 ' + c);
+  set('shopBtnTxt', '💎 ' + c); set('passBtnTxt', 'Tier ' + tier + '/' + PASS_TIERS);
+  set('pmShopTxt', '💎 ' + c); set('pmPassTxt', 'Tier ' + tier);
+}
+// ---------- the Shop ----------
+let shopTab = 'skis';
+function card(c, opts){
+  const owned = owns(c.slot, c.id), key = SLOT_KEY[c.slot], on = skin[key] === c.id, price = salePrice(c), sale = price < c.price;
+  const btn = owned ? (on ? '<span class="scOwned">✓ WEARING</span>' : `<button class="scBtn eq" data-eq="${c.slot}:${c.id}">EQUIP</button>`)
+    : c.pass ? `<span class="scPass">🎟 Pass tier ${PASS.find(t => t.slot === c.slot && t.id === c.id).tier}</span>`
+    : `<button class="scBtn${econ.credits >= price ? '' : ' poor'}" data-buy="${c.slot}:${c.id}">💎 ${price.toLocaleString()}${sale ? ` <s>${c.price.toLocaleString()}</s>` : ''}</button>`;
+  return `<div class="scCard" style="border-color:${RARITY[c.rarity].color}">${opts && opts.tag ? `<span class="scTag">${opts.tag}</span>` : ''}
+    <img class="${c.slot === 'skis' ? 'wide' : ''}" src="${thumb(SLOT_THUMB[c.slot], c.id)}" alt=""><b>${itemName(c.slot, c.id)}</b>
+    <small style="color:${RARITY[c.rarity].color}">${RARITY[c.rarity].label} ${SLOT_NAME[c.slot]}</small>${btn}</div>`;
+}
+function renderShop(){
+  const tabs = [['skis', '🎿 Skis'], ['top', '👕 Tops'], ['pants', '👖 Pants'], ['graphic', '⭐ Graphics']];
+  document.getElementById('shopBody').innerHTML =
+    `<div class="shFeat"><h3>🔥 Featured today · 25% off</h3><div class="scGrid">${featured().map(c => card(c, {tag: 'SALE'})).join('')}</div></div>` +
+    `<div class="shTabs">${tabs.map(([id, n]) => `<button class="shTab${shopTab === id ? ' on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>` +
+    `<div class="scGrid">${CATALOG.filter(c => c.slot === shopTab).map(c => card(c)).join('')}</div>` +
+    `<p class="note">Earn 💎 by landing tricks, finishing challenges and completing runs. Pass items unlock by leveling up your Season Pass.</p>`;
+  const body = document.getElementById('shopBody');
+  body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; renderShop(); });
+  body.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+    const [slot, id] = b.dataset.buy.split(':'), c = catItem(slot, id), price = salePrice(c);
+    if (econ.credits < price){ toast(`You need <b>${(price - econ.credits).toLocaleString()} more 💎</b>. Go land some tricks!`, 2); return; }
+    econ.credits -= price; econ.owned.push(slot + ':' + id); saveEcon();
+    skin[SLOT_KEY[slot]] = id; skin.preset = 'custom'; applySkin();
+    toast(`Bought <b>${itemName(slot, id)}</b> and put it on!`, 2); renderShop();
+  });
+  body.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const [slot, id] = b.dataset.eq.split(':'); skin[SLOT_KEY[slot]] = id; skin.preset = 'custom'; applySkin(); renderShop(); });
+  document.getElementById('shopCredits').textContent = '💎 ' + econ.credits.toLocaleString();
+}
+// ---------- the Season Pass ----------
+function renderPass(){
+  const tier = econ.tiers, into = econ.xp - tier * XP_PER_TIER, pct = tier >= PASS_TIERS ? 100 : Math.min(100, into / XP_PER_TIER * 100);
+  document.getElementById('passBody').innerHTML =
+    `<div class="psTop"><div><b class="psTier">Tier ${tier}</b> / ${PASS_TIERS}</div><div class="psXp">${tier >= PASS_TIERS ? 'Pass complete! 🏆' : `${Math.round(into).toLocaleString()} / ${XP_PER_TIER.toLocaleString()} XP to tier ${tier + 1}`}</div></div>
+     <div class="psBar"><div style="width:${pct}%"></div></div>
+     <div class="psTrack">${PASS.map(t => {
+       const got = t.tier <= tier, next = t.tier === tier + 1;
+       const img = t.credits ? `<div class="psCoin">💎<br>${t.credits}</div>` : `<img class="${t.slot === 'skis' ? 'wide' : ''}" src="${thumb(SLOT_THUMB[t.slot], t.id)}" alt="">`;
+       const label = t.credits ? 'Credits' : itemName(t.slot, t.id);
+       return `<div class="psT${got ? ' got' : ''}${next ? ' next' : ''}${t.credits ? '' : ' item'}"><span class="psN">${t.tier}</span>${img}<small>${label}</small>${got ? '<span class="psChk">✓</span>' : ''}</div>`;
+     }).join('')}</div>
+     <p class="note">XP comes from your trick score, and each challenge you finish adds 2,000 XP. Every tier gives a reward the moment you reach it.</p>`;
+  const tr = document.querySelector('.psTrack .next') || document.querySelector('.psTrack .psT:last-child');
+  if (tr) tr.scrollIntoView({inline: 'center', block: 'nearest'});
+}
+function openPanel(id, render){
+  render(); document.getElementById(id).classList.add('show'); document.body.classList.add('panelOpen');
+  if (state === 'menu') document.getElementById('menu').classList.add('hidden');
+  if (state === 'play' && !paused) togglePause();
+}
+function closePanel(id){
+  document.getElementById(id).classList.remove('show'); document.body.classList.remove('panelOpen');
+  if (state === 'menu') document.getElementById('menu').classList.remove('hidden');
+}
+const openShop = () => openPanel('shop', renderShop), openPass = () => openPanel('pass', renderPass);
 const isLocked = item => item.unlock && doneChallenges.size < item.unlock;
+const lockedFor = (key, it) => isLocked(it) || !owns(KEY_SLOT[key], it.id);
+const lockText = (key, it) => isLocked(it) ? '🔒 ' + it.unlock : lockLabel(KEY_SLOT[key], it.id);
+function lockedClick(key, it){
+  if (isLocked(it)){ toast(`Finish ${it.unlock} challenges to unlock`, 1.6); return; }
+  const c = catItem(KEY_SLOT[key], it.id);
+  if (c && !c.pass){ toast(`Get <b>${it.name}</b> in the Shop for 💎 ${salePrice(c).toLocaleString()}`, 1.8); closeLocker(); openShop(); shopTab = KEY_SLOT[key]; renderShop(); }
+  else toast(`<b>${it.name}</b> unlocks at Season Pass ${lockLabel(KEY_SLOT[key], it.id).replace('🎟 ', '')}`, 2);
+}
 let lockerOpen = false;
 function renderLocker(){
   const sw = (key, label) => `<h3>${label}</h3><div class="swatches">${SWATCH[key].map(c =>
     `<button class="sw${skin[key] === c ? ' on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}"></button>`).join('')}</div>`;
   const lockTxt = it => `🔒 ${it.unlock} challenges`;
-  const tiles = (kind, key, list, label) => `<h3>${label}</h3><div class="tiles">${list.map(it => `<button class="tile${skin[key] === it.id ? ' on' : ''}${isLocked(it) ? ' locked' : ''}" data-t="${key}" data-v="${it.id}">
-      <img src="${thumb(kind, it.id)}" alt=""><span>${isLocked(it) ? '🔒 ' + it.unlock : it.name}</span></button>`).join('')}</div>`;
+  const tiles = (kind, key, list, label) => `<h3>${label}</h3><div class="tiles">${list.map(it => `<button class="tile${skin[key] === it.id ? ' on' : ''}${lockedFor(key, it) ? ' locked' : ''}" data-t="${key}" data-v="${it.id}">
+      <img src="${thumb(kind, it.id)}" alt=""><span>${lockedFor(key, it) ? lockText(key, it) : it.name}</span></button>`).join('')}</div>`;
   document.getElementById('lockerBody').innerHTML =
     `<h3>Style presets</h3><div class="presets">${PRESETS.map(pr => `<button class="pre${skin.preset === pr.id ? ' on' : ''}${isLocked(pr) ? ' locked' : ''}" data-pre="${pr.id}">
       <span class="dot" style="background:${pr.hoodie}"></span><span class="dot" style="background:${pr.pants}"></span><span class="dot" style="background:${pr.beanie}"></span>
@@ -2840,9 +3096,10 @@ function renderLocker(){
     `<h3>Back print</h3><input id="printText" maxlength="12" value="${(skin.print || '').replace(/"/g, '')}" placeholder="Your name">` +
     sw('printColor', 'Graphic and print color') + sw('pants', 'Pants') + tiles('pant', 'pantsPattern', PANT_PATTERNS, 'Pants pattern') + sw('beanie', 'Beanie') + sw('lens', 'Goggle lens') +
     sw('gloves', 'Gloves and gaiter') + sw('boots', 'Boots') + sw('skin', 'Skin tone') +
-    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${isLocked(d) ? ' locked' : ''}" data-ski="${d.id}"><img src="${thumb('ski', d.id)}" alt=""><b>${d.name}</b>${isLocked(d) ? `<small>${lockTxt(d)}</small>` : ''}</button>`).join('')}</div>` +
+    `<h3>Ski graphics</h3><div class="presets">${SKI_DESIGNS.map(d => `<button class="pre ski${skin.skis === d.id ? ' on' : ''}${lockedFor('skis', d) ? ' locked' : ''}" data-ski="${d.id}"><img src="${thumb('ski', d.id)}" alt=""><b>${d.name}</b>${lockedFor('skis', d) ? `<small>${lockText('skis', d)}</small>` : ''}</button>`).join('')}</div>` +
     sw('bar', 'Scooter bar') +
-    `<p class="note">Locked styles open up as you finish challenges (Trick Book). ${doneChallenges.size}/${CHALLENGES.length} done.</p>`;
+    `<p class="note">🔒 items: 💎 = buy in the Shop · 🎟 = Season Pass reward · numbers = finish that many challenges (${doneChallenges.size}/${CHALLENGES.length} done).</p>` +
+    `<div class="lkLinks"><button class="pmB" id="lkShop">🛒 SHOP · 💎 ${econ.credits.toLocaleString()}</button><button class="pmB" id="lkPass">🎟 SEASON PASS · Tier ${econ.tiers}</button></div>`;
   const body = document.getElementById('lockerBody');
   body.querySelectorAll('.sw').forEach(b => b.onclick = () => { skin[b.dataset.k] = b.dataset.v; skin.preset = 'custom'; applySkin(); renderLocker(); });
   body.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => {
@@ -2851,8 +3108,10 @@ function renderLocker(){
   });
   body.querySelectorAll('.tile').forEach(b => b.onclick = () => {
     const list = b.dataset.t === 'graphic' ? GRAPHICS : PATTERNS, it = list.find(x => x.id === b.dataset.v);
-    if (it && isLocked(it)) return; skin[b.dataset.t] = b.dataset.v; skin.preset = 'custom'; applySkin(); renderLocker(); });
-  body.querySelectorAll('[data-ski]').forEach(b => b.onclick = () => { const d = SKI_DESIGNS.find(x => x.id === b.dataset.ski); if (isLocked(d)) return; skin.skis = d.id; applySkin(); renderLocker(); });
+    if (it && lockedFor(b.dataset.t, it)) return lockedClick(b.dataset.t, it); skin[b.dataset.t] = b.dataset.v; skin.preset = 'custom'; applySkin(); renderLocker(); });
+  body.querySelectorAll('[data-ski]').forEach(b => b.onclick = () => { const d = SKI_DESIGNS.find(x => x.id === b.dataset.ski); if (lockedFor('skis', d)) return lockedClick('skis', d); skin.skis = d.id; applySkin(); renderLocker(); });
+  document.getElementById('lkShop').onclick = () => { closeLocker(); openShop(); };
+  document.getElementById('lkPass').onclick = () => { closeLocker(); openPass(); };
   const inp = document.getElementById('printText');
   inp.oninput = () => { skin.print = inp.value; applySkin(); };
   inp.onkeydown = e => e.stopPropagation();
@@ -3408,6 +3667,10 @@ document.getElementById('bdReset').onclick = () => {
   try { localStorage.removeItem(BUILD_KEY); } catch (e) {} location.reload();
 };
 document.getElementById('pmBuild').onclick = openBuild;
+document.getElementById('shopBtn').onclick = openShop; document.getElementById('passBtn').onclick = openPass;
+document.getElementById('pmShop').onclick = openShop; document.getElementById('pmPass').onclick = openPass;
+document.getElementById('shopClose').onclick = () => closePanel('shop'); document.getElementById('passClose').onclick = () => closePanel('pass');
+updateEconUI();
 document.getElementById('buildBtn').onclick = () => { openBuild(); };
 addEventListener('keydown', e => {
   if (!build) return;
@@ -3513,7 +3776,7 @@ requestAnimationFrame(frame);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // expose for debugging in the console
-window.roseLine = {openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
