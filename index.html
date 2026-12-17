@@ -10,6 +10,35 @@
 
 
 <style>
+  #loader{position:fixed;inset:0;z-index:200;overflow:hidden;background:#140c2e;color:#fff;font-family:system-ui,-apple-system,sans-serif;transition:opacity .7s ease}
+  #loader.gone{opacity:0;pointer-events:none}
+  .ldSky{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 105%,#ffb36b 0%,#ff6f8f 22%,#7c4bc8 48%,#24145a 75%,#0d0824 100%)}
+  .ldSky::after{content:'';position:absolute;left:68%;top:58%;width:220px;height:220px;margin:-110px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0%,#ffd38a 30%,rgba(255,170,110,0) 70%);animation:ldSun 6s ease-in-out infinite alternate}
+  @keyframes ldSun{from{transform:scale(1)}to{transform:scale(1.12)}}
+  .ldMts{position:absolute;left:-5%;width:110%;bottom:0;height:46%}
+  .ldMts.back path{fill:#3a2a72;opacity:.75} .ldMts.mid{height:38%} .ldMts.mid path{fill:#22184f} .ldMts.mid path.cap{fill:#e9e4ff;opacity:.85}
+  .ldMts.front{height:26%} .ldMts.front path{fill:#efeefe}
+  .ldMts.back{animation:ldDrift 40s linear infinite alternate} .ldMts.mid{animation:ldDrift 26s linear infinite alternate-reverse}
+  @keyframes ldDrift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+  .ldSnow{position:absolute;inset:-100% 0 0 0;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,rgba(255,255,255,.9),transparent),radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(1.5px 1.5px at 290px 90px,#fff,transparent);background-size:300px 200px;animation:ldFall 9s linear infinite;opacity:.8}
+  .ldSnow.two{background-size:220px 160px;animation-duration:14s;opacity:.5;filter:blur(1px)}
+  @keyframes ldFall{from{transform:translateY(0)}to{transform:translateY(50%)}}
+  .ldRider{position:absolute;bottom:17%;left:-8%;font-size:46px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:ldRide 7s ease-in-out infinite}
+  @keyframes ldRide{0%{left:-8%;transform:translateY(0) rotate(0)}40%{left:42%;transform:translateY(8px) rotate(-6deg)}55%{left:58%;transform:translateY(-70px) rotate(200deg)}70%{left:72%;transform:translateY(6px) rotate(360deg)}100%{left:108%;transform:translateY(0) rotate(360deg)}}
+  .ldCenter{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(620px,90%);text-align:center}
+  .ldLogo{white-space:nowrap}
+  .ldLogo{font-size:clamp(52px,11vw,104px);font-weight:900;letter-spacing:6px;text-shadow:0 8px 30px rgba(0,0,0,.45);animation:ldPop .9s cubic-bezier(.2,1.6,.4,1) both}
+  .ldLogo span{color:#ff6f9c}
+  @keyframes ldPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .ldSub{letter-spacing:5px;font-weight:800;font-size:13px;color:#ffd36b;margin:2px 0 26px}
+  .ldBar{height:14px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+  #ldFill{height:100%;width:2%;border-radius:999px;background:linear-gradient(90deg,#ff4f8a,#ffd36b,#7ad7ff);background-size:200% 100%;animation:ldShine 1.6s linear infinite;transition:width .35s ease;box-shadow:0 0 18px rgba(255,211,107,.6)}
+  @keyframes ldShine{from{background-position:0 0}to{background-position:200% 0}}
+  .ldInfo{display:flex;justify-content:space-between;font-size:13px;font-weight:700;opacity:.85;margin-top:8px}
+  #loaderStart{margin-top:22px;background:#ff4f8a;color:#fff;border:none;border-radius:999px;font-size:22px;font-weight:900;letter-spacing:2px;padding:14px 44px;cursor:pointer;box-shadow:0 8px 30px rgba(255,79,138,.5);animation:ldPulse 1.2s ease-in-out infinite}
+  #loaderStart.hidden{display:none}
+  @keyframes ldPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .ldTip{margin-top:22px;font-size:14px;opacity:.85;min-height:20px;transition:opacity .4s}
   html,body{margin:0;height:100%;overflow:hidden;background:#f3dfcd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
   canvas{display:block}
   #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -106,6 +135,7 @@
   #tweaks .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #tweaks .pre{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:12px;color:#fff;padding:8px 10px;text-align:left;cursor:pointer;font-size:14px}
   #tweaks .pre.on{border-color:#ffd36b;background:rgba(255,211,107,.18)} #tweaks .pre small{display:block;font-size:11px;opacity:.8;margin-top:2px}
+  .gfxRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   #tweaks .resetTw{margin-top:16px;width:100%}
   .tw{margin:8px 0 12px} .twTop{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
   .tw input{width:100%;accent-color:#ffd36b} .tw small{display:block;font-size:11px;opacity:.65}
@@ -376,6 +406,22 @@
 </div>
 <div id="rotate"><div class="phone">📱</div><p>Turn your phone sideways to ride</p></div>
 
+<div id="loader">
+  <div class="ldSky"></div>
+  <svg class="ldMts back" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 170 L90 110 L170 160 L260 70 L360 150 L450 90 L560 170 L650 60 L760 140 L860 95 L960 160 L1060 80 L1200 150 L1200 300 Z"/></svg>
+  <svg class="ldMts mid" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 210 L120 140 L210 200 L330 120 L430 190 L540 130 L640 210 L760 150 L880 210 L990 140 L1100 200 L1200 160 L1200 300 Z"/><path class="cap" d="M330 120 L355 138 L340 140 L318 132 Z M540 130 L566 150 L548 151 L526 143 Z M120 140 L142 156 L126 158 L105 150 Z M990 140 L1014 158 L998 160 L976 151 Z"/></svg>
+  <svg class="ldMts front" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 250 L200 205 L420 240 L640 195 L860 235 L1060 205 L1200 230 L1200 300 Z"/></svg>
+  <div class="ldSnow"></div><div class="ldSnow two"></div>
+  <div class="ldRider">⛷️</div>
+  <div class="ldCenter">
+    <div class="ldLogo">ROSE <span>LINE</span></div>
+    <div class="ldSub">SEASON 1 · FIRST TRACKS</div>
+    <div class="ldBar"><div id="ldFill"></div></div>
+    <div class="ldInfo"><span id="ldMsg">Loading the engine…</span><span id="ldPct">2%</span></div>
+    <button id="loaderStart" class="hidden">TAP TO START</button>
+    <div class="ldTip" id="ldTip">Tip: wind your shoulders before the lip to spin.</div>
+  </div>
+</div>
 <div id="menu" class="overlay">
   <h1>ROSE <span>LINE</span></h1>
   <p>Sierra freestyle. Drop in, hit the park, and send it.</p>
@@ -403,8 +449,36 @@
   <p style="font-size:14px;opacity:.7">or press Enter</p>
 </div>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+  // loading screen tips run even while the engine is still downloading
+  (function(){ const tips = ['Wind your shoulders before the lip to spin.', 'Hold the trigger in the air to tuck and spin faster.', 'Push the sticks opposite ways in the air for a shifty.', 'Land on the steep part of the landing to stomp it.',
+    'Press M (or D-pad up) to fly the drone and set your own spawn.', 'Press V to watch a replay in slow motion.', 'Earn 💎 credits for every trick and spend them in the Shop.', 'Build your own park in Creative Mode.', 'Try the snowboard: spins become Frontside and Backside.', 'Every Season Pass tier unlocks something new.'];
+    let i = Math.floor(Math.random() * tips.length); const el = document.getElementById('ldTip');
+    el.textContent = 'Tip: ' + tips[i];
+    window.__ldTips = setInterval(() => { el.style.opacity = 0; setTimeout(() => { i = (i + 1) % tips.length; el.textContent = 'Tip: ' + tips[i]; el.style.opacity = 0.85; }, 400); }, 3200);
+    let fake = 2; window.__ldFake = setInterval(() => { if (fake < 14){ fake += 1; document.getElementById('ldFill').style.width = fake + '%'; document.getElementById('ldPct').textContent = fake + '%'; } }, 180);
+  })();
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+// ---------- loading progress: each step lets the browser draw the loading screen ----------
+clearInterval(window.__ldFake);
+let ldPct = 14;
+const LOAD = (pct, msg) => new Promise(res => {
+  ldPct = pct; document.getElementById('ldFill').style.width = pct + '%'; document.getElementById('ldPct').textContent = pct + '%';
+  if (msg) document.getElementById('ldMsg').textContent = msg;
+  requestAnimationFrame(() => setTimeout(res, 0));
+});
+await LOAD(16, 'Waking up the mountain…');
+// graphics quality: low (phones), high (default on computers), ultra
+const GFX = (() => { try { return localStorage.getItem('roseline_gfx') || (('ontouchstart' in window) && matchMedia('(pointer: coarse)').matches ? 'low' : 'high'); } catch (e) { return 'high'; } })();
+const PBR = GFX !== 'low';
 
 // ======================= CONFIG =======================
 const L = 3600;              // length of the run
@@ -565,6 +639,7 @@ function rampsAt(x, s){
 }
 function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
 
+await LOAD(24, 'Planning the park…');
 // ======================= THE PARK LAYOUT =======================
 // Three maps: 'mixed' (The Mountain), 'jumps' (Jump Park), 'rails' (Rail Garden). The choice is saved and the page reloads to build it.
 const MAPS = {mixed: 'The Mountain', jumps: 'Jump Park', rails: 'Rail Garden', slope: 'Slopestyle', bc: 'Backcountry', bunny: 'Bunny Hill', night: 'Night Park'};
@@ -881,10 +956,11 @@ function createFeature(a){
 }
 for (const a of BUILD.added) createFeature(a);
 
+await LOAD(34, 'Setting up the cameras…');
 // ======================= RENDERER / SCENE =======================
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({antialias: GFX === 'low', powerPreference: 'high-performance'});
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio, IS_TOUCH ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, GFX === 'ultra' ? 2 : IS_TOUCH ? 1.5 : 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -894,29 +970,48 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const THEMES = {
-  day:    {horizon: 0xf3dfcd, top: 0x4f8fdc, fog: [160, 760], hemi: [0xd6e6ff, 0xf6efe6, 0.8], sun: [0xffe2bf, 1.5], exp: 1.15},
-  sunset: {horizon: 0xffb98a, top: 0x5a4fa8, fog: [150, 700], hemi: [0xffd6c2, 0xf1d8d0, 0.75], sun: [0xffa56b, 1.7], exp: 1.12},
-  storm:  {horizon: 0xd3dbe6, top: 0x8a9bb3, fog: [70, 420], hemi: [0xdde6f2, 0xe8ecf2, 1.0], sun: [0xf2f4ff, 0.7], exp: 1.18},
-  bright: {horizon: 0xdcecff, top: 0x2f7fe8, fog: [200, 900], hemi: [0xe2efff, 0xfaf6ee, 0.85], sun: [0xfff1d6, 1.6], exp: 1.15},
-  night:  {horizon: 0x1a2140, top: 0x050816, fog: [90, 520], hemi: [0x8fa6ff, 0x2a3050, 0.55], sun: [0xbfd0ff, 0.55], exp: 1.25},
+  day:    {horizon: 0xf3dfcd, top: 0x3f82d8, fog: [160, 760], hemi: [0xd6e6ff, 0xf6efe6, 0.8], sun: [0xffe2bf, 1.5], exp: 1.15, cloud: [0.55, 0xffffff, 0.85], glow: 0xffe6c4, rock: 0x8592ab},
+  sunset: {horizon: 0xffb98a, top: 0x4b3f9e, fog: [150, 700], hemi: [0xffd6c2, 0xf1d8d0, 0.75], sun: [0xffa56b, 1.7], exp: 1.12, cloud: [0.5, 0xffc2a8, 0.9], glow: 0xff9a5c, rock: 0x6a5a86},
+  storm:  {horizon: 0xd3dbe6, top: 0x7d8ea8, fog: [70, 420], hemi: [0xdde6f2, 0xe8ecf2, 1.0], sun: [0xf2f4ff, 0.7], exp: 1.18, cloud: [0.2, 0xe4e9f0, 0.95], glow: 0xffffff, rock: 0x7f8899},
+  bright: {horizon: 0xdcecff, top: 0x2372e0, fog: [200, 900], hemi: [0xe2efff, 0xfaf6ee, 0.85], sun: [0xfff1d6, 1.6], exp: 1.15, cloud: [0.62, 0xffffff, 0.8], glow: 0xfff3dc, rock: 0x6c7b96},
+  night:  {horizon: 0x1a2140, top: 0x040713, fog: [90, 520], hemi: [0x8fa6ff, 0x2a3050, 0.55], sun: [0xbfd0ff, 0.55], exp: 1.25, cloud: [0.6, 0x2a3358, 0.6], glow: 0x9fb4ff, rock: 0x1c2240},
 };
 const THEME = THEMES[{slope: 'sunset', bc: 'storm', bunny: 'bright', night: 'night'}[LAYOUT] || 'day'];
 const HORIZON = THEME.horizon;
 scene.background = new THREE.Color(HORIZON);
 scene.fog = new THREE.Fog(HORIZON, THEME.fog[0], THEME.fog[1]);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 3000);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 7000);
 
 // sky dome
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: {value: new THREE.Color(THEME.top)}, bottom: {value: new THREE.Color(HORIZON)} },
+  uniforms: { top: {value: new THREE.Color(THEME.top)}, bottom: {value: new THREE.Color(HORIZON)}, sunDir: {value: new THREE.Vector3(55, 50, 25).normalize()},
+    glow: {value: new THREE.Color(THEME.glow)}, cloudCol: {value: new THREE.Color(THEME.cloud[1])}, cover: {value: THEME.cloud[0]}, cloudA: {value: THEME.cloud[2]}, time: {value: 0}, night: {value: LAYOUT === 'night' ? 1 : 0} },
   vertexShader: `varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform vec3 top; uniform vec3 bottom; varying vec3 vP;
-    void main(){ float h = normalize(vP - cameraPosition).y; gl_FragColor = vec4(mix(bottom, top, smoothstep(-0.02, 0.5, h)), 1.0);
+  fragmentShader: `uniform vec3 top; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 glow; uniform vec3 cloudCol; uniform float cover; uniform float cloudA; uniform float time; uniform float night; varying vec3 vP;
+    float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * vn(p); p = p * 2.03 + 17.1; a *= 0.5; } return v; }
+    void main(){
+      vec3 d = normalize(vP - cameraPosition); float h = d.y;
+      vec3 col = mix(bottom, top, smoothstep(-0.02, 0.55, h));
+      float sd = max(dot(d, sunDir), 0.0);
+      col += glow * (pow(sd, 6.0) * 0.35 + pow(sd, 60.0) * 0.6) * (1.0 - night * 0.6);
+      col += glow * pow(sd, 1400.0) * 9.0 * (1.0 - night);      // the sun itself (bright enough to bloom)
+      if (h > 0.0){
+        vec2 uv = d.xz / (h + 0.12) * 1.6 + vec2(time * 0.012, time * 0.004);
+        float c = fbm(uv) * 0.75 + fbm(uv * 3.1) * 0.25;
+        float cl = smoothstep(cover, cover + 0.32, c) * smoothstep(0.0, 0.18, h) * cloudA;
+        vec3 lit = cloudCol * (0.82 + 0.35 * pow(sd, 3.0)) + glow * pow(sd, 12.0) * 0.4;
+        col = mix(col, lit, cl);
+      }
+      col = mix(col, bottom, (1.0 - smoothstep(0.0, 0.08, abs(h))) * 0.55);   // haze at the horizon
+      gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }`
 }));
+sky.renderOrder = -10; sky.frustumCulled = false;   // drawn first, so far-away mountains always show in front of it
 scene.add(sky);
 renderer.toneMappingExposure = THEME.exp;
 // night: stars in the sky and lamp posts lighting the run
@@ -932,12 +1027,22 @@ const hemi = new THREE.HemisphereLight(THEME.hemi[0], THEME.hemi[1], THEME.hemi[
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(THEME.sun[0], THEME.sun[1]);
 sun.castShadow = true;
-sun.shadow.mapSize.set(IS_TOUCH ? 1024 : 2048, IS_TOUCH ? 1024 : 2048);
+{ const sz = GFX === 'ultra' ? 4096 : GFX === 'high' ? 2048 : 1024; sun.shadow.mapSize.set(sz, sz); }
+sun.shadow.normalBias = 0.02;
 Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, near:1, far:300});
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
 
-const lam = (color, extra={}) => new THREE.MeshLambertMaterial({color, ...extra});
+const lam = (color, extra={}) => PBR ? new THREE.MeshStandardMaterial({color, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, ...extra}) : new THREE.MeshLambertMaterial({color, ...extra});
+// sky reflections and soft ambient light from the sky dome itself
+if (PBR){
+  const envScene = new THREE.Scene();
+  const envSky = sky.clone(); envSky.material = sky.material.clone(); envScene.add(envSky);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(1500, 32), new THREE.MeshBasicMaterial({color: LAYOUT === 'night' ? 0x2a3358 : 0xeef3fb})); ground.rotation.x = -Math.PI / 2; ground.position.y = -40; envScene.add(ground);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(envScene, 0.02, 0.1, 4000).texture;
+  pm.dispose();
+}
 
 // ======================= GROOMED SNOW TEXTURE =======================
 // corduroy: the fine lines a snowcat leaves, running down the fall line
@@ -995,6 +1100,7 @@ function addSparkle(mat, strength){
 
 const postMat = lam(0x44495a);
 
+await LOAD(42, 'Grooming the snow…');
 // ======================= TERRAIN MESH =======================
 let terrainMesh = null;
 {
@@ -1033,6 +1139,7 @@ let terrainMesh = null;
   terrainMesh = terrain;
 }
 
+await LOAD(54, 'Shaping the jumps…');
 // ======================= JUMPS =======================
 // Built like real park jumps: a groomed top surface with dye lines painted into the snow,
 // and sloped, shovel-shaped snow sides that blend into the slope (no boxes, no walls).
@@ -1208,6 +1315,7 @@ function buildJibMesh(r, parent){
       ring.rotation.x = ang; ring.position.copy(b.position); G.add(ring);
     }
   }
+  if (PBR) G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material !== postMat){ o.material.roughness = 0.3; o.material.metalness = 0.55; o.material.envMapIntensity = 1.2; } });
   (parent || scene).add(G); r.mesh = G; return G;
 }
 for (const r of rails) buildJibMesh(r);
@@ -1235,6 +1343,7 @@ for (const b of buckets) bucketMeshes.push(buildBucketMesh(b));
   im.count = i; scene.add(im);
 }
 
+await LOAD(64, 'Planting the trees…');
 // ======================= TREES =======================
 const trees = [];
 const BUCKET = 20, treeBuckets = new Map();
@@ -1341,7 +1450,7 @@ function setTreeVisible(t, vis){ t.hidden = !vis; treeIMs[t.v].setMatrixAt(t.idx
 
 // ======================= NIGHT PARK LAMPS =======================
 if (LAYOUT === 'night'){
-  const poleM = lam(0x2a2d38), bulbM = new THREE.MeshBasicMaterial({color: 0xfff0c2}), glowM = new THREE.MeshBasicMaterial({color: 0xffe3a0, transparent: true, opacity: 0.18, depthWrite: false});
+  const poleM = lam(0x2a2d38), bulbM = new THREE.MeshBasicMaterial({color: new THREE.Color(5, 4.3, 3)}), glowM = new THREE.MeshBasicMaterial({color: 0xffe3a0, transparent: true, opacity: 0.18, depthWrite: false});
   const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,226,160,0.75)'); gr.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   const poolM = new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending});
   const lampIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 9, 6), poleM, 140), bulbIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.45, 10, 8), bulbM, 140);
@@ -1358,19 +1467,46 @@ if (LAYOUT === 'night'){
   lampIM.count = bulbIM.count = glowIM.count = n; scene.add(lampIM, bulbIM, glowIM);
 }
 
+await LOAD(74, 'Raising the peaks…');
 // ======================= DISTANT MOUNTAINS =======================
+// three layered ranges on each side and one behind the finish: ridged noise for peaks, rock on the steep faces, snow on top
 {
-  const mat = lam(0xe8eef8, {flatShading:true});
-  const r2 = mulberry32(7);
-  for (let i = 0; i < 26; i++){
-    const side = i % 2 ? 1 : -1;
-    const h = 160 + r2() * 220, rad = 160 + r2() * 200;
-    const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 6 + Math.floor(r2() * 3)), mat);
-    const z = 300 - r2() * (L + 900);
-    m.position.set(side * (rad + 140 + r2() * 200), slopeH(-z) * 0.6 + h / 2 - 40, z);
-    m.rotation.y = r2() * 6;
-    scene.add(m);
+  const r2 = mulberry32(7), snowC = new THREE.Color(0xf4f7ff), rockC = new THREE.Color(THEME.rock), hazeC = new THREE.Color(HORIZON), c = new THREE.Color();
+  const ridge = (x, z, seed) => {
+    let v = 0, a = 1, f = 1 / 520;
+    for (let o = 0; o < 4; o++){ v += a * (1 - Math.abs(Math.sin(x * f + seed + o * 1.7) * Math.cos(z * f * 1.15 + seed * 0.7 + o))); a *= 0.42; f *= 2.05; }
+    return v / 1.7;
+  };
+  const range = (cx, cz, w, d, hMax, seed, rot, nx, nz, yOff = 0, follow = false) => {
+    const g = new THREE.PlaneGeometry(w, d, nx, nz); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, cols = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++){
+      const x = p.getX(i), z = p.getZ(i), edge = Math.min(1, (d / 2 - Math.abs(z)) / (d * 0.35)) * Math.min(1, (w / 2 - Math.abs(x)) / (w * 0.08));
+      p.setY(i, Math.pow(ridge(x + cx, z + cz, seed), 1.7) * hMax * Math.max(0, edge));
+    }
+    const hRaw = Float32Array.from({length: p.count}, (_, i) => p.getY(i));
+    g.computeVertexNormals();
+    const n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++){
+      const y = hRaw[i], steep = 1 - n.getY(i), snowLine = hMax * (0.12 + 0.08 * Math.sin(p.getX(i) * 0.01 + seed));
+      c.copy(rockC).lerp(snowC, THREE.MathUtils.clamp((y - snowLine) / (hMax * 0.1), 0, 1) * THREE.MathUtils.clamp(2.1 - steep * 2.4, 0, 1));
+      // aerial perspective: far mountains fade toward the sky color, but never all the way, so the peaks still read
+      const wx = p.getX(i) + cx, wz = p.getZ(i) + cz, dist = Math.hypot(wx, Math.max(0, -wz - L) + Math.max(0, wz));
+      c.lerp(hazeC, THREE.MathUtils.clamp(0.08 + dist / 7000 + (1 - y / hMax) * 0.22, 0, 0.6));
+      cols.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    if (follow){ for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + slopeH(THREE.MathUtils.clamp(-(p.getZ(i) + cz), 0, FLAT_START)) * 0.85); g.computeVertexNormals(); }   // ranges step down with the valley
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, fog: false}));
+    m.position.set(cx, -60 + yOff, cz); m.rotation.y = rot || 0; scene.add(m);
+  };
+  const detail = GFX === 'low' ? 0.5 : 1;
+  for (const side of [-1, 1]){
+    range(side * 520, -L * 0.5, 500, L + 1600, 300, 1 + side, 0, Math.round(44 * detail), Math.round(220 * detail), 30, true);
+    range(side * 900, -L * 0.45, 600, L + 2200, 520, 5 + side, 0, Math.round(40 * detail), Math.round(180 * detail), 0, true);
   }
+  range(0, -L - 900, 2600, 800, 820, 9, 0, Math.round(160 * detail), Math.round(40 * detail), slopeH(FLAT_START) * 0.85);
+  range(0, 1000, 2600, 600, 420, 13, 0, Math.round(120 * detail), Math.round(30 * detail));
 }
 
 // ======================= TEXT BANNERS =======================
@@ -1480,8 +1616,15 @@ let fireLight, flames = [];
 const SNOW = 1600, snowPos = new Float32Array(SNOW * 3);
 for (let i = 0; i < SNOW; i++){ snowPos[i*3] = (rand() - 0.5) * 120; snowPos[i*3+1] = rand() * 60 - 20; snowPos[i*3+2] = (rand() - 0.5) * 120; }
 const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
-const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.16, transparent: true, opacity: 0.85, depthWrite: false}));
+const flakeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.24, map: flakeTex, transparent: true, opacity: 0.9, depthWrite: false}));
 snow.frustumCulled = false;
+// flakes right in front of the lens fade out instead of turning into big blobs
+snow.material.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCamD;').replace('#include <project_vertex>', '#include <project_vertex>\nvCamD = -mvPosition.z;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCamD;').replace('#include <premultiplied_alpha_fragment>', 'gl_FragColor.a *= smoothstep(1.2, 4.5, vCamD);\n#include <premultiplied_alpha_fragment>');
+};
 scene.add(snow);
 function updateSnow(dt, t){
   const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
@@ -1496,6 +1639,7 @@ function updateSnow(dt, t){
   snowGeo.attributes.position.needsUpdate = true;
 }
 
+await LOAD(82, 'Waxing your skis…');
 // ======================= PLAYER MODEL =======================
 // Street style: oversized hoodie, baggy cargo pants, beanie, big goggles, and mismatched graphic twin-tips.
 function box(w, h, d, color){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(color)); m.castShadow = true; return m; }
@@ -1636,7 +1780,7 @@ const pom = ball(0.065, 0xffffff); pom.position.y = 1.12; upper.add(pom);
 // curved goggles that wrap around the face
 const gFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.13, 28, 1, true, Math.PI - 1.15, 2.3), lam(0xffffff, {side: THREE.DoubleSide}));
 gFrame.position.set(0, 0.875, 0); upper.add(gFrame);
-const gLens = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.1, 28, 1, true, Math.PI - 1.0, 2.0), new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5, side: THREE.DoubleSide}));
+const gLens = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.1, 28, 1, true, Math.PI - 1.0, 2.0), PBR ? new THREE.MeshStandardMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.35, roughness: 0.08, metalness: 0.85, envMapIntensity: 1.6, side: THREE.DoubleSide}) : new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5, side: THREE.DoubleSide}));
 gLens.position.set(0, 0.875, 0); upper.add(gLens);
 const strap = cloth(0.168, 0.168, 0.045, DARK, 0, 0); strap.position.y = 0.875; upper.add(strap);
 const arms = [], poles = [];
@@ -1738,11 +1882,11 @@ function setRide(mode){
 }
 
 // ======================= SNOW SPRAY =======================
-const SPRAY = 500;
+const SPRAY = GFX === 'low' ? 500 : 1200;
 const sprayPos = new Float32Array(SPRAY * 3).fill(-9999), sprayVel = new Float32Array(SPRAY * 3), sprayLife = new Float32Array(SPRAY);
 let sprayNext = 0;
 const sprayGeo = new THREE.BufferGeometry(); sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
-const spray = new THREE.Points(sprayGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.2, transparent: true, opacity: 0.9, depthWrite: false}));
+const spray = new THREE.Points(sprayGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.34, map: flakeTex, transparent: true, opacity: 0.95, depthWrite: false}));
 spray.frustumCulled = false;
 scene.add(spray);
 function emitSpray(x, y, z, vx, vy, vz, spread){
@@ -1765,6 +1909,43 @@ function updateSpray(dt){
   sprayGeo.attributes.position.needsUpdate = true;
 }
 
+// ======================= TRACKS IN THE SNOW =======================
+const TRK_N = GFX === 'low' ? 700 : 1800;
+const trkPos = new Float32Array(TRK_N * 18), trkGeo = new THREE.BufferGeometry();
+trkGeo.setAttribute('position', new THREE.BufferAttribute(trkPos, 3));
+const trkMesh = new THREE.Mesh(trkGeo, new THREE.MeshBasicMaterial({color: LAYOUT === 'night' ? 0x3a4572 : 0xb6c6de, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}));
+trkMesh.frustumCulled = false; trkMesh.renderOrder = 1; scene.add(trkMesh);
+let trkNext = 0, trkCount = 0, trkLast = null;
+const _tw = new THREE.Vector3();
+function trackPoints(){
+  // where each edge of each track is right now
+  const out = [], w = RIDE === 'board' ? 0.16 : 0.05, ang = p.travel, cx = Math.cos(ang), sx = Math.sin(ang);
+  const feet = RIDE === 'board' ? [boardG] : skiSides;
+  for (const f of feet){
+    f.getWorldPosition(_tw);
+    const s = -_tw.z, y = groundH(_tw.x, s) + 0.025;
+    out.push([_tw.x - cx * w, y, _tw.z - sx * w, _tw.x + cx * w, y, _tw.z + sx * w]);
+  }
+  return out;
+}
+function updateTracks(){
+  if (state !== 'play' || p.air || p.grind || p.crash > 0 || p.speed < 1){ trkLast = null; return; }
+  const pts = trackPoints();
+  if (trkLast && trkLast.length === pts.length){
+    const dx = pts[0][0] - trkLast[0][0], dz = pts[0][2] - trkLast[0][2];
+    if (dx * dx + dz * dz < 0.3 * 0.3) return;
+    if (dx * dx + dz * dz > 9){ trkLast = pts; return; }
+    for (let k = 0; k < pts.length; k++){
+      const A = trkLast[k], B = pts[k], o = (trkNext % TRK_N) * 18;
+      trkPos.set([A[0], A[1], A[2], A[3], A[4], A[5], B[0], B[1], B[2], A[3], A[4], A[5], B[3], B[4], B[5], B[0], B[1], B[2]], o);
+      trkNext++; trkCount = Math.min(TRK_N, trkCount + 1);
+    }
+    trkGeo.attributes.position.needsUpdate = true; trkGeo.setDrawRange(0, trkCount * 6);
+  }
+  trkLast = pts;
+}
+function clearTracks(){ trkCount = 0; trkNext = 0; trkLast = null; trkGeo.setDrawRange(0, 0); }
+
 // ======================= GAME STATE =======================
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
@@ -1775,6 +1956,7 @@ try { best = +localStorage.getItem((MAP === 'mixed' ? 'roseline_best' : 'roselin
 
 function resetRun(){
   if (window.__rdReset) window.__rdReset();
+  clearTracks();
   if (window.__runEconReset) window.__runEconReset();
   Object.assign(p, {x: 0, s: -6, y: groundH(0, -6), vy: 0, speed: 9, heading: 0, air: false, grind: null,
     spin: 0, flip: 0, grabName: null, grabTime: 0, airTime: 0, switch: false, takeoffSwitch: false,
@@ -1922,7 +2104,7 @@ for (const b of document.querySelectorAll('.ctrlBtn')) b.onclick = () => setCtrl
 for (const b of document.querySelectorAll('.mapBtn')){
   b.classList.toggle('on', b.dataset.map === MAP || (b.dataset.map === 'parks' && !!PARK));
   if (b.dataset.map === 'parks'){ b.onclick = () => openParks(false); continue; }
-  b.onclick = () => { if (b.dataset.map === MAP) return; try { localStorage.setItem('roseline_map', b.dataset.map); } catch (e) {} document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30); };
+  b.onclick = () => { if (b.dataset.map === MAP) return; try { localStorage.setItem('roseline_map', b.dataset.map); sessionStorage.setItem('roseline_skipSplash', '1'); } catch (e) {} document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30); };
 }
 setCtrl(CTRL);
 document.getElementById('bookClose').onclick = closeBook;
@@ -2815,6 +2997,7 @@ function showFinish(){
 
 // ======================= LOOP =======================
 renderBook();
+await LOAD(90, 'Opening the locker…');
 // ======================= LOCKER: customize your rider =======================
 // Every colored part of the rider shares one material per part, so the locker can recolor it live.
 const SKIN_DEFAULT = {preset: 'roseline', pattern: 'solid', pantsPattern: 'solid', graphic: 'mountain', hoodie: '#7a3cff', print: 'ROSE LINE', printColor: '#ffe14d', pants: '#d2bd8f', beanie: '#ff6a2b',
@@ -2952,7 +3135,7 @@ rig.traverse(o => {
   if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
   const part = HEX_PART[o.material.color.getHex()];
   if (!part) return;
-  o.material = partMats[part] || (partMats[part] = new THREE.MeshLambertMaterial({color: o.material.color.clone()}));
+  o.material = partMats[part] || (partMats[part] = lam(o.material.color.getHex(), part === 'boots' ? {roughness: 0.35, envMapIntensity: 1.1} : part === 'skin' ? {roughness: 0.6} : {}));
 });
 // ---------- clothing patterns and graphics ----------
 const PATTERNS = [{id: 'solid', name: 'Solid'}, {id: 'camo', name: 'Camo'}, {id: 'tiedye', name: 'Tie-dye'}, {id: 'checker', name: 'Checker'},
@@ -3071,7 +3254,7 @@ const hoodieFrontMat = new THREE.MeshLambertMaterial({map: hoodieFront});
 torso.material = torso.material.map((m, i) => i === 5 ? hoodieFrontMat : m === hoodieMat ? partMats.hoodie : m);   // front gets its own graphic
 scoot.traverse(o => {
   if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
-  if (o.material.color.getHex() === 0x15171f) o.material = partMats.bar || (partMats.bar = new THREE.MeshLambertMaterial({color: 0x15171f}));
+  if (o.material.color.getHex() === 0x15171f) o.material = partMats.bar || (partMats.bar = lam(0x15171f));
 });
 let skin = {...SKIN_DEFAULT};
 try { skin = {...SKIN_DEFAULT, ...JSON.parse(localStorage.getItem('roseline_skin') || '{}')}; } catch (e) {}
@@ -3267,7 +3450,7 @@ const BASE_NAME = {build: 'Empty mountain', ...MAPS};
 function saveParks(){ try { localStorage.setItem('roseline_parks', JSON.stringify(PARKS)); } catch (e) {} }
 function parkInfo(pk){ try { const d = JSON.parse(localStorage.getItem('roseline_build_park:' + pk.id) || '{}'); return `${(d.added || []).length} built · ${(d.removed || []).length} removed`; } catch (e) { return ''; } }
 function goPark(id, andBuild){
-  try { localStorage.setItem('roseline_map', 'park:' + id); if (andBuild) sessionStorage.setItem('roseline_openBuild', '1'); } catch (e) {}
+  try { localStorage.setItem('roseline_map', 'park:' + id); sessionStorage.setItem('roseline_skipSplash', '1'); if (andBuild) sessionStorage.setItem('roseline_openBuild', '1'); } catch (e) {}
   document.body.classList.add('loadingMap'); setTimeout(() => location.reload(), 30);
 }
 function newPark(base){
@@ -3389,12 +3572,18 @@ function applyTweaks(){
 let tweaksPaused = false;
 function renderTweaks(){
   const body = document.getElementById('tweaksBody');
-  body.innerHTML = `<h3>Physics presets</h3><div class="presets">${Object.entries(TW_PRESETS).map(([id, pr]) =>
+  body.innerHTML = `<h3>Graphics quality</h3><div class="gfxRow">${[['low', 'Low', 'fastest, for phones'], ['high', 'High', 'glow, reflections, soft shadows'], ['ultra', 'Ultra', 'sharpest, for strong computers']].map(([id, n, d]) =>
+      `<button class="pre${GFX === id ? ' on' : ''}" data-gfx="${id}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>` + `<h3>Physics presets</h3><div class="presets">${Object.entries(TW_PRESETS).map(([id, pr]) =>
       `<button class="pre${TW.preset === id ? ' on' : ''}" data-tp="${id}"><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('')}</div>` +
     TW_SLIDERS.map(([tab, list]) => `<h3 class="tab">${tab}</h3>` + list.map(([k, label, min, max, hint]) => min === 'toggle'
       ? `<div class="tw"><div class="twTop"><span>${label}</span><button class="tog${TW[k] ? ' on' : ''}" data-tk="${k}">${TW[k] ? 'ON' : 'OFF'}</button></div><small>${hint}</small></div>`
       : `<div class="tw"><div class="twTop"><span>${label}</span><b id="tv_${k}">${TW[k].toFixed(2)}x</b></div><input type="range" min="${min}" max="${max}" step="0.05" value="${TW[k]}" data-tk="${k}"><small>${hint}</small></div>`).join('')).join('') +
     `<button class="pre resetTw" data-tp="roseline"><b>Reset to Rose Line</b></button>`;
+  body.querySelectorAll('[data-gfx]').forEach(b => b.onclick = () => {
+    if (b.dataset.gfx === GFX) return;
+    try { localStorage.setItem('roseline_gfx', b.dataset.gfx); sessionStorage.setItem('roseline_skipSplash', '1'); } catch (e) {}
+    toast('Switching graphics…', 1); setTimeout(() => location.reload(), 250);
+  });
   body.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const {name, desc, ...v} = TW_PRESETS[b.dataset.tp]; Object.assign(TW, v, {preset: b.dataset.tp}); applyTweaks(); renderTweaks(); });
   body.querySelectorAll('button[data-tk]').forEach(b => b.onclick = () => { TW[b.dataset.tk] = !TW[b.dataset.tk]; TW.preset = 'custom'; applyTweaks(); renderTweaks(); });
   body.querySelectorAll('input[data-tk]').forEach(r => r.oninput = () => {
@@ -3949,7 +4138,7 @@ resetRun();
 function frame(now){
   const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
   pollPad();
-  if (replay){ updateReplay(dt); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
+  if (replay){ updateReplay(dt); sky.material.uniforms.time.value = clockT; renderFrame(); requestAnimationFrame(frame); return; }
   if (!paused){
     clockT += dt;
     if (build) updateBuild(dt);
@@ -4006,14 +4195,57 @@ function frame(now){
   }
   if (paused && lockerOpen){ clockT += dt; lockerCamera(clockT); }
   if ((state === 'play' || state === 'finished') && !paused && !drone && !build) recordFrame(clockT);
-  renderer.render(scene, camera);
+  if (!paused && !drone && !build) updateTracks();
+  sky.material.uniforms.time.value = clockT;
+  renderFrame();
   requestAnimationFrame(frame);
 }
+// post-processing on computers: multisampled render, soft bloom on bright light, filmic grade and vignette
+let composer = null, bloom = null;
+if (GFX !== 'low'){
+  const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), {type: THREE.HalfFloatType, samples: 4});
+  composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), GFX === 'ultra' ? 0.55 : 0.45, 0.55, 1.05);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass({
+    uniforms: {tDiffuse: {value: null}, vig: {value: LAYOUT === 'night' ? 0.32 : 0.22}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float vig; varying vec2 vUv;
+      void main(){ vec4 c = texture2D(tDiffuse, vUv);
+        float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+        c.rgb = mix(vec3(l), c.rgb, 1.1);                       // a little more color
+        c.rgb = (c.rgb - 0.5) * 1.05 + 0.5;                     // a little more contrast
+        vec2 d = vUv - 0.5; c.rgb *= 1.0 - vig * smoothstep(0.35, 0.85, length(d * vec2(1.15, 1.0)));
+        gl_FragColor = c; }`
+  }));
+}
+function renderFrame(){ if (composer) composer.render(); else renderer.render(scene, camera); }
+await LOAD(96, 'Warming up the lifts…');
+renderer.compile(scene, camera);
+await LOAD(100, 'Ready!');
+// loading screen: tap (or any key / button) to start; skipped when the page reloads to switch maps
+{
+  const ld = document.getElementById('loader'), go = document.getElementById('loaderStart');
+  clearInterval(window.__ldTips);
+  const dismiss = () => { if (ld.classList.contains('gone')) return; ld.classList.add('gone'); setTimeout(() => ld.remove(), 800); removeEventListener('keydown', onKey, true); };
+  const onKey = e => { e.stopImmediatePropagation(); dismiss(); };
+  let skip = location.search.includes('nosplash'); try { skip = skip || !!sessionStorage.getItem('roseline_skipSplash'); sessionStorage.removeItem('roseline_skipSplash'); } catch (e) {}
+  if (skip) dismiss();
+  else {
+    document.getElementById('ldMsg').textContent = 'Ready to drop in';
+    go.classList.remove('hidden'); go.textContent = IS_TOUCH ? 'TAP TO START' : 'PRESS ANY KEY';
+    go.onclick = dismiss; ld.addEventListener('pointerdown', dismiss);
+    addEventListener('keydown', onKey, true);
+    const padWait = setInterval(() => { const g = navigator.getGamepads && [...navigator.getGamepads()].find(x => x && x.buttons.some(b => b.pressed)); if (g){ dismiss(); clearInterval(padWait); } if (ld.classList.contains('gone')) clearInterval(padWait); }, 100);
+  }
+}
 requestAnimationFrame(frame);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer){ composer.setSize(innerWidth, innerHeight); } });
 
 // expose for debugging in the console
-window.roseLine = {get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {GFX, get composer(){ return composer; }, get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
