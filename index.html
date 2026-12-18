@@ -471,6 +471,17 @@
     let i = Math.floor(Math.random() * tips.length); const el = document.getElementById('ldTip');
     el.textContent = 'Tip: ' + tips[i];
     window.__ldTips = setInterval(() => { el.style.opacity = 0; setTimeout(() => { i = (i + 1) % tips.length; el.textContent = 'Tip: ' + tips[i]; el.style.opacity = 0.85; }, 400); }, 3200);
+    // if this device can't run 3D, or loading breaks, say so instead of freezing on the bar
+    window.__ldFail = (why) => {
+      const ld = document.getElementById('loader'); if (!ld || ld.classList.contains('gone') || window.__ldFailed) return; window.__ldFailed = true;
+      clearInterval(window.__ldFake); clearInterval(window.__ldTips);
+      document.getElementById('ldMsg').textContent = why; document.getElementById('ldPct').textContent = '';
+      const b = document.getElementById('loaderStart'); b.textContent = 'RELOAD'; b.classList.remove('hidden'); b.onclick = () => location.reload();
+      document.getElementById('ldTip').textContent = 'Tip: try Chrome, Edge or Safari with hardware acceleration turned on.';
+    };
+    { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) setTimeout(() => window.__ldFail('This browser can\'t show 3D graphics, so the game can\'t start.'), 50); }
+    addEventListener('error', e => { if (e.message && !/ResizeObserver/.test(e.message)) window.__ldFail('Something went wrong while loading. Tap Reload to try again.'); });
+    addEventListener('unhandledrejection', () => window.__ldFail('Something went wrong while loading. Tap Reload to try again.'));
     let fake = 2; window.__ldFake = setInterval(() => { if (fake < 14){ fake += 1; document.getElementById('ldFill').style.width = fake + '%'; document.getElementById('ldPct').textContent = fake + '%'; } }, 180);
   })();
 </script>
