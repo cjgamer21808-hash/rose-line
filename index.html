@@ -335,6 +335,7 @@
     <div class="pmRow"><button class="pmB pmEcon" id="pmPass">🎟 SEASON PASS · <span id="pmPassTxt"></span></button><button class="pmB pmEcon" id="pmShop">🛒 SHOP · <span id="pmShopTxt"></span></button></div>
     <div class="pmRow"><button class="pmB pmBuild" id="pmBuild">🛠 CREATIVE MODE: BUILD YOUR PARK</button></div>
     <div class="pmRow"><button class="pmB" id="pmReplay">🎬 REPLAY</button><button class="pmB" id="pmDrone">🛸 DRONE SPAWN</button><button class="pmB" id="pmQuit">⌂ MAIN MENU</button></div>
+    <div class="pmRow"><button class="pmB" id="pmSound">🔊 SOUND: ON</button></div>
     <div class="pmKeys">Esc / P / Start to resume · 🎮 D-pad to move, A to pick, B to go back</div>
   </div>
 </div>
@@ -1810,6 +1811,9 @@ gFrame.position.set(0, 0.875, 0); upper.add(gFrame);
 const gLens = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.1, 28, 1, true, Math.PI - 1.0, 2.0), PBR ? new THREE.MeshStandardMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.35, roughness: 0.08, metalness: 0.85, envMapIntensity: 1.6, side: THREE.DoubleSide}) : new THREE.MeshLambertMaterial({color: 0xff4fd8, emissive: 0x4a1fff, emissiveIntensity: 0.5, side: THREE.DoubleSide}));
 gLens.position.set(0, 0.875, 0); upper.add(gLens);
 const strap = cloth(0.168, 0.168, 0.045, DARK, 0, 0); strap.position.y = 0.875; upper.add(strap);
+// the head turns on the neck, so the rider can look where he's going and spot his landings
+const headG = new THREE.Group(); headG.position.y = 0.78; headG.rotation.order = 'YXZ'; upper.add(headG);
+for (const m of upper.children.slice()) if (m !== headG && m.position.y >= 0.79){ m.position.y -= 0.78; headG.add(m); }
 const arms = [], poles = [];
 const poleMat = lam(0xffe14d), basketMat = lam(DARK);
 for (const sx of [-1, 1]){
@@ -1935,6 +1939,105 @@ function updateSpray(dt){
   }
   sprayGeo.attributes.position.needsUpdate = true;
 }
+
+// ======================= SNOW CLOUDS =======================
+// soft puffs of powder that hang in the air and fade, the way real snow smoke does
+const PUFF = GFX === 'low' ? 180 : 420;
+const puffPos = new Float32Array(PUFF * 3).fill(-9999), puffVel = new Float32Array(PUFF * 3), puffLife = new Float32Array(PUFF), puffMax = new Float32Array(PUFF).fill(1);
+const puffA = new Float32Array(PUFF), puffSz = new Float32Array(PUFF);
+let puffNext = 0;
+const puffGeo = new THREE.BufferGeometry();
+puffGeo.setAttribute('position', new THREE.BufferAttribute(puffPos, 3));
+puffGeo.setAttribute('alpha', new THREE.BufferAttribute(puffA, 1));
+puffGeo.setAttribute('size', new THREE.BufferAttribute(puffSz, 1));
+const puffs = new THREE.Points(puffGeo, new THREE.ShaderMaterial({
+  uniforms: {map: {value: flakeTex}, scale: {value: innerHeight * 0.5}, tint: {value: new THREE.Color(LAYOUT === 'night' ? 0xc8d2f0 : 0xffffff)}},
+  vertexShader: `attribute float alpha; attribute float size; varying float vA; uniform float scale;
+    void main(){ vA = alpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / max(0.5, -mv.z); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying float vA;
+    void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(tint, t.a * vA); if (gl_FragColor.a < 0.01) discard; }`,
+  transparent: true, depthWrite: false}));
+puffs.frustumCulled = false; puffs.renderOrder = 2; scene.add(puffs);
+function emitPuff(x, y, z, vx, vy, vz, spread, size, life){
+  const i = puffNext++ % PUFF;
+  puffPos[i*3] = x + (Math.random() - 0.5) * spread * 0.3; puffPos[i*3+1] = y; puffPos[i*3+2] = z + (Math.random() - 0.5) * spread * 0.3;
+  puffVel[i*3] = vx + (Math.random() - 0.5) * spread; puffVel[i*3+1] = vy + Math.random() * spread * 0.4; puffVel[i*3+2] = vz + (Math.random() - 0.5) * spread;
+  puffMax[i] = puffLife[i] = (life || 1.1) * (0.7 + Math.random() * 0.6);
+  puffSz[i] = (size || 1.4) * 1.45 * (0.6 + Math.random() * 0.8);
+}
+function updatePuffs(dt){
+  for (let i = 0; i < PUFF; i++){
+    if (puffLife[i] <= 0){ puffA[i] = 0; continue; }
+    puffLife[i] -= dt;
+    const u = puffLife[i] / puffMax[i];
+    puffVel[i*3+1] -= 1.2 * dt;   // powder is light: it hangs, then settles
+    const dr = 1 - 2.6 * dt; puffVel[i*3] *= dr; puffVel[i*3+1] *= dr; puffVel[i*3+2] *= dr;
+    puffPos[i*3] += puffVel[i*3] * dt; puffPos[i*3+1] += puffVel[i*3+1] * dt; puffPos[i*3+2] += puffVel[i*3+2] * dt;
+    puffSz[i] *= 1 + 1.2 * dt;    // and spreads out as it drifts
+    puffA[i] = Math.min(1, (1 - u) * 5) * u * 0.38;
+    if (puffLife[i] <= 0){ puffPos[i*3+1] = -9999; puffA[i] = 0; }
+  }
+  puffGeo.attributes.position.needsUpdate = true; puffGeo.attributes.alpha.needsUpdate = true; puffGeo.attributes.size.needsUpdate = true;
+}
+addEventListener('resize', () => { puffs.material.uniforms.scale.value = innerHeight * 0.5; });
+
+// ======================= SOUND =======================
+// all made live from noise and tones, so it reacts to exactly what the rider is doing
+const SFX = (() => {
+  let ctx = null, on = true, master, wind, windF, carve, carveF, grind, grindF, grindTone, noiseBuf;
+  try { on = localStorage.getItem('roseline_sound') !== 'off'; } catch (e) {}
+  function noise(){ const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true; n.start(0, Math.random() * 2); return n; }
+  function loop(type, freq, q){
+    const g = ctx.createGain(); g.gain.value = 0; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    noise().connect(f); f.connect(g); g.connect(master); return [g, f];
+  }
+  function start(){
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = new AC(); } catch (e) { return; }
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); let b = 0;
+    for (let i = 0; i < d.length; i++){ const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = w * 0.5 + b * 3; }   // white + a little rumble
+    master = ctx.createGain(); master.gain.value = on ? 0.8 : 0;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    [wind, windF] = loop('bandpass', 500, 0.7);
+    [carve, carveF] = loop('bandpass', 2600, 0.9);
+    [grind, grindF] = loop('bandpass', 1500, 6);
+    grindTone = ctx.createOscillator(); grindTone.type = 'sawtooth'; grindTone.frequency.value = 330;
+    const tg = ctx.createGain(); tg.gain.value = 0.05; const tf = ctx.createBiquadFilter(); tf.type = 'bandpass'; tf.frequency.value = 1300; tf.Q.value = 3;
+    grindTone.connect(tf); tf.connect(tg); tg.connect(grind); grindTone.start();
+  }
+  function hit(freq, dur, vol, type){
+    if (!ctx || !on) return;
+    const t = ctx.currentTime, g = ctx.createGain(), f = ctx.createBiquadFilter(), n = noise();
+    f.type = type || 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.3), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); g.connect(master); n.stop(t + dur + 0.05);
+  }
+  const set = (p, v, tc) => { if (Number.isFinite(v)) p.setTargetAtTime(v, ctx.currentTime, tc || 0.05); };
+  return {
+    start, get on(){ return on; }, get ctx(){ return ctx; },
+    toggle(){ on = !on; try { localStorage.setItem('roseline_sound', on ? 'on' : 'off'); } catch (e) {} if (on) start(); if (master) set(master.gain, on ? 0.8 : 0); return on; },
+    // the rush of air grows with speed; carving hisses, skidding and powder roar; rails ring
+    update(st){
+      if (!ctx) return;
+      st.speed = +st.speed || 0; st.edge = +st.edge || 0; st.skid = +st.skid || 0; st.powder = +st.powder || 0;
+      const v = st.speed;
+      set(wind.gain, Math.min(0.5, 0.0004 * v * v) * (st.air ? 1.25 : 1));
+      set(windF.frequency, 260 + v * 22);
+      const snowAmt = st.snow ? Math.min(0.55, v * (0.004 + Math.abs(st.edge) * 0.01 + Math.abs(st.skid) * 0.12 + (st.brake ? 0.02 : 0))) * (1 + st.powder * 0.6) : 0;
+      set(carve.gain, snowAmt, 0.03);
+      set(carveF.frequency, st.powder > 0.5 ? 900 : 1700 + Math.abs(st.skid) * 2500 + v * 20);
+      set(grind.gain, st.grind ? Math.min(0.35, 0.08 + v * 0.01) * (st.grind === 'box' ? 0.6 : 1) : 0, 0.02);
+      if (st.grind){ set(grindF.frequency, st.grind === 'box' ? 700 : 1500 + v * 15); set(grindTone.frequency, st.grind === 'box' ? 0.001 : 300 + v * 6); }
+    },
+    land(impact, powder){ hit(powder ? 500 : 900, 0.25 + Math.min(0.3, impact * 0.015), Math.min(0.9, 0.15 + impact * 0.035)); },
+    pop(){ hit(2400, 0.07, 0.25, 'highpass'); hit(300, 0.12, 0.3); },
+    crash(){ hit(600, 0.6, 0.9); setTimeout(() => hit(400, 0.4, 0.5), 140); },
+    clank(){ hit(3000, 0.15, 0.4, 'bandpass'); },
+  };
+})();
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => SFX.start(), {capture: true});
 
 // ======================= TRACKS IN THE SNOW =======================
 const TRK_N = GFX === 'low' ? 700 : 1800;
@@ -2266,7 +2369,7 @@ function releasePop(){
   const k = lipNear(1.6, 0.2);
   p.perfectPop = !!k;
   if (p.speed < 4) p.speed += 4;   // hop forward when you're stopped
-  p.vy += power + (k ? 1.5 : 0); p.y += 0.05; p.popT = 0.16; p.flexV -= 2.5;
+  p.vy += power + (k ? 1.5 : 0); p.y += 0.05; p.popT = 0.16; p.flexV -= 2.5; SFX.pop();
   p.popping = true;
   takeoff();
 }
@@ -2307,6 +2410,8 @@ function crash(msg){
   if (!p.air) p.vy = Math.min(p.vy, 0);
   p.press = null; p.bspin = 0; p.hopFrom = null;
   for (let i = 0; i < 40; i++) emitSpray(p.x, p.y + 0.2, -p.s, 0, 2, 0, 7);
+  for (let i = 0; i < 22; i++) emitPuff(p.x, p.y + 0.3, -p.s, Math.sin(p.travel) * p.speed * 0.3, 1.5, -Math.cos(p.travel) * p.speed * 0.3, 5, 1.6, 1.6);
+  SFX.crash();
 }
 function flipName(f, dirSign){
   const fn = dirSign > 0 ? 'Frontflip' : 'Backflip';
@@ -2449,8 +2554,11 @@ function takeoff(){
   p.Lf -= lipKick;   // takeoff stabilizer off: like a real lip, rolling off or popping late kicks you onto your back
 }
 
+// how deep the snow is here: the groomed run is packed, off to the sides it's untracked powder
+function powderAt(x){ return THREE.MathUtils.clamp((Math.abs(x) - 26) / 6, 0, 1); }
 function land(gh){
   if (p.hopFrom){ awardGrind(p.hopFrom); p.hopFrom = null; }
+  const pw = powderAt(p.x);
   // judge the landing against the real slope you touch down on
   const tx = Math.sin(p.travel), ts = Math.cos(p.travel);
   const grade = -(groundH(p.x + tx * 0.8, p.s + ts * 0.8) - gh) / 0.8;     // + means downhill
@@ -2459,6 +2567,8 @@ function land(gh){
   p.flexV += impact * 0.08;
   const sx = Math.sin(p.travel), sz = -Math.cos(p.travel);
   for (let i = 0; i < Math.min(50, 8 + impact * 2.5); i++) emitSpray(p.x, gh + 0.1, -p.s, sx * p.speed * 0.4, 1.5, sz * p.speed * 0.4, 5);
+  for (let i = 0; i < Math.min(26, 3 + impact * (1 + pw * 2)); i++) emitPuff(p.x, gh + 0.3, -p.s, sx * p.speed * 0.35, 1 + pw * 2, sz * p.speed * 0.35, 3 + pw * 3, 1.2 + pw, 0.9 + pw * 0.8);
+  SFX.land(impact, pw > 0.5);
   // like real landings: the part of your speed that runs along the landing slope carries through
   const along = (p.speed - p.vy * grade) / Math.sqrt(1 + grade * grade);
   p.speed = Math.max(3, p.speed + (along - p.speed) * 0.5);
@@ -2479,10 +2589,19 @@ function land(gh){
     if (wr > 0){ if (360 - wr <= 70) st.whip += 360 - wr; else { crash("Didn't catch the deck!"); return; } }
     if (st.now['No Hander'] || st.now['Superman'] || st.now['Tuck No Hander']){ crash('No hands on the landing!'); return; }
   }
-  if (flipErr > 60 * TW.landing){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
-  if (spinErr > 48 * TW.landing){ crash('Caught an edge!'); return; }
+  // a little off isn't always a crash: real riders drag a hand, butt-check, or scrub the landing and ride away
+  const soft = 1 + pw * 0.35;
+  if (flipErr > 90 * TW.landing * soft){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
+  if (spinErr > 72 * TW.landing * soft){ crash('Caught an edge!'); return; }
   const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
-  if (impact > (27 + big) * TW.landing){ crash('Flat landing. Ouch!'); return; }
+  if (impact > (27 + big) * TW.landing * (1 + pw * 0.6)){ crash('Flat landing. Ouch!'); return; }
+  let saved = null;
+  if (flipErr > 60 * TW.landing * soft) saved = nearFlip !== 0 && (p.flipErrSign = Math.sign(p.flip - nearFlip)) && (p.flip - nearFlip) * nearFlip < 0 ? 'Butt check' : 'Hand drag';
+  else if (spinErr > 48 * TW.landing * soft) saved = 'Scrubbed it';
+  if (saved){
+    p.speed *= saved === 'Scrubbed it' ? 0.72 : 0.6; p.wobble = 1; p.saveT = 0.75; p.saveSide = Math.sign(p.spin - nearSpin) || (Math.random() < 0.5 ? -1 : 1);
+    for (let i = 0; i < 14; i++) emitPuff(p.x, gh + 0.2, -p.s, 0, 1.2, 0, 4, 1.3, 1.2);
+  }
   if (impact > 13) p.speed *= 1 - Math.min(0.3, (impact - 13) * 0.02);
   if ((d / 180) % 2 === 1) p.switch = !p.switch;
   const parts = [];
@@ -2516,23 +2635,25 @@ function land(gh){
   pts += scPts;
   if (fromButter) pts *= 1.2;
   if (d >= 180 && f >= 1) pts *= 1.3;
-  const stomped = spinErr <= 18 && flipErr <= 22 && impact <= 12 + big;
+  const stomped = !saved && spinErr <= 18 && flipErr <= 22 && impact <= 12 + big;
   const sketchy = spinErr > 30 || flipErr > 40 || impact > 17 + big || (st && (st.now['Can Can'] || st.now['X-Up']));
   const notes = [];
   if (perfect) notes.push('Perfect pop');
-  if (stomped) notes.push('Stomped!');
+  if (saved) notes.push(saved + ' · saved it!');
+  if (stomped && !saved) notes.push('Stomped!');
   else if (impact > 17 + big) notes.push('Flat landing');
-  else if (sketchy) notes.push('Sketchy');
+  else if (sketchy && !saved) notes.push('Sketchy');
   if (!tn && !railOut && !scNames.length && !(shifty && airTime > 0.3) && airTime < 0.4) return;   // grabbing a little hop isn't a trick
   if (!parts.length){
     if (airTime > 1.1){ parts.push('Big Air'); pts = airTime * 70; }
     else { if (impact > 17 + big){ popup('Flat landing!', 0, true); p.wobble = 0.7; } return; }
   }
   if (perfect) pts *= 1.15;
-  if (stomped) pts *= 1.25;
-  if (sketchy){ pts *= 0.5; p.wobble = 0.7; }
+  if (stomped && !saved) pts *= 1.25;
+  if (saved) pts *= 0.3;
+  else if (sketchy){ pts *= 0.5; p.wobble = 0.7; }
   const name = parts.join(' ');
-  award(name, pts, notes.join(' · '), sketchy);
+  award(name, pts, notes.join(' · '), sketchy || !!saved);
   checkChallenges({type: 'air', name, d, f, back: nearFlip < 0, stomped, grabs: grabSeq, kick, outDeg, fromButter, ride: RIDE,
     whips: st ? Math.round(st.whip / 360) : 0, bars: st ? Math.round(st.bar / 360) : 0, holds: st ? Object.keys(st.hold).filter(k => st.hold[k] > 0.15) : []});
   p.speed *= 0.98;
@@ -2574,6 +2695,7 @@ function tryRail(r){
   if (d > 90) entry.push((nearSpin > 0 ? 'Left ' : 'Right ') + d + ' on');
   if (f >= 1) entry.push(flipName(f, nearFlip));
   if (p.grabName) entry.push(p.grabName);
+  p.bal = THREE.MathUtils.clamp((p.x - r.cx) * 1.6, -0.3, 0.3); p.balV = (Math.random() - 0.5) * 0.6; SFX.clank();
   p.grind = {rail: r, board, yaw: board ? (q === 1 ? 90 : -90) : 0, dist: 0, seq: [board ? 'Boardslide' : '50-50'], switchUps: 0, cool: 0, pressT: 0, press: null,
              hops: 0, hopPts: transfer ? 150 : 0,
              entry: entry.join(' '), entryPts: (d > 90 ? d / 90 * 50 : 0) + f * 400 + (p.grabName ? 60 : 0)};
@@ -2701,7 +2823,10 @@ function step(dt){
     p.s += p.speed * dt; p.grind.dist += p.speed * dt;
     p.x = r.cx; p.y = railTop(r, p.s); p.vy = -rg * p.speed;
     const g = p.grind;
-    if (g.cool > 0) g.cool -= dt;
+    // balance: like standing on a beam, small wobbles you keep catching. Kinks and rainbows knock you around.
+    const rg2 = -(railTop(r, p.s + 0.8) - railTop(r, p.s + 0.4)) / 0.4, bump = Math.abs(rg2 - rg) * 3;
+    p.balV = (p.balV || 0) + ((-38 * (p.bal || 0)) - 5 * p.balV + (Math.random() - 0.5) * (2 + p.speed * 0.25) * (g.board ? 1.4 : 1) + bump * (Math.random() - 0.5) * 60) * dt;
+    p.bal = THREE.MathUtils.clamp((p.bal || 0) + p.balV * dt, -0.35, 0.35);
     // switch-up: tap a direction mid-rail to swing between 50-50 and boardslide
     if (steerTap && !p.loading && g.dist > 1.2 && g.cool <= 0){
       g.board = !g.board; g.yaw = g.board ? (sd > 0 ? -90 : 90) : 0;
@@ -2820,8 +2945,9 @@ function step(dt){
     const dx = Math.sin(p.travel), ds = Math.cos(p.travel), e = 0.6;
     const h0 = groundH(p.x, p.s), h1 = groundH(p.x + dx * e, p.s + ds * e);
     const grade = -(h1 - h0) / e;
-    let fric = 0.6 + Math.abs(p.steerS) * 0.8 + Math.abs(p.skid) * 10 + (brake ? (finished ? 9 : 14) : 0) + (p.crash > 0 ? 6 : 0);
-    const drag = (tuck ? 0.0032 : 0.0058) * TW.drag;
+    const pw = powderAt(p.x); p.powder = pw;
+    let fric = 0.6 + Math.abs(p.steerS) * 0.8 + Math.abs(p.skid) * 10 + (brake ? (finished ? 9 : 14) : 0) + (p.crash > 0 ? 6 : 0) + pw * 1.6;
+    const drag = ((tuck ? 0.0032 : 0.0058) + pw * 0.0035) * TW.drag;   // pushing through deep snow
     p.speed += (G * grade * 0.85 - fric - drag * p.speed * p.speed) * dt;
     if (p.speed < 0) p.speed = 0;
     // never get stuck: if you're stopped (say, on the face of a jump after a crash), hike forward
@@ -2846,7 +2972,14 @@ function step(dt){
       p.absorb = Math.min(0.3, p.absorb + Math.max(0, p.vy - oldVy) * 0.02);
     }
     // snow spray off the skis: big when skidding or stopping, a light dusting when carving
-    const sprayRate = p.speed * (Math.abs(p.skid) * 30 + (brake ? 4 : 0) + Math.abs(p.steerS) * 0.6);
+    const sprayRate = p.speed * (Math.abs(p.skid) * 30 + (brake ? 4 : 0) + Math.abs(p.steerS) * 0.6) * (1 + pw * 2.5) + pw * p.speed * 0.8;
+    // snow smoke: a hockey stop or a hard turn throws a cloud; in powder every turn does
+    p.puffAcc = (p.puffAcc || 0) + 1.6 * p.speed * (Math.abs(p.skid) * 3 + (brake ? 0.5 : 0) + pw * (0.25 + Math.abs(p.steerS) * 0.9)) * dt;
+    while (p.puffAcc > 1){
+      p.puffAcc -= 1;
+      const side = Math.sign(p.skid || p.steerS || p.brakeSide || 1), rx = Math.cos(p.travel), rz = Math.sin(p.travel);
+      emitPuff(p.x, p.y + 0.25, -p.s, -side * rx * (1.5 + pw * 2) + Math.sin(p.travel) * p.speed * 0.3, 0.8 + pw * 1.4, -side * rz * (1.5 + pw * 2) - Math.cos(p.travel) * p.speed * 0.3, 1.5 + pw, 1.1 + pw * 0.7, 0.9 + pw * 0.6);
+    }
     p.sprayAcc += sprayRate * dt;
     if (p.sprayAcc > 1){
       const side = Math.sign(p.skid || p.steerS || p.brakeSide);
@@ -2892,6 +3025,8 @@ function step(dt){
   // carving lean: balance against the turn the way a real skier does (tan of lean = speed × turn rate ÷ gravity)
   let targetLean = onSnow ? THREE.MathUtils.clamp(Math.atan(p.speed * p.omega / (G * 1.4)), -0.7, 0.7) : 0;
   if (p.crash > 0) targetLean = p.crash > 0.6 ? p.crashSide * 1.45 : 0;   // fall over, then get back up
+  if (p.grind && p.crash <= 0) targetLean = p.bal || 0;                    // swaying on the rail
+  if (p.saveT > 0){ p.saveT -= dt; if (onSnow) targetLean += p.saveSide * 0.35 * Math.min(1, p.saveT * 3); }   // leaning onto the hand that saves it
   lean += (targetLean - lean) * (1 - Math.exp(-7 * dt));
   const grab = p.air && p.airTime > 0.08 ? grabKey() : null;
   const braking = onSnow && p.speed > 3 && (down || finished) && p.crash <= 0;
@@ -2908,6 +3043,7 @@ function step(dt){
   else if (down) targetH = 0.55;
   if (p.popT > 0) targetH = 0.71;
   if (p.crash > 0) targetH = 0.36;
+  if (p.saveT > 0 && onSnow) targetH = 0.34;   // knees to chest, scrubbing the landing
   if (!p.air) targetH -= p.absorb + Math.abs(lean) * 0.08;
   stanceH += (targetH - stanceH) * (1 - Math.exp(-14 * dt));
   stanceH = THREE.MathUtils.clamp(stanceH, 0.32, 0.71);
@@ -2965,6 +3101,18 @@ function step(dt){
   p.flex = THREE.MathUtils.clamp(p.flex + p.flexV * dt, -0.3, 0.3);
   for (const [tipG, tailG] of skiBends){ tipG.rotation.x = p.flex; tailG.rotation.x = -p.flex; }
 
+  // head: eyes level on the snow and looking into the turn; in the air it leads the spin, then finds the landing
+  let hY = 0, hX = 0;
+  if (onSnow){ hY = p.steerS * 0.35; hX = -(upper.rotation.x + leanG.rotation.x) * 0.55; }
+  else if (p.air && p.crash <= 0){
+    const rel = ((visYaw - baseYaw) % 360 + 540) % 360 - 180;            // how far round you are from facing your takeoff
+    const lead = Math.sign(p.spinV) * (Math.abs(p.spinV) > 60 ? 35 : 0);
+    hY = THREE.MathUtils.clamp(-(rel) * 0.55 + lead, -80, 80) * DEG;     // keep the eyes on where you're going
+    const rf = ((visFlip % 360) + 540) % 360 - 180;
+    hX = THREE.MathUtils.clamp(rf * 0.35 * DEG, -0.6, 0.6) - (p.vy < 0 ? 0.35 : 0.1);   // chin down, spotting the landing
+  } else if (p.grind) hX = -0.3;
+  headG.rotation.y += (hY - headG.rotation.y) * (1 - Math.exp(-10 * dt));
+  headG.rotation.x += (hX - headG.rotation.x) * (1 - Math.exp(-10 * dt));
   // arms and poles
   // ---- snow scooter: animate the bar, fork and deck, and pose the rider on it ----
   const scst = RIDE === 'scooter' && p.air && p.sc ? p.sc : null;
@@ -2981,7 +3129,10 @@ function step(dt){
     boots[0].visible = boots[1].visible = true;
     if (scst && scst.now['Can Can']){ hips[1].rotation.z = 1.0; knees[1].rotation.x = -0.25; boots[1].visible = false; }
     if (scst && scst.now['Superman']) for (let i = 0; i < 2; i++){ hips[i].rotation.x = -1.15; knees[i].rotation.x = -0.1; boots[i].visible = false; }
-  } else { rig.position.y = -0.9; boots[0].visible = boots[1].visible = true; }
+  } else {
+    sinkVis += ((onSnow ? (p.powder || 0) * 0.16 * Math.min(1, 12 / Math.max(4, p.speed)) : 0) - sinkVis) * (1 - Math.exp(-6 * dt));   // slower = deeper in the powder
+    rig.position.y = -0.9 - sinkVis; boots[0].visible = boots[1].visible = true;
+  }
   const tX = [0.5, 0.5], tZ = [-0.3, 0.3], tP = [-0.9, -0.9];
   if (RIDE === 'scooter' && p.crash <= 0){
     // hands on the bar, unless you've let go for a no-hander
@@ -2998,9 +3149,30 @@ function step(dt){
         tX[h] = fx; tZ[h] = h ? sz : -sz; tP[h] = -0.4;
         tX[o] = 0.2; tZ[o] = o ? 1.0 : -1.0; tP[o] = -0.5;
       }
-    } else { tX[0] = tX[1] = 0.3; tZ[0] = -0.9; tZ[1] = 0.9; tP[0] = tP[1] = -0.6; }
-  } else if (p.grind){ tX[0] = tX[1] = 0.3; tZ[0] = -1.1; tZ[1] = 1.1; tP[0] = tP[1] = -0.5; }
+    } else {
+      // no grab: arms out for balance, the lead arm swinging the way you spin
+      const sv = THREE.MathUtils.clamp((p.spinV || 0) / 600, -1, 1);
+      tX[0] = 0.3 + sv * 0.5; tX[1] = 0.3 - sv * 0.5; tZ[0] = -0.9 - Math.max(0, -sv) * 0.3; tZ[1] = 0.9 + Math.max(0, sv) * 0.3; tP[0] = tP[1] = -0.6;
+      if (p.vy < 0 && p.y - groundH(p.x, p.s) < 2){ tX[0] = tX[1] = 0.55; tZ[0] = -0.6; tZ[1] = 0.6; }   // reaching forward to land
+    }
+  } else if (p.grind){
+    // arms out like a tightrope walker, catching the sway
+    const b = (p.bal || 0) * 2.5;
+    tX[0] = tX[1] = 0.3; tZ[0] = -1.1 - b; tZ[1] = 1.1 - b; tP[0] = tP[1] = -0.5;
+  }
   else if (p.crash > 0){ tX[0] = tX[1] = 0.2; tZ[0] = -1.3; tZ[1] = 1.3; tP[0] = tP[1] = -0.3; }
+  else if (p.saveT > 0){
+    // one hand drags in the snow to save it, the other flies out
+    const h = p.saveSide > 0 ? 1 : 0, o = 1 - h;
+    tX[h] = 0.25; tZ[h] = h ? 0.35 : -0.35; tP[h] = -0.2;
+    tX[o] = 0.6; tZ[o] = o ? 1.4 : -1.4; tP[o] = -0.6;
+    if (Math.random() < dt * 25){ const sd = h ? 1 : -1, rx = Math.cos(p.travel), rz = Math.sin(p.travel); emitSpray(p.x + rx * sd * 0.5, p.y + 0.1, -p.s + rz * sd * 0.5, 0, 1.5, 0, 2); }
+  }
+  else if (p.wobble > 0.25 && onSnow){
+    // sketchy: arms windmill to catch your balance
+    const w = Math.sin(clockT * 14) * p.wobble;
+    tX[0] = 0.6 + w * 0.8; tX[1] = 0.6 - w * 0.8; tZ[0] = -1.1; tZ[1] = 1.1; tP[0] = tP[1] = -0.6;
+  }
   else if (up && !finished){ tX[0] = tX[1] = 1.0; tZ[0] = -0.15; tZ[1] = 0.15; tP[0] = tP[1] = -2.1; }
   else {
     for (let i = 0; i < 2; i++) if (p.plant[i] > 0){
@@ -3015,6 +3187,7 @@ function step(dt){
   }
   ragdollPose(dt);
 }
+let sinkVis = 0;
 function approachAngle(cur, target, rate, dt){
   let d = ((target - cur) % 360 + 540) % 360 - 180;
   return target - d * Math.exp(-rate * dt);
@@ -4365,6 +4538,7 @@ document.getElementById('pmLocker').onclick = openLocker;
 document.getElementById('pmTweaks').onclick = openTweaks;
 document.getElementById('pmBook').onclick = openBook;
 document.getElementById('pmReplay').onclick = openReplay;
+{ const b = document.getElementById('pmSound'), lab = () => b.textContent = SFX.on ? '🔊 SOUND: ON' : '🔇 SOUND: OFF'; lab(); b.onclick = () => { SFX.toggle(); lab(); }; }
 document.getElementById('pmDrone').onclick = () => { if (paused) togglePause(); openDrone(); };
 document.getElementById('pmQuit').onclick = quitToMenu;
 addEventListener('keydown', e => {
@@ -4392,7 +4566,9 @@ function frame(now){
     if (lockerOpen) lockerCamera(clockT); else if (build) buildCamera(dt); else if (drone) droneCamera(dt); else updateCamera(state === 'menu' ? 1 : dt);
     updateChairs(clockT);
     updateSnow(dt, clockT);
-    updateSpray(dt);
+    updateSpray(dt); updatePuffs(dt);
+    try { SFX.update(state === 'play' && !paused && !replay ? {speed: p.speed, air: p.air, snow: !p.air && !p.grind && p.crash <= 0, edge: p.steerS, skid: p.skid || 0, brake: brakeVis > 0.5, powder: p.powder || 0,
+      grind: p.grind ? (p.grind.rail.type === 'box' ? 'box' : 'rail') : null} : {speed: 0}); } catch (e) {}
     for (let i = 0; i < buckets.length; i++){
       const b = buckets[i];
       if (b.wob > 0){ b.wob = Math.max(0, b.wob - dt * 1.5); if (b.mesh) b.mesh.rotation.z = Math.sin(clockT * 30) * 0.12 * b.wob; }
@@ -4487,7 +4663,7 @@ initAccount();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer){ composer.setSize(innerWidth, innerHeight); } });
 
 // expose for debugging in the console
-window.roseLine = {GFX, get composer(){ return composer; }, get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {GFX, SFX, powderAt: x => powderAt(x), get puffsAlive(){ let n = 0; for (let i = 0; i < PUFF; i++) if (puffLife[i] > 0) n++; return n; }, get composer(){ return composer; }, get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
