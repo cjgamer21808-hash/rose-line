@@ -496,6 +496,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 clearInterval(window.__ldFake);
 let ldPct = 14;
 const LOAD = (pct, msg) => new Promise(res => {
+  if (window.__ldFailed){ requestAnimationFrame(() => setTimeout(res, 0)); return; }
   ldPct = pct; document.getElementById('ldFill').style.width = pct + '%'; document.getElementById('ldPct').textContent = pct + '%';
   if (msg) document.getElementById('ldMsg').textContent = msg;
   requestAnimationFrame(() => setTimeout(res, 0));
