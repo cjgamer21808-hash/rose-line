@@ -213,10 +213,21 @@
   .bpHead h2{margin:0;font-size:24px;flex:1} .bpHead h2 small{font-size:13px;opacity:.65;font-weight:700;margin-left:6px}
   .bpCredits{font-size:20px;font-weight:900;color:#7ad7ff}
   .bpClose{background:#3ddc84;color:#0c1026;border:none;border-radius:999px;font-weight:900;padding:9px 18px;font-size:15px;cursor:pointer}
-  #shopBody, #passBody{overflow:auto;padding:14px 18px 20px;flex:1}
+  #shopBody, #passBody, #accountBody{overflow:auto;padding:14px 18px 20px;flex:1}
   #menu{overflow-y:auto;justify-content:flex-start;padding:16px 0 24px;box-sizing:border-box}
   #menu > :first-child{margin-top:auto} #menu > :last-child{margin-bottom:auto}
   #menu .mapBtn{padding:6px 12px;font-size:13px}
+  .acRow{align-items:center} .accountsOn .acBtn{display:inline-block} .acBtn{display:none;border-color:#3ddc84 !important}
+  #acChip{display:none;font-size:12px;font-weight:800;color:#9ff0c4;margin-left:8px} #acChip.show{display:inline}
+  .bigPanel.small{max-width:520px;inset:6% 4% auto 4%;max-height:88%}
+  .acBox{display:flex;flex-direction:column;gap:10px} .acBox h3{margin:0} .acBox p{margin:0;font-size:14px;line-height:1.5}
+  .acBox input{font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;outline:none}
+  .acBox input:focus{border-color:#ffd36b}
+  .acIntro{opacity:.8} .acSmall{font-size:12px !important;opacity:.65} .acEmail{font-size:18px !important;font-weight:900;color:#3ddc84}
+  .acMsg{background:rgba(255,211,107,.14);border-radius:10px;padding:9px 12px;font-weight:700}
+  .acLink{background:none;border:none;color:#7ad7ff;text-decoration:underline;cursor:pointer;font-size:13px;align-self:center}
+  .acChoice{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:12px;text-align:left;font-size:16px;cursor:pointer}
+  .acChoice:hover{border-color:#ffd36b} .acChoice small{display:block;font-size:12px;opacity:.75;margin-top:3px}
   .pkNote{background:rgba(61,220,132,.14);border:2px solid rgba(61,220,132,.5);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
   .pkNew{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
   .pkB{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;text-align:left;font-weight:900;font-size:15px;cursor:pointer}
@@ -320,6 +331,7 @@
     <div class="pmRow pmCtrl"><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
     <div class="pmLbl">MORE</div>
     <div class="pmRow"><button class="pmB" id="pmLocker">👕 LOCKER (SKINS)</button><button class="pmB" id="pmTweaks">⚙ TWEAK MENU</button><button class="pmB" id="pmBook">📖 TRICK BOOK</button></div>
+    <div class="pmRow acRow"><button class="pmB acBtn" id="pmAccount"><span id="pmAccountTxt">👤 SIGN IN / SIGN UP</span></button></div>
     <div class="pmRow"><button class="pmB pmEcon" id="pmPass">🎟 SEASON PASS · <span id="pmPassTxt"></span></button><button class="pmB pmEcon" id="pmShop">🛒 SHOP · <span id="pmShopTxt"></span></button></div>
     <div class="pmRow"><button class="pmB pmBuild" id="pmBuild">🛠 CREATIVE MODE: BUILD YOUR PARK</button></div>
     <div class="pmRow"><button class="pmB" id="pmReplay">🎬 REPLAY</button><button class="pmB" id="pmDrone">🛸 DRONE SPAWN</button><button class="pmB" id="pmQuit">⌂ MAIN MENU</button></div>
@@ -344,6 +356,7 @@
 </div>
 <div id="shop" class="bigPanel"><div class="bpHead"><h2>🛒 Shop</h2><span id="shopCredits" class="bpCredits"></span><button class="bpClose" id="shopClose">DONE ✓</button></div><div id="shopBody"></div></div>
 <div id="pass" class="bigPanel"><div class="bpHead"><h2>🎟 Season Pass <small>Season 1 · First Tracks</small></h2><button class="bpClose" id="passClose">DONE ✓</button></div><div id="passBody"></div></div>
+<div id="account" class="bigPanel small"><div class="bpHead"><h2>👤 Account</h2><button class="bpClose" id="accountClose">DONE ✓</button></div><div id="accountBody"></div></div>
 <div id="parks" class="bigPanel"><div class="bpHead"><h2>🛠 My Parks</h2><button class="bpClose" id="parksClose">DONE ✓</button></div><div id="parksBody"></div></div>
 <div id="tweaks">
   <div class="lockHead"><h2>Tweak Menu</h2><button id="tweaksClose">DONE ✓</button></div>
@@ -435,6 +448,7 @@
   <div class="ridePick ctrlPick"><span class="ctrlLbl">CONTROLS</span><button class="ctrlBtn" data-ctrl="jibbers">🎮 JIBBERS</button><button class="ctrlBtn" data-ctrl="classic">CLASSIC</button></div>
   <div class="ridePick"><button class="rideBtn" data-ride="ski">⛷ SKIS</button><button class="rideBtn" data-ride="board">🏂 SNOWBOARD</button><button class="rideBtn" data-ride="scooter">🛴 SNOW SCOOTER</button></div>
   <button class="btn" id="startBtn">DROP IN</button>
+  <div class="ridePick acRow"><button class="linkBtn acBtn" id="accountBtn"><span id="accountBtnTxt">👤 SIGN IN / SIGN UP</span></button><span id="acChip"></span></div>
   <div class="ridePick"><button class="linkBtn econBtn" id="passBtn">🎟 SEASON PASS · <span id="passBtnTxt"></span></button><button class="linkBtn econBtn" id="shopBtn">🛒 SHOP · <span id="shopBtnTxt"></span></button></div>
   <button class="linkBtn" id="buildBtn">🛠 CREATIVE MODE: BUILD YOUR OWN PARK</button>
   <button class="linkBtn" id="tweaksBtn">⚙ TWEAK MENU: PHYSICS PRESETS</button>
@@ -1033,7 +1047,8 @@ Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, near:1
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
 
-const lam = (color, extra={}) => PBR ? new THREE.MeshStandardMaterial({color, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, ...extra}) : new THREE.MeshLambertMaterial({color, ...extra});
+const lam = (color, extra={}) => { if (PBR) return new THREE.MeshStandardMaterial({color, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, ...extra});
+  const {roughness, metalness, envMapIntensity, ...rest} = extra; return new THREE.MeshLambertMaterial({color, ...rest}); };
 // sky reflections and soft ambient light from the sky dome itself
 if (PBR){
   const envScene = new THREE.Scene();
@@ -2076,7 +2091,7 @@ const pmButtons = () => [...document.querySelectorAll('#pauseMenu button')].filt
 function pmMark(){ pmButtons().forEach((b, i) => b.classList.toggle('padFocus', i === pmFocus)); }
 function pmMove(d){ const list = pmButtons(); if (!list.length) return; pmFocus = pmFocus < 0 ? 0 : (pmFocus + d + list.length) % list.length; pmMark(); }
 const panelOpen = () => document.body.classList.contains('panelOpen');
-function closePanels(){ for (const id of ['shop', 'pass', 'parks']) if (document.getElementById(id).classList.contains('show')) closePanel(id); if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
+function closePanels(){ for (const id of ['shop', 'pass', 'parks', 'account']) if (document.getElementById(id).classList.contains('show')) closePanel(id); if (lockerOpen) closeLocker(); if (tweaksOpen()) closeTweaks(); if (document.getElementById('book').classList.contains('show')) closeBook(); }
 function quitToMenu(){
   if (paused) togglePause();
   document.body.classList.remove('paused', 'playing');
@@ -3488,6 +3503,162 @@ function renderParks(){
   });
 }
 function openParks(fromBuild){ parksFromBuild = !!fromBuild; openPanel('parks', renderParks); }
+// ======================= ACCOUNTS AND CLOUD SAVES (Supabase) =======================
+// Sign up with an email and password; your whole save (credits, pass, gear, challenges, parks, settings) follows you to any device.
+let SB_URL = '', SB_KEY = '';
+if (window.__sbMock){ SB_URL = 'mock'; SB_KEY = 'mock'; }   // test hook only                               // filled in once the Supabase project exists
+const SYNC_SKIP = new Set(['roseline_gfx', 'roseline_map']);  // per-device settings that stay on each device
+let sb = null, sbUser = null, pushTimer = null, lastPushOk = 0, applyingCloud = false;
+const syncKeys = () => Object.keys(localStorage).filter(k => k.startsWith('roseline_') && !SYNC_SKIP.has(k));
+function localSave(){ const d = {}; for (const k of syncKeys()) d[k] = localStorage.getItem(k); return d; }
+function progressOf(d){
+  // how much has been played on a save, to compare two saves
+  let xp = 0, ch = 0, owned = 0, parks = 0;
+  try { const e = JSON.parse(d.roseline_econ || 'null'); if (e){ xp = e.xp || 0; owned = (e.owned || []).length; } } catch (e) {}
+  try { ch = JSON.parse(d.roseline_challenges || '[]').length; } catch (e) {}
+  try { parks = JSON.parse(d.roseline_parks || '[]').length; } catch (e) {}
+  return {xp, ch, owned, parks, score: xp + ch * 2000 + owned * 500 + parks * 300, tier: Math.floor(xp / 6000)};
+}
+// every change to the save gets pushed to the cloud a few seconds later
+{
+  const P = Storage.prototype, set = P.setItem, del = P.removeItem;
+  P.setItem = function(k, v){ set.call(this, k, v); if (this === localStorage && String(k).startsWith('roseline_') && !SYNC_SKIP.has(k)) markDirty(); };
+  P.removeItem = function(k){ del.call(this, k); if (this === localStorage && String(k).startsWith('roseline_') && !SYNC_SKIP.has(k)) markDirty(); };
+}
+function markDirty(){
+  if (!sbUser || applyingCloud) return;
+  try { sessionStorage.setItem('rl_dirty', '1'); } catch (e) {}
+  clearTimeout(pushTimer); pushTimer = setTimeout(pushCloud, 4000); updateAccountUI('saving');
+}
+async function pushCloud(){
+  if (!sb || !sbUser) return false;
+  clearTimeout(pushTimer);
+  const {error} = await sb.from('saves').upsert({user_id: sbUser.id, data: localSave(), updated_at: new Date().toISOString()});
+  if (error){ updateAccountUI('error'); return false; }
+  lastPushOk = Date.now();
+  try { sessionStorage.removeItem('rl_dirty'); localStorage.setItem('rl_synced_' + sbUser.id, new Date().toISOString()); } catch (e) {}
+  updateAccountUI('saved'); return true;
+}
+function applyCloud(d){
+  applyingCloud = true;
+  for (const k of syncKeys()) if (!(k in d)) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(d)) if (typeof v === 'string' && k.startsWith('roseline_')) localStorage.setItem(k, v);
+  applyingCloud = false;
+  try { localStorage.setItem('rl_synced_' + sbUser.id, new Date().toISOString()); sessionStorage.setItem('roseline_skipSplash', '1'); } catch (e) {}
+  location.reload();   // rebuild the game from the loaded save
+}
+// after logging in (or opening the game while logged in): bring this device and the cloud together
+async function reconcile(fresh){
+  const {data: row, error} = await sb.from('saves').select('data, updated_at').eq('user_id', sbUser.id).maybeSingle();
+  if (error){ updateAccountUI('error'); return; }
+  const local = localSave(), lp = progressOf(local);
+  if (!row){ await pushCloud(); if (fresh) toast('☁ Account ready. Your progress is saved to the cloud!', 2.5); return; }
+  const cp = progressOf(row.data || {}), synced = localStorage.getItem('rl_synced_' + sbUser.id);
+  if (!fresh){
+    // same player coming back: take the cloud save if another device saved since this one last synced
+    if (!synced || new Date(row.updated_at) > new Date(synced)){
+      if (sessionStorage.getItem('rl_dirty') && lp.score > cp.score) await pushCloud(); else applyCloud(row.data || {});
+    } else if (sessionStorage.getItem('rl_dirty')) await pushCloud();
+    updateAccountUI('saved'); return;
+  }
+  // just logged in: if this device has its own progress that differs, let the player choose
+  if (lp.score === 0 || JSON.stringify(local) === JSON.stringify(row.data)){ applyCloud(row.data || {}); return; }
+  if (cp.score === 0){ await pushCloud(); toast('☁ This device\'s progress is now saved to your account', 2.5); return; }
+  showChoice(lp, cp, row.data);
+  return 'choice';
+}
+function showChoice(lp, cp, cloudData){
+  const fmt = p => `Pass tier <b>${p.tier}</b> · ${p.ch} challenges · ${p.owned} items · ${p.parks} parks`;
+  document.getElementById('accountBody').innerHTML = `<div class="acBox"><h3>Two saves found</h3><p>This device has progress, and so does your account. Which one do you want to keep?</p>
+    <button class="acChoice" id="acUseCloud">☁ <b>Use my account's save</b><small>${fmt(cp)}</small></button>
+    <button class="acChoice" id="acUseLocal">📱 <b>Use this device's save</b><small>${fmt(lp)} · replaces the save in your account</small></button></div>`;
+  document.getElementById('acUseCloud').onclick = () => applyCloud(cloudData);
+  document.getElementById('acUseLocal').onclick = async () => { await pushCloud(); toast('☁ Saved this device\'s progress to your account', 2.2); renderAccount(); };
+}
+async function initAccount(){
+  if (!SB_URL || !SB_KEY) return;
+  try {
+    const {createClient} = window.__sbMock || await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+    sb = createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  } catch (e) { console.warn('Accounts unavailable', e); return; }
+  document.body.classList.add('accountsOn');
+  sb.auth.onAuthStateChange((ev, session) => {
+    sbUser = session ? session.user : null;
+    if (ev === 'PASSWORD_RECOVERY'){ acMode = 'newpass'; openAccount(); }
+    updateAccountUI();
+  });
+  const {data} = await sb.auth.getSession();
+  sbUser = data.session ? data.session.user : null;
+  updateAccountUI();
+  if (sbUser && !location.hash.includes('type=recovery')) reconcile(false);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sbUser && sessionStorage.getItem('rl_dirty')) pushCloud(); });
+}
+// ---------- the Account panel ----------
+let acMode = 'login', acMsg = '';
+function updateAccountUI(status){
+  const chip = document.getElementById('acChip'), tx = sbUser ? '👤 ' + sbUser.email.split('@')[0] : '👤 SIGN IN / SIGN UP';
+  for (const id of ['accountBtnTxt', 'pmAccountTxt']){ const el = document.getElementById(id); if (el) el.textContent = tx; }
+  if (chip){
+    chip.classList.toggle('show', !!sbUser);
+    if (sbUser) chip.textContent = status === 'saving' ? '☁ Saving…' : status === 'error' ? '⚠ Cloud save failed, will retry' : '☁ Saved to ' + sbUser.email;
+  }
+  if (status === 'error'){ clearTimeout(pushTimer); pushTimer = setTimeout(pushCloud, 20000); }
+}
+function renderAccount(){
+  const body = document.getElementById('accountBody'), esc = t => String(t).replace(/[<>&"]/g, '');
+  if (sbUser && acMode !== 'newpass'){
+    const synced = localStorage.getItem('rl_synced_' + sbUser.id), p = progressOf(localSave());
+    body.innerHTML = `<div class="acBox"><h3>Signed in</h3><p class="acEmail">${esc(sbUser.email)}</p>
+      <p>Your progress saves to the cloud automatically. Log in with this email on any phone, tablet or computer to keep playing.</p>
+      <p class="acSmall">Pass tier ${p.tier} · ${p.ch} challenges · ${p.owned} items · ${p.parks} parks${synced ? ` · last saved ${new Date(synced).toLocaleString()}` : ''}</p>
+      <div class="pmRow"><button class="pmB" id="acSaveNow">☁ SAVE NOW</button><button class="pmB" id="acLogout">LOG OUT</button></div>
+      <p class="acSmall">Logging out keeps your progress in your account. This device keeps a copy too.</p></div>`;
+    document.getElementById('acSaveNow').onclick = async () => { const ok = await pushCloud(); toast(ok ? '☁ Saved!' : '⚠ Could not reach the cloud. Try again in a moment.', 1.8); renderAccount(); };
+    document.getElementById('acLogout').onclick = async () => { if (sessionStorage.getItem('rl_dirty')) await pushCloud(); await sb.auth.signOut(); sbUser = null; acMode = 'login'; toast('Logged out', 1.4); renderAccount(); updateAccountUI(); };
+    return;
+  }
+  const tabs = acMode === 'newpass' ? '' : `<div class="shTabs"><button class="shTab${acMode === 'login' ? ' on' : ''}" data-ac="login">LOG IN</button><button class="shTab${acMode === 'signup' ? ' on' : ''}" data-ac="signup">CREATE ACCOUNT</button></div>`;
+  const form = acMode === 'newpass'
+    ? `<h3>Choose a new password</h3><input id="acPass" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"><button class="pmBig" id="acGo">SAVE NEW PASSWORD</button>`
+    : acMode === 'forgot'
+    ? `<h3>Reset your password</h3><p>We'll email you a link to choose a new one.</p><input id="acEmail" type="email" placeholder="Email" autocomplete="email"><button class="pmBig" id="acGo">SEND RESET LINK</button><button class="acLink" data-ac="login">Back to log in</button>`
+    : `<input id="acEmail" type="email" placeholder="Email" autocomplete="email"><input id="acPass" type="password" placeholder="Password${acMode === 'signup' ? ' (8+ characters)' : ''}" autocomplete="${acMode === 'signup' ? 'new-password' : 'current-password'}">` +
+      (acMode === 'signup' ? `<input id="acPass2" type="password" placeholder="Type the password again" autocomplete="new-password"><p class="acSmall">Kids: ask a parent to make the account with their email.</p>` : '') +
+      `<button class="pmBig" id="acGo">${acMode === 'signup' ? 'CREATE ACCOUNT' : 'LOG IN'}</button>` + (acMode === 'login' ? `<button class="acLink" data-ac="forgot">Forgot password?</button>` : '');
+  body.innerHTML = `<div class="acBox">${tabs}<p class="acIntro">${acMode === 'signup' ? 'Make a free account to save all your progress and play on any device.' : acMode === 'login' ? 'Log in to load your progress on this device.' : ''}</p>${form}${acMsg ? `<p class="acMsg">${acMsg}</p>` : ''}</div>`;
+  acMsg = '';
+  body.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { acMode = b.dataset.ac; renderAccount(); });
+  const go = document.getElementById('acGo'), val = id => (document.getElementById(id) || {}).value || '';
+  body.querySelectorAll('input').forEach(i => i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go.click(); });
+  go.onclick = async () => {
+    const email = val('acEmail').trim(), pass = val('acPass');
+    const say = m => { acMsg = m; renderAccount(); if (email && document.getElementById('acEmail')) document.getElementById('acEmail').value = email; };
+    go.disabled = true; go.textContent = 'ONE MOMENT…';
+    if (acMode === 'newpass'){
+      if (pass.length < 8) return say('Passwords need at least 8 characters.');
+      const {error} = await sb.auth.updateUser({password: pass});
+      if (error) return say('⚠ ' + error.message);
+      acMode = 'login'; history.replaceState(null, '', location.pathname); toast('Password changed!', 1.8); renderAccount(); return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) return say('Please type a real email address.');
+    if (acMode === 'forgot'){
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+      acMode = 'login'; return say(error ? '⚠ ' + error.message : '📧 Check your email for a link to reset your password.');
+    }
+    if (pass.length < 8) return say('Passwords need at least 8 characters.');
+    if (acMode === 'signup'){
+      if (pass !== val('acPass2')) return say('The two passwords don\'t match.');
+      const {data, error} = await sb.auth.signUp({email, password: pass, options: {emailRedirectTo: location.origin + location.pathname}});
+      if (error) return say('⚠ ' + error.message);
+      if (!data.session){ acMode = 'login'; return say('📧 Almost done! Open the email we just sent to confirm your account, then log in here.'); }
+      sbUser = data.user; updateAccountUI(); if (await reconcile(true) !== 'choice') renderAccount(); return;
+    }
+    const {data, error} = await sb.auth.signInWithPassword({email, password: pass});
+    if (error) return say(/confirm/i.test(error.message) ? '📧 Please confirm your email first (check your inbox), then log in.' : '⚠ That email and password don\'t match. Try again.');
+    sbUser = data.user; updateAccountUI(); if (await reconcile(true) !== 'choice' && document.getElementById('account').classList.contains('show')) renderAccount();
+  };
+}
+const openAccount = () => { if (!sb){ toast('Accounts are being set up. Check back soon!', 2); return; } openPanel('account', renderAccount); };
 const isLocked = item => item.unlock && doneChallenges.size < item.unlock;
 const lockedFor = (key, it) => isLocked(it) || !owns(KEY_SLOT[key], it.id);
 const lockText = (key, it) => isLocked(it) ? '🔒 ' + it.unlock : lockLabel(KEY_SLOT[key], it.id);
@@ -3833,6 +4004,7 @@ document.getElementById('tweaksBtn').onclick = openTweaks;
 document.getElementById('tweaksClose').onclick = closeTweaks;
 document.getElementById('tweaks').addEventListener('keydown', e => e.stopPropagation());
 addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.code === 'F4'){ e.preventDefault(); e.stopImmediatePropagation(); tweaksOpen() ? closeTweaks() : openTweaks(); return; }
   if (build) return;
   if (e.repeat) return;
@@ -4093,12 +4265,14 @@ document.getElementById('pmBuild').onclick = openBuild;
 document.getElementById('shopBtn').onclick = openShop; document.getElementById('passBtn').onclick = openPass;
 document.getElementById('pmShop').onclick = openShop; document.getElementById('pmPass').onclick = openPass;
 document.getElementById('parksClose').onclick = () => closePanel('parks');
+document.getElementById('accountClose').onclick = () => closePanel('account');
+document.getElementById('accountBtn').onclick = openAccount; document.getElementById('pmAccount').onclick = openAccount;
 try { if (sessionStorage.getItem('roseline_openBuild') && PARK){ sessionStorage.removeItem('roseline_openBuild'); setTimeout(() => openBuild(), 400); } } catch (e) {}
 document.getElementById('shopClose').onclick = () => closePanel('shop'); document.getElementById('passClose').onclick = () => closePanel('pass');
 updateEconUI();
 document.getElementById('buildBtn').onclick = () => { openBuild(); };
 addEventListener('keydown', e => {
-  if (!build) return;
+  if (!build || (e.target && e.target.tagName === 'INPUT')) return;
   e.stopImmediatePropagation(); keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -4242,6 +4416,7 @@ await LOAD(100, 'Ready!');
   }
 }
 requestAnimationFrame(frame);
+initAccount();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer){ composer.setSize(innerWidth, innerHeight); } });
 
 // expose for debugging in the console
