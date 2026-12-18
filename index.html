@@ -2398,17 +2398,44 @@ function renderBook(){
   document.getElementById('menuCh').textContent = `${doneChallenges.size}/${CHALLENGES.length} challenges done`;
 }
 
+// how long until we touch down again, if nothing changes (follows the real terrain, jump landings included)
+function predictLandT(){
+  let x = p.x, s = p.s, y = p.y, vy = p.vy, t = 0;
+  const vx = Math.sin(p.travel) * p.speed, vs = Math.cos(p.travel) * p.speed, h = 0.02;
+  while (t < 4){ x += vx * h; s += vs * h; vy -= G * h; y += vy * h; t += h; if (vy < 0 && y <= groundH(x, s) + 0.02) break; }
+  return Math.max(0.25, t);
+}
+// committing to a trick, like a real rider does at the lip: how hard you lean picks the flip, how far you wind picks the spin.
+// The rotation is then sized for this jump's airtime so it can finish clean, within what a body can actually do.
+function commitRotation(){
+  const T = predictLandT(); p.tLand = T; p.tLandAt = 0;
+  const fw = Math.abs(p.fwindAtLip || 0), A = Math.abs(p.Lf) * T / 360;
+  if (fw < 0.2 && A < 0.6) p.Lf *= 0.15;                         // a little lean is just a straight air
+  else if (p.Lf !== 0){
+    let n = Math.max(1, Math.round(A));                            // lean harder or catch more air for a double
+    while (n > 1 && n * 360 / T > Math.abs(p.Lf) * 1.7) n--;       // can't spin a body faster than a full tuck allows
+    const need = n * 360 / T;
+    p.Lf = Math.sign(p.Lf) * Math.min(need, Math.abs(p.Lf) * 1.7);
+  }
+  p.flipTarget = Math.sign(p.Lf) * Math.round(Math.abs(p.Lf) * T / 360) * 360;
+  const wA = Math.abs(p.L) * T / 180;
+  if (p.L !== 0 && !p.fromButter){
+    let m = Math.round(wA);
+    if (m === 0) p.L = 0;                                          // a stray carve doesn't twist you into a crash
+    else p.L = Math.sign(p.L) * m * 180 / T;
+  }
+  p.L0 = Math.abs(p.L);
+}
 function takeoff(){
   p.air = true; p.airTime = 0; p.spin = 0; p.flip = 0; p.grabName = null; p.grabTime = 0;
   // the spin and flip you wound up on the snow are now locked in (angular momentum)
   p.L = -(p.wind * SPIN_SET) - p.steerS * 100;
-  p.Lf = p.fwind * FLIP_SET;
+  p.Lf = p.fwind * FLIP_SET; p.fwindAtLip = p.fwind;
   p.airL = 0; p.airLf = 0; p.I = 1;
   p.wind = 0; p.fwind = 0;
   p.spinV = p.L; p.flipV = p.Lf; p.omega = 0;
   p.kick = lipNear(0.6, 1.8); p.fromKicker = !!p.kick;
-  // takeoff stabilizer off: like a real lip, rolling off or popping late kicks you onto your back
-  if (!TW.stab && p.fromKicker) p.Lf -= (p.popping ? (p.perfectPop ? 15 : 45) : 85) * (0.7 + 0.3 * TW.stiff);
+  const lipKick = !TW.stab && p.fromKicker ? (p.popping ? (p.perfectPop ? 15 : 45) : 85) * (0.7 + 0.3 * TW.stiff) : 0;
   p.popping = false;
   p.grabSeq = []; p.railOut = null; p.fromButter = null; p.shiftyT = 0;
   p.sc = {bar: 0, whip: 0, hold: {}, now: {}};   // scooter tricks this air
@@ -2418,6 +2445,8 @@ function takeoff(){
   }
   if (!p.fromKicker && !p.popT) p.perfectPop = false;
   p.takeoffSwitch = p.switch; p.flipLock = isUp() || isDown(); p.railBlocked = null;
+  commitRotation();
+  p.Lf -= lipKick;   // takeoff stabilizer off: like a real lip, rolling off or popping late kicks you onto your back
 }
 
 function land(gh){
@@ -2652,7 +2681,7 @@ function step(dt){
   // loading for the pop: crouch deeper, and wind up the spin / set the flip you want
   if (p.loading && !p.air){
     p.load = Math.min(p.loadCap ?? 1, p.load + dt / 0.45);
-    if (JIB()) p.fwind += (pitch - p.fwind) * (1 - Math.exp(-8 * dt));   // left stick up / down at the lip sets the flip
+    if (JIB()) p.fwind += (pitch - p.fwind) * (1 - Math.exp(-16 * dt));   // left stick up / down at the lip sets the flip
     else {
       p.wind = THREE.MathUtils.clamp(p.wind + steer * dt * 2.2, -1, 1);
       p.fwind = THREE.MathUtils.clamp(p.fwind + pitch * dt * 2.2, -1, 1);
@@ -2692,7 +2721,31 @@ function step(dt){
     const tuckAir = ctl && p.airTime > 0.08 && ((RIDE === 'scooter' ? grabsHeld().includes('Blunt') : grabKey()) || (JIB() && popHeld()));
     // shifty: twist the skis one way and the shoulders the other (sticks pushed opposite ways)
     if (JIB() && ctl && RIDE !== 'scooter' && steer * ux < -0.25 && Math.abs(steer) > 0.5 && Math.abs(ux) > 0.5) p.shiftyT = (p.shiftyT || 0) + dt;
-    p.I += ((tuckAir ? (RIDE === 'scooter' ? 0.7 : 0.6) : 1) - p.I) * (1 - Math.exp(-10 * dt));
+    // spotting: a rider sees the landing coming and tucks (rotate faster) or opens up (slower) to finish upright.
+    // How much you can change is limited by your body: Landing forgiveness in the Tweak Menu widens or narrows it.
+    p.tLandAt = (p.tLandAt || 0) + dt;
+    if (p.tLandAt > 0.06){ p.tLand = predictLandT(); p.tLandAt = 0; }
+    const Trem = Math.max(0.05, (p.tLand || 0.5) - p.tLandAt), fg = TW.landing;
+    const Imin = tuckAir ? 0.55 : 1 - 0.42 * fg, Imax = tuckAir ? 1.15 : 1 + 0.75 * fg, Inat = tuckAir ? (RIDE === 'scooter' ? 0.7 : 0.6) : 1;
+    let Iwant = Inat;
+    if (ctl && Trem > 0.12){
+      const flipping = Math.abs(p.Lf) > 40;
+      const rot = flipping ? p.flip : p.spin, Lr = flipping ? p.Lf : p.L, step = flipping ? 360 : 180;
+      if (Math.abs(Lr) > 30){
+        const proj = rot + (Lr / Inat) * Trem;                    // where we'd end up rotating naturally
+        let target = Math.round(proj / step) * step;
+        if (Math.sign(target - rot) !== Math.sign(Lr) && Math.abs(target - rot) > 1) target = rot;   // never spin backwards
+        const left = target - rot;
+        Iwant = Math.abs(left) < 2 ? Imax : THREE.MathUtils.clamp(Lr * Trem / left, Imin, Imax);
+      }
+      // in a cork, the flip sets the body shape; the arms steer the spin onto a clean 180
+      if (flipping && Math.abs(p.L) > 30){
+        const projS = p.spin + (p.L / Iwant) * Trem, tS = Math.round(projS / 180) * 180;
+        const wantL = (tS - p.spin) / Trem * Iwant, lim = Math.max(60, p.L0 * 0.35);
+        p.L += THREE.MathUtils.clamp(wantL - p.L, -lim * dt * 3, lim * dt * 3);
+      }
+    }
+    p.I += (Iwant - p.I) * (1 - Math.exp(-8 * dt));
     if (RIDE === 'scooter' && p.sc){
       // scooter tricks: barspins and tailwhips finish the turn once you throw them; the rest last as long as you hold them
       const held = ctl && p.airTime > 0.06 ? grabsHeld() : [], st = p.sc;
@@ -4324,6 +4377,7 @@ let clockT = 0, lastT = performance.now();
 resetRun();
 function frame(now){
   const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+  if (window.__hold){ requestAnimationFrame(frame); return; }   // test hook: freeze the loop so a test can step the physics itself
   pollPad();
   if (replay){ updateReplay(dt); sky.material.uniforms.time.value = clockT; renderFrame(); requestAnimationFrame(frame); return; }
   if (!paused){
