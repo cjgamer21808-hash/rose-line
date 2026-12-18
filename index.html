@@ -3505,7 +3505,8 @@ function renderParks(){
 function openParks(fromBuild){ parksFromBuild = !!fromBuild; openPanel('parks', renderParks); }
 // ======================= ACCOUNTS AND CLOUD SAVES (Supabase) =======================
 // Sign up with an email and password; your whole save (credits, pass, gear, challenges, parks, settings) follows you to any device.
-let SB_URL = '', SB_KEY = '';
+// public connection details (safe to publish: the database's row-level security only lets each player touch their own save)
+let SB_URL = 'https://rwnjkpxwbokkbnyimkvc.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3bmprcHh3Ym9ra2JueWlta3ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjIxOTUsImV4cCI6MjExMzEzODE5NX0.xnvZ2Gc9N4xLa6k_KndqmAahJiMYuK2Iia0Spd-2C4I';
 if (window.__sbMock){ SB_URL = 'mock'; SB_KEY = 'mock'; }   // test hook only                               // filled in once the Supabase project exists
 const SYNC_SKIP = new Set(['roseline_gfx', 'roseline_map']);  // per-device settings that stay on each device
 let sb = null, sbUser = null, pushTimer = null, lastPushOk = 0, applyingCloud = false;
