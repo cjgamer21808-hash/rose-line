@@ -201,6 +201,9 @@
   .bdGroup{display:flex;gap:5px;align-items:center;flex-wrap:wrap} .bdLbl{font-size:11px;font-weight:900;opacity:.6;letter-spacing:1px;text-transform:uppercase;margin-right:2px}
   .bdB{background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer}
   .bdB.on{background:#ffd36b;color:#0c1026;border-color:#ffd36b} .bdB.go{background:#3ddc84;color:#0c1026;border-color:#3ddc84} .bdB.ride{background:#ff4f8a;border-color:#ff4f8a}
+  .bdS{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:700}
+  .bdS.sel{border-color:#ffd36b} .bdS b{color:#ffd36b;min-width:46px;text-align:right} .bdS input{width:110px;accent-color:#ffd36b}
+  #buildHud .hint{color:#9fd0ff;font-weight:700} .bdTog{padding:3px 10px}
   .bdRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;align-items:center} .bdRow.small{font-size:11px;opacity:.7;margin-top:6px}
   .bdLink{background:none;border:none;color:#ff9aa5;text-decoration:underline;cursor:pointer;font-size:11px}
   .pmBuild{background:#3ddc84 !important;color:#0c1026 !important;border-color:#3ddc84 !important;width:100%}
@@ -341,10 +344,11 @@
 </div>
 <div id="droneHud"></div>
 <div id="buildHud"><b>🛠 CREATIVE MODE</b> · <span id="bdPiece"></span> · <span id="bdStatus"></span><br>
-  <small>Move: WASD / left stick / tap the snow · <b>Enter</b> / <b>A</b> build · <b>X</b> delete · <b>Z</b> / <b>Y</b> undo · <b>Q E</b> / <b>LB RB</b> pick · <b>[ ]</b> length · <b>− =</b> / wheel zoom · <b>R</b> / <b>Start</b> ride from here · <b>Esc</b> / <b>B</b> done</small></div>
+  <small>Move: WASD / left stick / tap the snow · <b>Enter</b> / <b>A</b> build · <b>X</b> delete · <b>Z</b> / <b>Y</b> undo · <b>Q E</b> / <b>LB RB</b> pick · <b>, .</b> / <b>D-pad ↑↓</b> choose a setting · <b>[ ]</b> / <b>D-pad ← →</b> change it · <b>− =</b> / wheel / right stick zoom · <b>R</b> / <b>Start</b> ride from here · <b>Esc</b> / <b>B</b> done</small></div>
 <div id="buildBar">
   <div id="bdPieces"></div>
-  <div class="bdRow"><span id="bdLen"><button class="bdB" id="bdShorter">− shorter</button><button class="bdB" id="bdLonger">+ longer</button></span>
+  <div class="bdRow" id="bdCustom"></div>
+  <div class="bdRow">
     <button class="bdB go" id="bdPlace">✔ BUILD HERE</button><button class="bdB" id="bdDelete">🗑 DELETE</button><button class="bdB" id="bdUndo">↶ UNDO</button>
     <button class="bdB ride" id="bdRide">⛷ RIDE FROM HERE</button><button class="bdB" id="bdExit">DONE</button></div>
   <div class="bdRow small"><span id="bdCount"></span> · saved automatically for this map · <button class="bdLink" id="bdReset">reset this map</button></div>
@@ -551,13 +555,16 @@ const rails = [];
 // Land on the steep part and it's smooth. Come up short on the deck or overshoot into the bottom and it hurts.
 const lipAngle = h => 0.30 + h * 0.03;   // how much steeper than the slope the lip kicks you up: bigger jumps kick steeper
 const sstep = t => t * t * (3 - 2 * t);
-function addKicker(cx, sLip, h, len, w, feeder=false, push=true){
-  if (!feeder) len = Math.max(len, h * Math.PI / (2 * lipAngle(h)));
+// o (optional, from creative mode): lip = lip angle in degrees off the snow, deck = table length, land = landing length, gap = no table
+function addKicker(cx, sLip, h, len, w, feeder=false, push=true, o={}){
+  const kick = o.lip != null ? Math.tan(THREE.MathUtils.clamp(o.lip, 3, 70) * Math.PI / 180) : lipAngle(h);
+  if (!feeder) len = Math.max(len, h * Math.PI / (2 * kick));
   const k = {cx, s0:sLip-len, s1:sLip, len, w, h, feeder};
   if (!feeder){
     k.hd = h * 0.9;                    // deck sits just below the lip
-    k.sD = sLip + 8 + h * 2.5;         // knuckle (end of the deck)
-    k.sL = k.sD + 28 + h * 5.5;           // bottom of the steep landing
+    k.gap = !!o.gap; k.gd = 1.2 + h * 0.12;   // a gap jump has a hole where the table would be
+    k.sD = sLip + (o.deck != null ? Math.max(3, o.deck) : 8 + h * 2.5);   // knuckle (end of the deck)
+    k.sL = k.sD + (o.land != null ? Math.max(10, o.land) : 28 + h * 5.5);   // bottom of the steep landing
     k.hb = 0.5 + h * 0.45;                    // how deep the landing is dug below the slope
     k.sE = k.sL + 22;                  // end of the runout
     k.lw = w + 1.5;                    // landings are wider than takeoffs
@@ -571,6 +578,7 @@ function addKicker(cx, sLip, h, len, w, feeder=false, push=true){
 function addRail(cx, s0, s1){ addJib('rail', cx, s0, s1); }
 function jumpProfile(k, s){   // the whole jump shape after the lip, relative to the original slope
   if (s <= k.s1 || s >= k.sE) return 0;
+  if (k.gap && s < k.sD) return -k.gd;   // the gap: clear it or fall in
   if (s <= k.sD){
     const r = (s - k.s1) / 2.5;   // the lip rolls over smoothly onto the deck, no step
     return r < 1 ? k.hd + (k.h - k.hd) * (1 - sstep(r)) : k.hd;
@@ -581,7 +589,7 @@ function jumpProfile(k, s){   // the whole jump shape after the lip, relative to
 function digAt(x, s){         // the dug-out part of every landing, blended smoothly into the hill at the sides
   let d = 0;
   for (const k of kickers){
-    if (k.feeder || s <= k.sZ || s >= k.sE) continue;
+    if (k.feeder || s >= k.sE || (s <= k.sZ && !(k.gap && s > k.s1 && s < k.sD))) continue;
     const ax = Math.abs(x - k.cx);
     if (ax >= k.lw + 8) continue;
     const f = ax <= k.lw ? 1 : 1 - sstep((ax - k.lw) / 8);
@@ -603,13 +611,13 @@ const JIB_TYPES = {
   pipe:    {name: 'Pipe',         catchW: 1.5, feederW: 1.4},
   barrels: {name: 'Barrels',      catchW: 1.45, feederW: 1.4},
 };
-function addJib(type, cx, s0, s1){
-  const j = makeJib(type, cx, s0, s1);
+function addJib(type, cx, s0, s1, hgt){
+  const j = makeJib(type, cx, s0, s1, hgt);
   rails.push(j); kickers.push(j.feeder);
   return j;
 }
-function makeJib(type, cx, s0, s1){
-  const T = JIB_TYPES[type], Ln = s1 - s0;
+function makeJib(type, cx, s0, s1, hgt){
+  const T = JIB_TYPES[type], Ln = s1 - s0, extra = +hgt || 0;
   let off;
   if (type === 'rail') off = () => 1.1;
   else if (type === 'box') off = () => 0.75;
@@ -621,14 +629,23 @@ function makeJib(type, cx, s0, s1){
     const a = s0 + Math.min(8, Ln * 0.3), top = 0.95 + SLOPE * 0.6 * (a - s0);
     off = s => s < a ? 0.95 + SLOPE * 0.6 * (s - s0) : top - (top - 0.8) * Math.min(1, (s - a) / (s1 - a));
   }
-  const r = {type, cx, s0, s1, off, name: T.name, catchW: T.catchW};
-  r.feeder = addKicker(cx, s0 - 0.6, off(s0) + 0.35, 5, T.feederW, true, false);
+  if (extra){ const o0 = off; off = s => o0(s) + extra; }   // raised up for a bigger hit
+  const r = {type, cx, s0, s1, off, name: T.name, catchW: T.catchW, hgt: extra};
+  r.feeder = addKicker(cx, s0 - 0.6, off(s0) + 0.35, 5 + extra * 4, T.feederW, true, false);
   return r;
 }
 function railTop(r, s){ return base(r.cx, s) + r.off(THREE.MathUtils.clamp(s, r.s0, r.s1)); }
 
 // ---------- rollers (whales): rounded snow humps you can pop off ----------
 const rollers = [];
+// ---------- buildings (creative mode): a cabin or a block with a snowy roof you can land on and ride ----------
+const buildings = [];
+function makeBuilding(a){
+  const b = {kind: 'building', cx: a.x, s0: a.s - a.len / 2, s1: a.s + a.len / 2, w: a.w, len: a.len, h: a.h, style: a.style || 'cabin'};
+  b.y0 = base(b.cx, b.s0) + b.h; b.y1 = base(b.cx, b.s1) + b.h;   // the roof runs parallel to the hill so you keep your speed
+  return b;
+}
+function roofY(b, s){ return b.y0 + (b.y1 - b.y0) * THREE.MathUtils.clamp((s - b.s0) / b.len, 0, 1); }
 function addRoller(cx, s, h, len, w){ const o = {cx, s0: s - len / 2, s1: s + len / 2, h, len, w}; rollers.push(o); return o; }
 function rollerAt(x, s){
   let r = 0;
@@ -648,10 +665,12 @@ function addBucket(x, s){ const b = {x, s, r: 0.55, h: 1.05, wob: 0}; buckets.pu
 
 // height of a jump at distance ax from its center line: flat across the top, then the sloped snow sides
 // (the same shape the graphics draw, so there are no hidden walls to bump into)
+// the snow pushed up beside a feature: the side slopes widen with height, but not forever on giant jumps
+function sideW(h){ return 0.4 + Math.min(h * 1.15, 3 + h * 0.55); }
 function withSides(ax, w, h){
   if (h <= 0) return 0;
   if (ax <= w) return h;
-  const sw = 0.4 + h * 1.15;
+  const sw = sideW(h);
   return ax < w + sw ? h * (1 - (ax - w) / sw) : 0;
 }
 function rampsAt(x, s){
@@ -662,6 +681,7 @@ function rampsAt(x, s){
     if (s >= k.s0 && s <= k.s1) r = Math.max(r, withSides(ax, k.w, rampProfile(k, s)));
     else if (!k.feeder && s > k.s1 && s < k.sZ) r = Math.max(r, withSides(ax, landWidth(k, s), landProfile(k, s)));
   }
+  for (const b of buildings) if (Math.abs(x - b.cx) <= b.w / 2 && s >= b.s0 && s <= b.s1) r = Math.max(r, roofY(b, s) - base(x, s));
   return Math.max(r, rollerAt(x, s));
 }
 function groundH(x, s){ return base(x, s) + rampsAt(x, s); }
@@ -961,6 +981,7 @@ function featKey(f){
   if (f.kind === 'jump') return 'k:' + f.cx + ':' + f.s1.toFixed(2);
   if (f.kind === 'jib') return 'j:' + f.type + ':' + f.cx + ':' + f.s0.toFixed(2);
   if (f.kind === 'bucket') return 'b:' + f.x + ':' + f.s.toFixed(2);
+  if (f.kind === 'building') return 'h:' + f.cx + ':' + f.s0.toFixed(2);
   return 'r:' + f.cx + ':' + f.s0.toFixed(2);
 }
 for (const k of kickers) if (!k.feeder) k.kind = 'jump';
@@ -974,10 +995,11 @@ for (const o of rollers) o.kind = 'roller';
 }
 function createFeature(a){
   let f;
-  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, JUMP_W[a.h] || 5);
-  else if (a.kind === 'jib') f = addJib(a.type, a.x, a.s0, a.s1);
+  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, a.w || JUMP_W[a.h] || 5, false, true, a);
+  else if (a.kind === 'jib') f = addJib(a.type, a.x, a.s0, a.s1, a.hgt);
   else if (a.kind === 'bucket') f = addBucket(a.x, a.s);
-  else f = addRoller(a.x, a.s, 1.9, 15, 6);
+  else if (a.kind === 'building'){ f = makeBuilding(a); buildings.push(f); }
+  else f = addRoller(a.x, a.s, a.h || 1.9, a.len || 15, a.w || 6);
   f.kind = a.kind; f.user = a.id;
   return f;
 }
@@ -1199,7 +1221,7 @@ function featureMesh(cx, widthAt, samples, prof, dyeBands, frontWall, capEnd){
   for (const side of [-1, 1]){
     const sp = [], si = [], sc = [];
     samples.forEach(s => {
-      const w = widthAt(s), h = prof(s), xi = cx + side * w, xo = xi + side * (0.4 + h * 1.15);
+      const w = widthAt(s), h = prof(s), xi = cx + side * w, xo = xi + side * sideW(h);
       sp.push(xi, top(xi, s), -s, xo, base(xo, s) - 0.05, -s);
       sc.push(SNOW_SIDE.r, SNOW_SIDE.g, SNOW_SIDE.b, SNOW_TOP.r, SNOW_TOP.g, SNOW_TOP.b);
     });
@@ -1218,7 +1240,7 @@ function featureMesh(cx, widthAt, samples, prof, dyeBands, frontWall, capEnd){
     const w = widthAt(s), h = prof(s);
     if (h < 0.05) continue;
     for (const side of [-1, 1]){
-      const xi = cx + side * w, xo = xi + side * (0.4 + h * 1.15);
+      const xi = cx + side * w, xo = xi + side * sideW(h);
       const cp = [xi, top(xi, s), -s, xo, base(xo, s) - 0.05, -s, xi, base(xi, s) - 0.3, -s];
       const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.computeVertexNormals();
       g.add(new THREE.Mesh(cg, jumpFaceMat));
@@ -1262,6 +1284,23 @@ function buildKickerMesh(k, parent){
   const dye = [[k.s1 - Math.min(0.35, k.len * 0.03), k.s1], [k.sD - 0.18, k.sD + 0.18]];
   const prof = s => s <= k.s1 ? rampProfile(k, s) : landProfile(k, s);
   const width = s => s <= k.s1 ? k.w : landWidth(k, s);
+  if (k.gap){
+    // a gap jump: the takeoff, a hole, then the landing starting at a wall
+    g.add(featureMesh(k.cx, () => k.w, sampleRange(k.s0, k.s1, 34, [dye[0][0]]), s => rampProfile(k, s), [dye[0]], false, true));
+    const kn = k.sD + 0.02;
+    g.add(featureMesh(k.cx, () => k.lw, sampleRange(kn, k.sZ, 60, [kn + 0.4, kn + 1]), s => landProfile(k, s), [[kn, kn + 0.36]], false, false));
+    const wall = (s, w, top, bot) => {
+      const fp = [], fi = [], nx = 10;
+      for (let i = 0; i <= nx; i++){ const x = k.cx - w + 2 * w * i / nx; fp.push(x, top(x), -s, x, bot(x), -s); }
+      for (let i = 0; i < nx; i++){ const a = i * 2; fi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setIndex(fi); fg.computeVertexNormals();
+      g.add(new THREE.Mesh(fg, jumpFaceMat));
+    };
+    wall(k.s1 + 0.01, k.w, x => base(x, k.s1) + rampProfile(k, k.s1) + 0.03, x => base(x, k.s1 + 0.3) - 0.05);   // back of the lip
+    wall(kn, k.lw, x => base(x, kn) + landProfile(k, kn) + 0.03, x => base(x, k.sD - 0.3) - 0.05);                // face of the landing
+    for (const sx of [-1, 1]) bambooPole(k.cx + sx * (k.lw + 0.3), kn, 1.6, g);
+    (parent || scene).add(g); k.mesh = g; return g;
+  }
   const samples = [...new Set([...sampleRange(k.s0, k.s1, 34, [dye[0][0]]), ...sampleRange(k.s1, k.sZ, 60, [k.s1 + 0.5, k.s1 + 1, k.s1 + 1.6, k.s1 + 2.2, ...dye[1]])])].sort((x, y) => x - y);
   g.add(featureMesh(k.cx, width, samples, prof, dye, false, false));
   for (const sx of [-1, 1]) bambooPole(k.cx + sx * (k.lw + 0.3), k.sD, 1.6, g);
@@ -1288,6 +1327,40 @@ function buildRollerMesh(o, parent){
 const rollerMat = new THREE.MeshLambertMaterial({color: 0xf3f7ff, map: parkSnow, bumpMap: snowBump, bumpScale: 0.8});
 addSparkle(rollerMat, 2);
 for (const o of rollers) buildRollerMesh(o);
+// ======================= BUILDINGS =======================
+const bldMats = {cabin: lam(0x7b4a2c), block: lam(0x8a93a6), trim: lam(0x3a2516), glass: lam(0x223049, {emissive: 0x1a2a55, emissiveIntensity: LAYOUT === 'night' ? 1.2 : 0.25}), roof: new THREE.MeshLambertMaterial({color: 0xf6f9ff, map: parkSnow, bumpMap: snowBump, bumpScale: 0.8})};
+addSparkle(bldMats.roof, 2);
+function buildBuildingMesh(b, parent){
+  const g = new THREE.Group(), sc = (b.s0 + b.s1) / 2;
+  // a box whose bottom is buried in the slope and whose top follows the roof line
+  const shaped = (w, len, mat, topOff, botFn, inset) => {
+    const geo = new THREE.BoxGeometry(w, 1, len, 1, 1, 1), pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++){
+      const z = pa.getZ(i), s = sc - z;
+      pa.setY(i, pa.getY(i) > 0 ? roofY(b, s) + topOff : botFn(s));
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat); m.position.set(b.cx, 0, -sc); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+  };
+  const low = s => Math.min(base(b.cx - b.w / 2, s), base(b.cx + b.w / 2, s)) - 1.5;
+  const body = b.style === 'block' ? bldMats.block : bldMats.cabin;
+  shaped(b.w, b.len, body, -0.3, low);
+  shaped(b.w + 0.5, b.len + 0.5, bldMats.roof, 0.02, s => roofY(b, s) - 0.32);    // the snow on the roof (what you ride)
+  shaped(b.w + 0.6, b.len + 0.6, bldMats.trim, -0.3, s => roofY(b, s) - 0.48);    // the eave under it
+  // windows down both sides, and a door facing up the hill
+  const wins = Math.max(1, Math.floor(b.len / 3.2)), wh = Math.min(1.2, b.h * 0.35);
+  for (const sx of [-1, 1]) for (let i = 0; i < wins; i++){
+    const s = b.s0 + (i + 0.5) * b.len / wins, top = roofY(b, s) - 0.3, gy = base(b.cx + sx * b.w / 2, s);
+    if (top - gy < wh + 0.6) continue;
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.06, wh, Math.min(1.4, b.len / wins * 0.55)), bldMats.glass);
+    win.position.set(b.cx + sx * (b.w / 2 + 0.02), Math.max(gy + 0.4 + wh / 2, top - b.h * 0.45), -s); g.add(win);
+  }
+  { const gy = base(b.cx, b.s0), dh = Math.min(2.1, b.h * 0.7);
+    if (b.h > 1.6){ const door = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.1, b.w * 0.3), dh, 0.08), bldMats.trim); door.position.set(b.cx, gy + dh / 2 - 0.1, -(b.s0 - 0.03)); g.add(door); } }
+  if (b.style === 'cabin' && b.h > 2){ const ch = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), bldMats.block); ch.position.set(b.cx + b.w * 0.25, roofY(b, b.s0 + b.len * 0.7) + 0.5, -(b.s0 + b.len * 0.7)); ch.castShadow = true; g.add(ch); }
+  (parent || scene).add(g); b.mesh = g; return g;
+}
+for (const b of buildings) buildBuildingMesh(b);
 
 // ======================= JIBS =======================
 const jibColors = {rail: 0xe8466f, kinked: 0xffc23d, rainbow: 0x9b5cff};
@@ -1739,6 +1812,17 @@ const HOODIE = 0x7a3cff, PANTS = 0xd2bd8f, POCKET = 0xbfa877, DARK = 0x15171f;
 const hoodieMat = lam(HOODIE), hoodieBack = new THREE.MeshLambertMaterial({map: hoodiePrint});
 
 const player = new THREE.Group(); scene.add(player);
+// contact shadow: the dark, soft patch right under the skis where they press into the snow
+const contact = (() => {
+  // drawn as a soft oval in a tiny shader: darkest under the boots, fading out toward the tips and tails
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    uniforms: {color: {value: new THREE.Color(LAYOUT === 'night' ? 0x070a1c : 0x18223c)}, opacity: {value: 0.5}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 color; uniform float opacity; varying vec2 vUv; void main(){ float d = length((vUv - 0.5) * 2.0); float a = pow(1.0 - smoothstep(0.2, 1.0, d), 1.25); gl_FragColor = vec4(color, a * opacity); }',
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
+  m.renderOrder = 1; scene.add(m); return m;
+})();
+const _cn = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cq2 = new THREE.Quaternion(), _cz = new THREE.Vector3(0, 0, 1);
 const leanG = new THREE.Group(); player.add(leanG);   // leans from the snow up, like a real carve
 const trickG = new THREE.Group(); trickG.rotation.order = 'YXZ'; trickG.position.y = 0.9; leanG.add(trickG);
 const rig = new THREE.Group(); rig.position.y = -0.9; trickG.add(rig);
@@ -2077,6 +2161,7 @@ function updateTracks(){
 function clearTracks(){ trkCount = 0; trkNext = 0; trkLast = null; trkGeo.setDrawRange(0, 0); }
 
 // ======================= GAME STATE =======================
+let safeT = 0; const safeSpots = [];   // recent spots on open snow, for respawning
 const p = {};
 let score = 0, mult = 1, best = 0, tricksLanded = 0, runTime = 0, lastTrickT = 0;
 let state = 'menu', paused = false, finishTimer = 0, crashCooldown = 0;
@@ -2085,6 +2170,7 @@ const armX = [0.5, 0.5], armZ = [-0.3, 0.3], poleX = [-0.9, -0.9];
 try { best = +localStorage.getItem((MAP === 'mixed' ? 'roseline_best' : 'roseline_best_' + MAP)) || 0; } catch (e) {}
 
 function resetRun(){
+  safeSpots.length = 0;
   if (window.__rdReset) window.__rdReset();
   clearTracks();
   if (window.__runEconReset) window.__runEconReset();
@@ -2268,8 +2354,8 @@ function pollPad(){
   if (build){
     if (edge('a')) placePiece(); if (edge('x')) deletePiece(); if (edge('y')) undo(); if (edge('bb')) closeBuild();
     if (edge('lb')) selectPiece(build.piece - 1); if (edge('rb')) selectPiece(build.piece + 1);
-    if (edge('dl')) document.getElementById('bdShorter').click(); if (edge('dr')) document.getElementById('bdLonger').click();
-    if (edge('du')) build.zoom = Math.max(10, build.zoom - 6); if (edge('dd')) build.zoom = Math.min(70, build.zoom + 6);
+    build.padL = now.dl; build.padR = now.dr;
+    if (edge('du')) selOpt(-1); if (edge('dd')) selOpt(1);
     if (edge('start') || edge('back')) rideFromHere();
     padPrev = now; return;
   }
@@ -2331,7 +2417,7 @@ if (IS_TOUCH){
   for (const [id, name] of [['gMute', 'Mute'], ['gJapan', 'Japan'], ['gIndy', 'Indy'], ['gTail', 'Tail']])
     hold($id(id), () => { if (!touch.grabs.includes(name)) touch.grabs.push(name); }, () => { touch.grabs = touch.grabs.filter(n => n !== name); });
   $id('pauseBtn').addEventListener('pointerdown', e => { if (state === 'play') togglePause(); e.preventDefault(); });
-  $id('restartBtn').addEventListener('pointerdown', e => { startRun(); e.preventDefault(); });
+  $id('restartBtn').addEventListener('pointerdown', e => { respawn(); e.preventDefault(); });
   $id('bookTouchBtn').addEventListener('pointerdown', e => { openBook(); e.preventDefault(); });
   // go full screen on the first tap where the phone allows it
   const fs = () => { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
@@ -2594,7 +2680,7 @@ function land(gh){
   if (flipErr > 90 * TW.landing * soft){ crash(flipErr > 120 ? 'Yard sale!' : 'Landed on your back!'); return; }
   if (spinErr > 72 * TW.landing * soft){ crash('Caught an edge!'); return; }
   const big = airTime * 2;   // bigger airs land harder, so the windows grow with airtime
-  if (impact > (27 + big) * TW.landing * (1 + pw * 0.6)){ crash('Flat landing. Ouch!'); return; }
+  if (impact > (27 + big) * TW.landing * (1 + pw * 0.6)){ crash(kickers.some(k => k.gap && p.s > k.s1 && p.s < k.sD && Math.abs(p.x - k.cx) < k.lw) ? 'Fell in the gap!' : 'Flat landing. Ouch!'); return; }
   let saved = null;
   if (flipErr > 60 * TW.landing * soft) saved = nearFlip !== 0 && (p.flipErrSign = Math.sign(p.flip - nearFlip)) && (p.flip - nearFlip) * nearFlip < 0 ? 'Butt check' : 'Hand drag';
   else if (spinErr > 48 * TW.landing * soft) saved = 'Scrubbed it';
@@ -2776,7 +2862,17 @@ function step(dt){
   const ux = ctl && JIB() ? upperX() : 0, uy = ctl && JIB() ? upperY() : 0;
   // Jibbers: lean the upper body forward to tuck, sit back or press B to brake
   const up = JIB() ? uy > 0.5 : pitch > 0.5, down = JIB() ? (uy < -0.5 || pad2.brake || keys.KeyB) : pitch < -0.5;
-  if (p.crash > 0){ p.crash -= dt; if (p.crash <= 0){ p.crash = 0; p.wobble = 0.4; restoreSkis(); } }
+  if (p.crash > 0){ p.crash -= dt; if (p.crash <= 0){ p.crash = 0; p.wobble = 0.4; restoreSkis(); if (p.wallReset){ p.wallReset = false; respawn(true); } } }
+  // remember safe spots on open snow, so a respawn puts you back where you were instead of at the top
+  safeT += dt;
+  if (safeT > 0.4 && !p.air && !p.grind && p.crash <= 0 && p.speed > 2 && state === 'play'){
+    safeT = 0;
+    if (rampsAt(p.x, p.s) < 0.05 && !kickers.some(k => Math.abs(p.x - k.cx) < k.lw + 12 && p.s > k.s0 - 14 && p.s < (k.sE || k.s1) + 2)
+        && !buildings.some(b => Math.abs(p.x - b.cx) < b.w / 2 + 6 && p.s > b.s0 - 10 && p.s < b.s1 + 3)){
+      safeSpots.push({x: p.x, s: p.s, speed: p.speed, heading: p.heading, t: runTime});
+      if (safeSpots.length > 30) safeSpots.shift();
+    }
+  }
   if (p.wobble > 0) p.wobble = Math.max(0, p.wobble - dt * 1.3);
   if (crashCooldown > 0) crashCooldown -= dt;
   // steering ramps in and out instead of snapping, like rolling a ski onto its edge
@@ -2926,7 +3022,13 @@ function step(dt){
     }
     if (p.air){
       const gh = groundH(p.x, p.s);
-      if (p.y <= gh) land(gh);
+      if (gh - p.y > 1.2){
+        // flew into a wall: came up short on a gap, or into the side of a building
+        p.s -= Math.cos(p.travel) * p.speed * dt * 2; p.x -= Math.sin(p.travel) * p.speed * dt * 2;
+        p.air = false; p.y = groundH(p.x, p.s); p.vy = 0; p.spin = p.flip = 0; p.L = p.Lf = 0;
+        crash(p.s > 0 && kickers.some(k => k.gap && p.s > k.s1 && p.s < k.sD + 2 && Math.abs(p.x - k.cx) < k.lw + 2) ? 'Came up short!' : 'Hit the wall!');
+        p.speed = 0; p.wallReset = true;
+      } else if (p.y <= gh) land(gh);
     }
   } else {
     // on the snow
@@ -2943,8 +3045,9 @@ function step(dt){
     p.travel += (p.heading - p.travel) * (1 - Math.exp(-grip * dt));
     p.skid = p.heading - p.travel;
     const dx = Math.sin(p.travel), ds = Math.cos(p.travel), e = 0.6;
-    const h0 = groundH(p.x, p.s), h1 = groundH(p.x + dx * e, p.s + ds * e);
-    const grade = -(h1 - h0) / e;
+    // the slope you're on (measured under and just behind you, so the drop past a lip doesn't count as downhill until you're over it)
+    const h0 = groundH(p.x, p.s), hb = groundH(p.x - dx * e, p.s - ds * e);
+    const grade = THREE.MathUtils.clamp(-(h0 - hb) / e, -2.5, 2.5);
     const pw = powderAt(p.x); p.powder = pw;
     let fric = 0.6 + Math.abs(p.steerS) * 0.8 + Math.abs(p.skid) * 10 + (brake ? (finished ? 9 : 14) : 0) + (p.crash > 0 ? 6 : 0) + pw * 1.6;
     const drag = ((tuck ? 0.0032 : 0.0058) + pw * 0.0035) * TW.drag;   // pushing through deep snow
@@ -2959,15 +3062,20 @@ function step(dt){
       p.speed = Math.max(p.speed, 5.5);
       if ((grade > 0.12 && p.speed > 6) || p.hikeT > 8) p.hiking = false;
     } else if (up && p.speed < 7 && !finished && p.crash <= 0) p.speed += 7 * dt;
-    const nx = p.x + dx * p.speed * dt, ns = p.s + ds * p.speed * dt;
-    const ng = groundH(nx, ns);
+    let nx = p.x + dx * p.speed * dt, ns = p.s + ds * p.speed * dt;
+    let ng = groundH(nx, ns);
+    // a wall (the side of a building, the face of a gap landing): you can't ride up a wall
+    if (ng - p.y > 0.6 && ng - p.y > p.speed * dt * 2.5 + 0.3){
+      if (p.crash <= 0){ crash('Hit the wall!'); p.wallReset = true; }
+      p.speed = 0; nx = p.x; ns = p.s; ng = groundH(nx, ns);
+    }
     const pred = p.y + p.vy * dt - 0.5 * G * dt * dt;
     p.x = nx; p.s = ns;
     if (pred > ng + 0.03){ p.y = pred; p.vy -= G * dt; takeoff(); }
     else {
       const oldVy = p.vy;
       // vertical speed comes from the slope you're riding, never from snapping up a step
-      p.vy = THREE.MathUtils.clamp((ng - p.y) / dt, -40, p.speed * 1.2 + 1); p.y = ng;
+      p.vy = THREE.MathUtils.clamp((ng - p.y) / dt, -40, p.speed * 2.4 + 1); p.y = ng;
       // legs compress over bumps and up the face of kickers
       p.absorb = Math.min(0.3, p.absorb + Math.max(0, p.vy - oldVy) * 0.02);
     }
@@ -3060,6 +3168,17 @@ function step(dt){
 
   player.position.set(p.x, p.y, -p.s);
   player.rotation.y = -p.heading;
+  {
+    // contact shadow on the snow under the rider: tight and dark when you're on the snow, fading as you get higher
+    const gh = groundH(p.x, p.s), above = Math.max(0, (p.grind ? railTop(p.grind.rail, p.s) : p.y) - gh), e = 0.5;
+    _cn.set(groundH(p.x - e, p.s) - groundH(p.x + e, p.s), 2 * e, groundH(p.x, p.s + e) - groundH(p.x, p.s - e)).normalize();
+    _cq.setFromUnitVectors(_cz, _cn); _cq2.setFromAxisAngle(_cn, -p.heading + visYaw * DEG);
+    contact.quaternion.copy(_cq2).multiply(_cq);
+    contact.position.set(p.x, gh + 0.03, -p.s);
+    const sc = 1 + above * 0.18, wide = RIDE === 'board' ? 1.8 : 1.5;
+    contact.scale.set(wide * sc, (RIDE === 'scooter' ? 2.1 : 2.6) * sc, 1);
+    contact.material.uniforms.opacity.value = 0.78 * Math.max(0, 1 - above / 7) * (p.crash > 0.6 ? 0.6 : 1);
+  }
   leanG.rotation.z = -lean;
   // press: rock onto the nose or tail, pivoting on the ski tip or tail so the skis stay on the snow
   const pressNow = (p.press && !p.air) ? p.press : (p.grind && p.grind.pressT > 0 && pressIn()) ? p.grind.press : null;
@@ -3131,7 +3250,7 @@ function step(dt){
     if (scst && scst.now['Superman']) for (let i = 0; i < 2; i++){ hips[i].rotation.x = -1.15; knees[i].rotation.x = -0.1; boots[i].visible = false; }
   } else {
     sinkVis += ((onSnow ? (p.powder || 0) * 0.16 * Math.min(1, 12 / Math.max(4, p.speed)) : 0) - sinkVis) * (1 - Math.exp(-6 * dt));   // slower = deeper in the powder
-    rig.position.y = -0.9 - sinkVis; boots[0].visible = boots[1].visible = true;
+    rig.position.y = -0.9 - sinkVis - (onSnow ? 0.03 : 0); boots[0].visible = boots[1].visible = true;   // skis bed a little into the snow
   }
   const tX = [0.5, 0.5], tZ = [-0.3, 0.3], tP = [-0.9, -0.9];
   if (RIDE === 'scooter' && p.crash <= 0){
@@ -4055,10 +4174,19 @@ function droneCamera(dt){
 }
 function setSpawnHere(){ marker = {s: drone.s, x: drone.x}; markerG.position.copy(previewG.position); markerG.visible = true; closeDrone(); respawn(); toast('Spawn set · <b>R</b> / <b>Y</b> to drop in here again', 2.5); }
 function clearSpawn(){ marker = null; markerG.visible = false; closeDrone(); startRun(); }
-function spawnSpeed(d){ spawnMph = THREE.MathUtils.clamp(spawnMph + d, 0, 60); try { localStorage.setItem('roseline_spawn', spawnMph); } catch (e) {} if (drone) droneText(); else toast(`Spawn speed <b>${spawnMph} mph</b>`, 1.2); }
-function respawn(){
-  if (state !== 'play' || !marker){ startRun(); return; }
-  Object.assign(p, {s: marker.s, x: marker.x, y: groundH(marker.x, marker.s), vy: 0, speed: spawnMph / 1.5, heading: 0, travel: 0, air: false, grind: null, press: null, bspin: 0,
+function spawnSpeed(d){ spawnMph = THREE.MathUtils.clamp(spawnMph + d, 0, 100); try { localStorage.setItem('roseline_spawn', spawnMph); } catch (e) {} if (drone) droneText(); else toast(`Spawn speed <b>${spawnMph} mph</b>`, 1.2); }
+function respawn(quiet){
+  if (state !== 'play'){ startRun(); return; }
+  let at = marker, sp = (marker && marker.mph != null ? marker.mph : spawnMph) / 1.5, hd = 0;
+  if (!marker){
+    // back to where you were a few seconds ago, on clean snow, not the top of the mountain
+    const back = safeSpots.filter(q => runTime - q.t > 2.5 && q.s < p.s + 1);
+    const q = back[back.length - 1] || safeSpots.filter(q => q.s < p.s + 1).pop();
+    if (q){ at = q; sp = Math.max(8, q.speed * 0.85); hd = q.heading * 0.5; }
+    else { at = {x: THREE.MathUtils.clamp(p.x, -30, 30), s: Math.max(5, p.s - 20)}; sp = 8; }
+    if (!quiet) toast('↺ Back to your last spot · <b>Shift+R</b> or ☰ menu to restart from the top', 2);
+  }
+  Object.assign(p, {s: at.s, x: at.x, y: groundH(at.x, at.s), vy: (groundH(at.x, at.s + 0.5) - groundH(at.x, at.s)) / 0.5 * sp, speed: sp,   // already moving with the slope, so you don't float off it heading: hd, travel: hd, air: false, grind: null, press: null, bspin: 0,
     loading: false, load: 0, crash: 0, wobble: 0, hiking: false, stuck: 0, spin: 0, flip: 0, spinV: 0, flipV: 0, L: 0, Lf: 0, wind: 0, fwind: 0,
     hopFrom: null, railBlocked: null, steerS: 0, switch: false, omega: 0, skid: 0, rdSpin: 0, rdFlip: 0});
   visYaw = 0; visFlip = 0; lean = 0; camInit = false; restoreSkis(); mult = 1;
@@ -4281,7 +4409,25 @@ const PIECES = [
   {id: 'pipe', name: 'Pipe', icon: '⬭', kind: 'jib', type: 'pipe', len: 40}, {id: 'rainbow', name: 'Rainbow', icon: '🌈', kind: 'jib', type: 'rainbow', len: 32},
   {id: 'kinked', name: 'Kinked rail', icon: '⤵', kind: 'jib', type: 'kinked', len: 46}, {id: 'barrels', name: 'Barrels', icon: '🛢', kind: 'jib', type: 'barrels', len: 22},
   {id: 'bucket', name: 'Bonk bucket', icon: '🪣', kind: 'bucket'}, {id: 'roller', name: 'Roller', icon: '〰', kind: 'roller'},
+  {id: 'cabin', name: 'Cabin', icon: '🏠', kind: 'building', style: 'cabin', w: 8, len: 10, h: 4},
+  {id: 'block', name: 'Rooftop block', icon: '🏢', kind: 'building', style: 'block', w: 12, len: 26, h: 3},
 ];
+// the sliders for each kind of piece: [setting, label, min, max, step, unit]
+const PARAMS = {
+  jump: [['h', 'Height', 0.5, 30, 0.5, 'm'], ['lip', 'Lip angle', 5, 60, 1, '°'], ['w', 'Width', 2, 24, 0.5, 'm'],
+         ['deck', 'Table / gap length', 3, 150, 1, 'm'], ['land', 'Landing length', 10, 300, 2, 'm'], ['gap', 'Style', 0, 1, 1, 'style']],
+  jib: [['len', 'Length', 6, 150, 2, 'm'], ['hgt', 'Extra height', 0, 4, 0.1, 'm']],
+  roller: [['h', 'Height', 0.5, 6, 0.1, 'm'], ['len', 'Length', 6, 50, 1, 'm'], ['w', 'Width', 3, 16, 0.5, 'm']],
+  building: [['w', 'Width', 3, 30, 0.5, 'm'], ['len', 'Length', 4, 60, 1, 'm'], ['h', 'Height', 1, 15, 0.5, 'm']],
+};
+const jumpDeck = h => Math.round(8 + h * 2.5), jumpLand = h => Math.round((28 + h * 5.5) / 2) * 2;
+function presetOpts(pc){
+  if (pc.kind === 'jump') return {h: pc.h, lip: Math.round(Math.atan(lipAngle(pc.h)) / DEG), w: JUMP_W[pc.h], deck: jumpDeck(pc.h), land: jumpLand(pc.h), gap: 0};
+  if (pc.kind === 'jib') return {len: pc.len, hgt: 0};
+  if (pc.kind === 'roller') return {h: 1.9, len: 15, w: 6};
+  if (pc.kind === 'building') return {w: pc.w, len: pc.len, h: pc.h};
+  return {};
+}
 let build = null;
 const undoStack = [];
 const ghostG = new THREE.Group(); scene.add(ghostG);
@@ -4294,25 +4440,57 @@ const SHARED_MATS = new Set([jumpTopMat, jumpSideMat, jumpFaceMat, coneMat, pole
 function disposeTree(o){ o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && !SHARED_MATS.has(m.material) && !Array.isArray(m.material)) m.material.dispose(); }); }
 // the patch of snow a feature takes up (so pieces can't be stacked on top of each other)
 function footprint(f){
-  if (f.kind === 'jump'){ const sw = f.lw + 0.4 + f.h * 1.15; return {x0: f.cx - sw, x1: f.cx + sw, s0: f.s0, s1: f.sE}; }
-  if (f.kind === 'jib') return {x0: f.cx - 1.6, x1: f.cx + 1.6, s0: f.s0 - 7, s1: f.s1 + 2};
+  if (f.kind === 'jump'){ const sw = f.lw + sideW(f.h); return {x0: f.cx - sw, x1: f.cx + sw, s0: f.s0, s1: f.sE}; }
+  if (f.kind === 'jib') return {x0: f.cx - 1.6, x1: f.cx + 1.6, s0: f.s0 - 7 - (f.hgt || 0) * 4, s1: f.s1 + 2};
+  if (f.kind === 'building') return {x0: f.cx - f.w / 2 - 0.4, x1: f.cx + f.w / 2 + 0.4, s0: f.s0 - 0.4, s1: f.s1 + 0.4};
   if (f.kind === 'bucket') return {x0: f.x - 1, x1: f.x + 1, s0: f.s - 1, s1: f.s + 1};
   return {x0: f.cx - f.w, x1: f.cx + f.w, s0: f.s0, s1: f.s1};
 }
-const allFeatures = () => [...kickers.filter(k => !k.feeder), ...rails, ...buckets, ...rollers];
+const allFeatures = () => [...kickers.filter(k => !k.feeder), ...rails, ...buckets, ...rollers, ...buildings];
 const overlaps = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.s0 < b.s1 + m && a.s1 > b.s0 - m;
+// how fast you need to hit this jump to land on the landing (not the table / gap, not past the bottom), in mph at the bottom of the takeoff
+function jumpSpeeds(k){
+  // ride it in a quick simulation, using the same snow and air physics as the game: drop in 25 m before the takeoff at speed v0
+  const sim = v0 => {
+    let s = Math.max(1, k.s0 - 25), v = v0 / 1.5, y = groundH(k.cx, s), h = 0.01, vy = 0;
+    while (s < k.s1 - 0.05){
+      const g = THREE.MathUtils.clamp(-(groundH(k.cx, s) - groundH(k.cx, s - 0.6)) / 0.6, -2.5, 2.5);
+      v += (G * g * 0.85 - 0.6 - 0.0058 * TW.drag * v * v) * h; if (v < 0.5) return -1;
+      s = Math.min(k.s1 - 0.05, s + v * h);
+    }
+    s = k.s1; y = groundH(k.cx, k.s1 - 0.02); vy = v * (y - groundH(k.cx, k.s1 - 0.32)) / 0.3;   // leaving the lip at its angle
+    for (let t = 0; t < 10; t += h){ s += v * h; vy -= G * h; y += vy * h; v -= 0.0025 * TW.drag * v * v * h; if (vy < 0 && y <= groundH(k.cx, s)) break; }
+    return s;
+  };
+  const ok = [], sweet = k.sD + (k.sL - k.sD) * 0.3;
+  k.tooBig = sim(100) <= k.sD + 1;   // even flat out you don't clear it   // the sweet spot: past the knuckle, on the steep part of the landing
+  let best = null, bestD = 1e9;
+  for (let mph = 5; mph <= 100; mph += 1){
+    const at = sim(mph);
+    if (at > k.sD + 1 && at < k.sL - 2){ ok.push(mph); if (Math.abs(at - sweet) < bestD){ bestD = Math.abs(at - sweet); best = mph; } }
+  }
+  if (!ok.length) return null;
+  return [ok[0], ok[ok.length - 1], best / 1.5];
+}
+// a jump's landing area may run up to a building, so you can jump onto (or over onto) a roof
+function roofTarget(a, b){
+  const j = a.kind === 'jump' ? a : b.kind === 'jump' ? b : null, h = a.kind === 'building' ? a : b.kind === 'building' ? b : null;
+  return j && h && h.s0 > j.s1 + 2;
+}
 function candidate(){
   const pc = PIECES[build.piece], x = Math.round(build.x * 2) / 2, s = Math.round(build.s * 2) / 2;
   let f;
-  if (pc.kind === 'jump'){ f = addKicker(x, s, pc.h, 0, JUMP_W[pc.h], false, false); f.kind = 'jump'; }
-  else if (pc.kind === 'jib'){ f = makeJib(pc.type, x, s, s + build.len); f.kind = 'jib'; }
+  const o = build.opt;
+  if (pc.kind === 'jump'){ f = addKicker(x, s, o.h, 0, o.w, false, false, o); f.kind = 'jump'; }
+  else if (pc.kind === 'jib'){ f = makeJib(pc.type, x, s, s + o.len, o.hgt); f.kind = 'jib'; }
   else if (pc.kind === 'bucket') f = {kind: 'bucket', x, s, r: 0.55, h: 1.05, wob: 0};
-  else f = {kind: 'roller', cx: x, s0: s - 7.5, s1: s + 7.5, h: 1.9, len: 15, w: 6};
+  else if (pc.kind === 'building') f = makeBuilding({x, s, w: o.w, len: o.len, h: o.h, style: pc.style});
+  else f = {kind: 'roller', cx: x, s0: s - o.len / 2, s1: s + o.len / 2, h: o.h, len: o.len, w: o.w};
   const fp = footprint(f);
   let why = '';
   if (fp.x0 < -43 || fp.x1 > 43) why = 'Too close to the trees';
   else if (fp.s0 < 8 || fp.s1 > FLAT_START - 5) why = 'Off the end of the run';
-  else if (allFeatures().some(o => overlaps(fp, footprint(o), 1.5))) why = 'Something is already here';
+  else if (allFeatures().some(o => overlaps(fp, footprint(o), 1.5) && !roofTarget(f, o))) why = 'Something is already here';
   return {f, fp, why, pc, x, s};
 }
 function drawGhost(){
@@ -4332,6 +4510,7 @@ function drawGhost(){
   if (c.f.kind === 'jump') pv = buildKickerMesh(c.f, ghostG);
   else if (c.f.kind === 'jib'){ pv = buildJibMesh(c.f, ghostG); buildKickerMesh(c.f.feeder, pv); }
   else if (c.f.kind === 'bucket') pv = buildBucketMesh(c.f, ghostG);
+  else if (c.f.kind === 'building') pv = buildBuildingMesh(c.f, ghostG);
   else pv = buildRollerMesh(c.f, ghostG);
   pv.traverse(o => { if (o.isMesh) o.material = ghostBody; });
   buildText();
@@ -4339,9 +4518,16 @@ function drawGhost(){
 function buildText(){
   const c = build.cand, pc = PIECES[build.piece];
   document.getElementById('bdStatus').innerHTML = c.why ? `<span class="bad">✕ ${c.why}</span>` : '<span class="ok">✓ Room to build</span>';
-  document.getElementById('bdPiece').textContent = pc.icon + ' ' + pc.name + (pc.kind === 'jib' ? ` · ${build.len} m long` : '');
+  const o = build.opt, custom = pc.kind === 'jump' && (o.h !== pc.h || o.lip !== presetOpts(pc).lip || o.gap || o.w !== JUMP_W[pc.h] || o.deck !== jumpDeck(pc.h) || o.land !== jumpLand(pc.h));
+  document.getElementById('bdPiece').textContent = pc.icon + ' ' + (custom ? 'Custom jump' : pc.name) +
+    (pc.kind === 'jump' ? ` · ${o.h} m tall · ${o.lip}° lip${o.gap ? ' · gap' : ''}` : pc.kind === 'jib' ? ` · ${o.len} m long` : pc.kind === 'building' ? ` · ${o.w}×${o.len} m · ${o.h} m tall` : '');
+  if (pc.kind === 'jump'){
+    const sp = jumpSpeeds(c.f);
+    document.getElementById('bdStatus').innerHTML += sp ? ` <span class="hint">· drop in 25 m before it at ${sp[0]}–${sp[1]} mph</span>`
+      : c.f.tooBig ? ' <span class="bad">· too big to clear even at 100 mph: lower it, flatten the lip or shorten the table</span>' : ' <span class="bad">· you\'d fly past the landing: make the landing longer</span>';
+  }
   document.querySelectorAll('[data-pc]').forEach(b => b.classList.toggle('on', +b.dataset.pc === build.piece));
-  document.getElementById('bdLen').style.visibility = pc.kind === 'jib' ? 'visible' : 'hidden';
+  renderCustom();
   document.getElementById('bdCount').textContent = `${BUILD.added.length} built · ${BUILD.removed.length} removed`;
 }
 function saveBuild(){ try { localStorage.setItem(BUILD_KEY, JSON.stringify(BUILD)); } catch (e) {} }
@@ -4359,6 +4545,7 @@ function showFeature(f){
   if (f.kind === 'jump'){ kickers.push(f); buildKickerMesh(f); refreshTerrain(footprint(f)); }
   else if (f.kind === 'jib'){ rails.push(f); kickers.push(f.feeder); buildJibMesh(f); buildKickerMesh(f.feeder); }
   else if (f.kind === 'bucket'){ buckets.push(f); buildBucketMesh(f); }
+  else if (f.kind === 'building'){ buildings.push(f); buildBuildingMesh(f); }
   else { rollers.push(f); buildRollerMesh(f); }
   for (const t of treesAround(footprint(f), 2.5)) if (!t.hidden) setTreeVisible(t, false);
 }
@@ -4368,6 +4555,7 @@ function hideFeature(f){
   if (f.kind === 'jump') out(kickers, f);
   else if (f.kind === 'jib'){ out(rails, f); out(kickers, f.feeder); if (f.feeder.mesh){ scene.remove(f.feeder.mesh); disposeTree(f.feeder.mesh); } }
   else if (f.kind === 'bucket') out(buckets, f);
+  else if (f.kind === 'building') out(buildings, f);
   else out(rollers, f);
   if (f.mesh){ scene.remove(f.mesh); disposeTree(f.mesh); f.mesh = null; }
   if (f.kind === 'jump') refreshTerrain(fp);
@@ -4375,25 +4563,29 @@ function hideFeature(f){
   for (const t of treesAround(fp, 2.5)) if (t.hidden && !allFeatures().some(o => overlaps(footprint(o), {x0: t.x, x1: t.x, s0: t.s, s1: t.s}, 2.5))) setTreeVisible(t, true);
 }
 function placePiece(){
-  const c = build.cand || candidate();
+  const c = candidate();   // always where the cursor is right now, with the current settings
   if (c.why){ toast('✕ ' + c.why, 1.4); return; }
   const pc = c.pc, a = {id: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), kind: pc.kind};
-  if (pc.kind === 'jump') Object.assign(a, {h: pc.h, x: c.x, s: c.s});
-  else if (pc.kind === 'jib') Object.assign(a, {type: pc.type, x: c.x, s0: c.s, s1: c.s + build.len});
+  const o = build.opt;
+  if (pc.kind === 'jump') Object.assign(a, {h: o.h, x: c.x, s: c.s, w: o.w, lip: o.lip, deck: o.deck, land: o.land, gap: o.gap ? 1 : 0});
+  else if (pc.kind === 'jib') Object.assign(a, {type: pc.type, x: c.x, s0: c.s, s1: c.s + o.len, hgt: o.hgt || 0});
+  else if (pc.kind === 'building') Object.assign(a, {x: c.x, s: c.s, w: o.w, len: o.len, h: o.h, style: pc.style});
+  else if (pc.kind === 'roller') Object.assign(a, {x: c.x, s: c.s, h: o.h, len: o.len, w: o.w});
   else Object.assign(a, {x: c.x, s: c.s});
   BUILD.added.push(a); saveBuild();
   const f = createFeatureLive(a);
   undoStack.push({op: 'add', a, f});
-  toast(`${pc.icon} ${pc.name} built!`, 1.1); drawGhost();
+  toast(`${pc.icon} ${pc.kind === 'jump' ? o.h + ' m jump' : pc.name} built!`, 1.1); drawGhost();
 }
 function createFeatureLive(a){
   // build the data without adding it, then show it (so arrays, meshes and terrain all update together)
   const pc = PIECES.find(p => p.kind === a.kind && (a.kind !== 'jib' || p.type === a.type) && (a.kind !== 'jump' || p.h === a.h));
   let f;
-  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, JUMP_W[a.h], false, false);
-  else if (a.kind === 'jib') f = makeJib(a.type, a.x, a.s0, a.s1);
+  if (a.kind === 'jump') f = addKicker(a.x, a.s, a.h, 0, a.w || JUMP_W[a.h] || 5, false, false, a);
+  else if (a.kind === 'jib') f = makeJib(a.type, a.x, a.s0, a.s1, a.hgt);
   else if (a.kind === 'bucket') f = {x: a.x, s: a.s, r: 0.55, h: 1.05, wob: 0};
-  else f = {cx: a.x, s0: a.s - 7.5, s1: a.s + 7.5, h: 1.9, len: 15, w: 6};
+  else if (a.kind === 'building') f = makeBuilding(a);
+  else { const h = a.h || 1.9, len = a.len || 15; f = {cx: a.x, s0: a.s - len / 2, s1: a.s + len / 2, h, len, w: a.w || 6}; }
   f.kind = a.kind; f.user = a.id;
   showFeature(f); return f;
 }
@@ -4429,8 +4621,9 @@ function openBuild(){
   if (state !== 'play'){ startRun(); }
   if (paused) togglePause();
   if (drone) closeDrone();
-  build = {x: THREE.MathUtils.clamp(p.x, -38, 38), s: THREE.MathUtils.clamp(p.s + 40, 20, FLAT_START - 80), piece: build ? build.piece : 0, len: 40, zoom: 30, camS: p.s, camY: p.y + 20, dirty: true, lastDraw: 0};
-  const pc = PIECES[build.piece]; if (pc.len) build.len = pc.len;
+  const keep = build;
+  build = {x: THREE.MathUtils.clamp(p.x, -38, 38), s: THREE.MathUtils.clamp(p.s + 40, 20, FLAT_START - 80), piece: keep ? keep.piece : 0, zoom: 30, camS: p.s, camY: p.y + 20, dirty: true, lastDraw: 0, sel: 0, rep: 0};
+  build.opt = presetOpts(PIECES[build.piece]);
   document.body.classList.add('buildOn'); cursorG.visible = true; ghostG.visible = true;
   renderBuildBar(); drawGhost();
 }
@@ -4440,19 +4633,64 @@ function closeBuild(){
   camInit = false;
 }
 function rideFromHere(){
-  const s = THREE.MathUtils.clamp(build.s - 35, 5, FLAT_START - 60), x = build.x;
-  marker = {s, x}; markerG.position.set(x, groundH(x, s), -s); markerG.visible = true;
-  closeBuild(); respawn(); toast('Riding from your spot · <b>R</b> / <b>Y</b> to come back here', 2.2);
+  // if there's a jump just ahead, line up in front of it and drop in going the speed it needs
+  const ahead = kickers.filter(k => !k.feeder && Math.abs(k.cx - build.x) < k.w + 4 && k.s1 > build.s - 15 && k.s0 < build.s + 60).sort((a, b) => a.s0 - b.s0)[0];
+  let s = THREE.MathUtils.clamp(build.s - 35, 5, FLAT_START - 60), x = build.x, mph = null;
+  if (ahead){ const sp = jumpSpeeds(ahead); s = Math.max(1, ahead.s0 - 25); x = ahead.cx; if (sp) mph = Math.round(sp[2] * 1.5); }
+  marker = {s, x, mph}; markerG.position.set(x, groundH(x, s), -s); markerG.visible = true;
+  closeBuild(); respawn(); toast(mph ? `Lined up for your jump at <b>${mph} mph</b> · <b>R</b> / <b>Y</b> to try again` : 'Riding from your spot · <b>R</b> / <b>Y</b> to come back here', 2.4);
 }
 function selectPiece(i){
   build.piece = (i + PIECES.length) % PIECES.length;
-  const pc = PIECES[build.piece]; if (pc.len) build.len = pc.len;
+  build.opt = presetOpts(PIECES[build.piece]); build.sel = 0;
   build.dirty = true;
 }
+// ---------- custom settings for the selected piece ----------
+function setOpt(key, v){
+  const pc = PIECES[build.piece], def = (PARAMS[pc.kind] || []).find(d => d[0] === key); if (!def) return;
+  v = THREE.MathUtils.clamp(Math.round(v / def[4]) * def[4], def[2], def[3]); v = +v.toFixed(2);
+  const o = build.opt, old = o[key]; o[key] = v;
+  // taller jump: grow the table and landing with it, unless you've set them yourself
+  if (pc.kind === 'jump' && key === 'h'){ if (!o.deckSet) o.deck = jumpDeck(v); if (!o.landSet) o.land = Math.min(300, jumpLand(v)); }
+  if (key === 'deck') o.deckSet = true; if (key === 'land') o.landSet = true;
+  if (old !== v) build.dirty = true;
+}
+function nudgeOpt(dir){
+  const defs = PARAMS[PIECES[build.piece].kind]; if (!defs) return;
+  const d = defs[THREE.MathUtils.clamp(build.sel, 0, defs.length - 1)];
+  setOpt(d[0], build.opt[d[0]] + dir * d[4] * (d[4] < 1 && d[3] > 10 ? 2 : 1)); renderCustom();
+}
+function selOpt(dir){ const defs = PARAMS[PIECES[build.piece].kind]; if (!defs) return; build.sel = (build.sel + dir + defs.length) % defs.length; renderCustom(); }
+let customFor = '';
+function renderCustom(){
+  const el = document.getElementById('bdCustom'), pc = PIECES[build.piece], defs = PARAMS[pc.kind];
+  if (!defs){ el.innerHTML = ''; customFor = ''; return; }
+  const fmt = (d, v) => d[5] === 'style' ? (v ? 'Gap' : 'Table') : d[5] === '°' ? v + '°' : v + ' ' + d[5];
+  const key = pc.id + ':' + defs.length;
+  if (customFor !== key){
+    customFor = key;
+    el.innerHTML = '<span class="bdLbl">Customize</span>' + defs.map((d, i) => `<label class="bdS" data-i="${i}"><span>${d[1]}</span>` +
+      (d[5] === 'style' ? `<button class="bdB bdTog" data-k="${d[0]}"></button>` : `<input type="range" min="${d[2]}" max="${d[3]}" step="${d[4]}" data-k="${d[0]}">`) + `<b></b></label>`).join('') +
+      '<button class="bdB" id="bdPreset">↺ preset</button>';
+    el.querySelectorAll('input[data-k]').forEach(inp => {
+      inp.oninput = () => { setOpt(inp.dataset.k, +inp.value); build.sel = +inp.parentElement.dataset.i; renderCustom(); };
+      inp.onchange = () => inp.blur();
+    });
+    el.querySelectorAll('.bdTog').forEach(b => b.onclick = () => { setOpt(b.dataset.k, build.opt[b.dataset.k] ? 0 : 1); renderCustom(); });
+    document.getElementById('bdPreset').onclick = () => { build.opt = presetOpts(pc); build.dirty = true; renderCustom(); };
+  }
+  el.querySelectorAll('.bdS').forEach(lab => {
+    const d = defs[+lab.dataset.i], v = build.opt[d[0]];
+    const inp = lab.querySelector('input'); if (inp && document.activeElement !== inp) inp.value = v;
+    const tog = lab.querySelector('.bdTog'); if (tog) tog.textContent = v ? '🕳 Gap' : '▬ Table';
+    lab.querySelector('b').textContent = fmt(d, v);
+    lab.classList.toggle('sel', +lab.dataset.i === build.sel);
+  });
+}
 function renderBuildBar(){
-  const groups = [['Jumps', 'jump'], ['Rails & boxes', 'jib'], ['Extras', 'other']];
+  const groups = [['Jumps', 'jump'], ['Rails & boxes', 'jib'], ['Buildings & extras', 'other']];
   document.getElementById('bdPieces').innerHTML = groups.map(([label, k]) => `<div class="bdGroup"><span class="bdLbl">${label}</span>` +
-    PIECES.map((pc, i) => ((k === 'other' ? (pc.kind === 'bucket' || pc.kind === 'roller') : pc.kind === k) ? `<button class="bdB" data-pc="${i}">${pc.icon} ${pc.kind === 'jump' ? pc.id : pc.name}</button>` : '')).join('') + '</div>').join('');
+    PIECES.map((pc, i) => ((k === 'other' ? (pc.kind === 'bucket' || pc.kind === 'roller' || pc.kind === 'building') : pc.kind === k) ? `<button class="bdB" data-pc="${i}">${pc.icon} ${pc.kind === 'jump' ? pc.id : pc.name}</button>` : '')).join('') + '</div>').join('');
   document.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => selectPiece(+b.dataset.pc));
 }
 function updateBuild(dt){
@@ -4466,6 +4704,10 @@ function updateBuild(dt){
   build.x = THREE.MathUtils.clamp(build.x + mx * 16 * fast * dt * (build.zoom / 30), -42, 42);
   build.s = THREE.MathUtils.clamp(build.s + ms * 26 * fast * dt * (build.zoom / 30), 10, FLAT_START - 10);
   if (Math.abs(build.x - ox) + Math.abs(build.s - os) > 0) build.dirty = true;
+  // hold the D-pad left / right to keep changing the selected setting
+  const hz = (build.padR ? 1 : 0) - (build.padL ? 1 : 0);
+  if (hz){ build.rep -= dt; if (build.rep <= 0){ nudgeOpt(hz); build.rep = build.repStarted ? 0.06 : 0.35; build.repStarted = true; } }
+  else { build.rep = 0; build.repStarted = false; }
   cursorG.position.set(build.x, groundH(build.x, build.s), -build.s);
   build.lastDraw += dt;
   if (build.dirty && build.lastDraw > 0.09){ build.dirty = false; build.lastDraw = 0; drawGhost(); }
@@ -4494,8 +4736,7 @@ document.getElementById('bdDelete').onclick = deletePiece;
 document.getElementById('bdUndo').onclick = undo;
 document.getElementById('bdRide').onclick = rideFromHere;
 document.getElementById('bdExit').onclick = closeBuild;
-document.getElementById('bdShorter').onclick = () => { build.len = Math.max(12, build.len - 4); build.dirty = true; };
-document.getElementById('bdLonger').onclick = () => { build.len = Math.min(90, build.len + 4); build.dirty = true; };
+
 document.getElementById('bdReset').onclick = () => {
   if (!confirm(`Undo every change you made to ${MAP_NAME}? This can't be undone.`)) return;
   try { localStorage.removeItem(BUILD_KEY); } catch (e) {} location.reload();
@@ -4514,14 +4755,16 @@ addEventListener('keydown', e => {
   if (!build || (e.target && e.target.tagName === 'INPUT')) return;
   e.stopImmediatePropagation(); keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
-  if (e.repeat) return;
+  if (e.repeat){ if (e.code === 'BracketLeft') nudgeOpt(-1); if (e.code === 'BracketRight') nudgeOpt(1); return; }
   if (e.code === 'Enter' || e.code === 'Space') placePiece();
   else if (e.code === 'KeyX' || e.code === 'Delete' || e.code === 'Backspace') deletePiece();
   else if (e.code === 'KeyZ') undo();
   else if (e.code === 'KeyQ') selectPiece(build.piece - 1);
   else if (e.code === 'KeyE') selectPiece(build.piece + 1);
-  else if (e.code === 'BracketLeft') document.getElementById('bdShorter').click();
-  else if (e.code === 'BracketRight') document.getElementById('bdLonger').click();
+  else if (e.code === 'BracketLeft') nudgeOpt(-1);
+  else if (e.code === 'BracketRight') nudgeOpt(1);
+  else if (e.code === 'Comma') selOpt(-1);
+  else if (e.code === 'Period') selOpt(1);
   else if (e.code === 'Minus') build.zoom = Math.min(70, build.zoom + 6);
   else if (e.code === 'Equal') build.zoom = Math.max(10, build.zoom - 6);
   else if (e.code === 'KeyR') rideFromHere();
@@ -4564,6 +4807,7 @@ function frame(now){
       for (let i = 0; i < n; i++) step(dt / n);
     } else step(0.0001);
     if (lockerOpen) lockerCamera(clockT); else if (build) buildCamera(dt); else if (drone) droneCamera(dt); else updateCamera(state === 'menu' ? 1 : dt);
+    if (window.__camFix) window.__camFix(camera);
     updateChairs(clockT);
     updateSnow(dt, clockT);
     updateSpray(dt); updatePuffs(dt);
@@ -4663,7 +4907,7 @@ initAccount();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer){ composer.setSize(innerWidth, innerHeight); } });
 
 // expose for debugging in the console
-window.roseLine = {GFX, SFX, powderAt: x => powderAt(x), get puffsAlive(){ let n = 0; for (let i = 0; i < PUFF; i++) if (puffLife[i] > 0) n++; return n; }, get composer(){ return composer; }, get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
+window.roseLine = {GFX, SFX, jumpSpeeds: k => jumpSpeeds(k), rideFromHere: () => rideFromHere(), get buildings(){ return buildings; }, setOpt: (k, v) => setOpt(k, v), get safeSpots(){ return safeSpots; }, contact, get terrainMesh(){ return terrainMesh; }, skiParts, get skiSides(){ return skiSides; }, Ray: THREE.Raycaster, get player(){ return player; }, V3: THREE.Vector3, powderAt: x => powderAt(x), get puffsAlive(){ let n = 0; for (let i = 0; i < PUFF; i++) if (puffLife[i] > 0) n++; return n; }, get composer(){ return composer; }, get PARK(){ return PARK; }, get PARKS(){ return PARKS; }, LAYOUT, earn: (c, x) => earn(c, x), get econ(){ return econ; }, openBuild: () => openBuild(), closeBuild: () => closeBuild(), get build(){ return build; }, placePiece: () => placePiece(), deletePiece: () => deletePiece(), undo: () => undo(), selectPiece: i => selectPiece(i), get BUILD(){ return BUILD; }, MAP, pollPad, setCtrl, openReplay, closeReplay, openDrone, setSpawnHere, respawn, TW, applyTweaks, get replay(){ return replay; }, get drone(){ return drone; }, p, camera, rails, kickers, rollers, buckets, keys, step, startLoad, releasePop, groundH, updateCamera, get state(){ return state; }, get score(){ return score; }, get lastTrick(){ return trickEl.textContent; }};
 </script>
 </body>
 </html>
